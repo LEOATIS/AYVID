@@ -75,6 +75,8 @@ document/*
 !document/yc/**
 !document/backtests/
 !document/backtests/**
+!document/evals/
+!document/evals/**
 *.pdf
 
 # C++ compiled binaries
