@@ -199,7 +199,7 @@ export function StudioField() {
         <i className="studio-bg-layer" data-layer="2" />
         <i className="studio-bg-layer" data-layer="3" />
       </div>
-      <span className="sr-only" data-field-diag>{diag}</span>
+      <p data-field-diag style={{ position: "fixed", left: 8, bottom: 8, zIndex: 200, fontSize: 10, color: "#fff", maxWidth: 900 }}>{diag}</p>
       <div ref={containerRef} className="studio-canvas" aria-hidden>
         <canvas ref={canvasRef} />
       </div>
