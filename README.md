@@ -1,41 +1,57 @@
+<p align="center">
+  <img src="frontend/public/brand/wordmark-horizontal-light.svg" alt="AYVID" height="72">
+</p>
+
 # AYVID
 
-**AI-native, institutional-grade, shock-driven quantitative hedge fund.**
+**Evidence-first AI financial research.** [ayvid.ai](https://www.ayvid.ai)
 
-Swarms of LLM agents read SEC filings, earnings calls, and global news in
-real time; a Neo4j supply-chain graph traces the N-th-order causal
-consequences of each detected shock; an execution engine sizes orders
-with Half-Kelly and routes bracketed fills into Interactive Brokers —
-end-to-end, no humans in the loop on the trade path. Six asset classes
-run in parallel: **equities** (~50+ dynamically-screened names), **index
-F&O** (20 global venues), **FX** (34 pairs), **commodities** (17 futures),
-**crypto** (22 assets), and **ETFs & bonds** (37 ETFs + 4 rate futures).
+When a shock hits the market, general AI tools summarise the headline and guess
+at the arithmetic. AYVID traces who is exposed one, two and three steps away
+along the supply chain, computes every figure from SEC filings in code, and links
+every sentence to the filing or calculation it came from. Save a thesis with the
+conditions that would break it, and AYVID keeps checking them as new data lands.
 
-The fund's edge is not an LLM model choice or a clever prompt. It is the
-architectural property that **every trade the system takes has (a) passed
-through the orchestrator's 4× EV hurdle, (b) had its causal thesis
-validated against an empirically-calibrated priors file, and (c) been
-sized by a volatility-regulated Kelly criterion that scales position with
-conviction**. Everything else — the agents, the graph, the debate
-protocol — is machinery in service of that contract.
+AYVID is a research tool. It places no orders and makes no return promises.
 
----
+## What's in this repository
 
-## Headline
+| Part | What it is | Where |
+|---|---|---|
+| **Research workspace** | Ask about a company, an event or a comparison. Answers carry citations to filings (with accession numbers) and to deterministic calculations. Theses, screener, watchlists. | `frontend/` (workspace routes), `backend/` |
+| **Shock Lab** | The engine underneath: detects market shocks, propagates them through a supply-chain graph, and replays them historically. **Paper only.** | `graph_intelligence/`, `backtesting/`, `execution_engine/` |
+| **Website** | The public site at ayvid.ai. | `frontend/` (marketing routes) |
 
-Post-cost walk-forward, 2018 → 2025, 20 named historical shocks,
-$1M initial equity per scenario.
+The research workspace has no import path to the execution engine; CI enforces it.
 
-| Mode | Compounded return | Pooled WR | Avg Sharpe | Worst DD | Cost drag |
+### How an answer is built
+
+1. **Ask.** Tickers are resolved per exchange; ambiguity is surfaced, not guessed.
+2. **Retrieve.** Statements live from SEC EDGAR, daily prices, and the supply-chain graph.
+3. **Verify.** Margins, growth, volatility and drawdown are computed in Python. Period, currency and scale mismatches are refused.
+4. **Analyse.** Shocks propagate through supplier, customer and competitor links, ranked by dependence.
+5. **Inspect.** Every citation opens the filing, or the formula and inputs behind a number.
+6. **Monitor.** "What changed?" re-checks a saved thesis; missing data reads unknown, never zero.
+
+Every statement is labelled as a reported fact, a deterministic calculation, a
+management statement, a model interpretation or an unverified hypothesis.
+
+### Historical replay (Shock Lab)
+
+Post-cost walk-forward over 20 named historical shocks, 2018 to 2025, simulated
+with $1M of paper equity per scenario. This is a research replay, not a track
+record and not a forecast.
+
+| Mode | Compounded return | Win rate | Avg Sharpe | Worst drawdown | Cost drag |
 |---|---:|---:|---:|---:|---:|
-| Naive (trade every ticker daily) | −99.98% | 34.2% | −2.15 | 98.1% | 7.40% |
-| **Shock-driven (AYVID's mode)** | **+33.43%** | **63.7%** | **0.08** | **7.14%** | **0.55%** |
+| Naive (every ticker, daily) | −99.98% | 34.2% | −2.15 | 98.1% | 7.40% |
+| Shock-driven (graph-filtered) | +33.43% | 63.7% | 0.08 | 7.14% | 0.55% |
 
-Same engine. Same data. Same IBKR-Tiered cost model. Full numbers live
-in [`document/backtests/shock_driven_option_c_full.json`](document/backtests/shock_driven_option_c_full.json);
-methodology and naive-vs-shock comparison in
-[`document/backtests/SHOCK_VS_NAIVE_COMPARISON.md`](document/backtests/SHOCK_VS_NAIVE_COMPARISON.md);
-YC S26 pitch in [`document/yc/COMPANY_POSITIONING.md`](document/yc/COMPANY_POSITIONING.md).
+The point of the comparison is the filter: the same engine, data and cost model
+lose almost everything when they trade every signal. Full numbers in
+[`document/backtests/shock_driven_option_c_full.json`](document/backtests/shock_driven_option_c_full.json),
+methodology in
+[`document/backtests/SHOCK_VS_NAIVE_COMPARISON.md`](document/backtests/SHOCK_VS_NAIVE_COMPARISON.md).
 
 ---
 
@@ -61,7 +77,7 @@ ayvid data shock-walkforward --ingest --precalibrate --recalibrate \
 # 5. Start the API + console.
 docker compose up -d                             # Neo4j, QuestDB, Qdrant, API, frontend
 
-# 6. Live paper trading (shadow mode, no IB required).
+# 6. Paper replay in shadow mode (no broker connection).
 ayvid trade paper-start --shadow --equity 1_000_000
 ```
 
@@ -71,7 +87,9 @@ Every CLI command has `--help`. Deep operator workflows live in
 
 ---
 
-## Architecture
+## Shock Lab architecture
+
+The rest of this README documents the Shock Lab engine for contributors.
 
 ```
  ┌─────────────────────────────────────────────────────────────────────┐
@@ -163,7 +181,7 @@ AYVID/
 │   ├── causal_falsification/    Off-hot-path DAG refinery
 │   ├── compression/             Chronological + divergence decoding
 │   └── tools/                   neo4j, qdrant, dynamic universe
-├── execution_engine/           Trading infrastructure
+├── execution_engine/           Shock Lab simulation and sizing (paper only)
 │   ├── math/                    Kelly, BSM, regime, risk, costs
 │   ├── broker/                  IB connection, orders, recovery
 │   ├── signal_book.py           Pre-computed signal cache + thesis pins
@@ -180,11 +198,9 @@ AYVID/
 ├── frontend/                   Next.js 15 — marketing site + operations console
 ├── calibration/                priors.json + trade_outcomes.jsonl (runbook in README)
 ├── data_store/                 Local OHLCV / features (JSONL)
-├── live/                       Paper-trading runtime artifacts
 ├── tests/                      pytest — 352 tests, chaos suite, backtest validators
 ├── infra/                      Terraform (Cloud Run, Compute Engine, Secret Manager)
 └── document/
-    ├── yc/                      YC S26 positioning doc
     ├── backtests/               Published post-cost reports
     └── AYVID_Codebase_Architecture_Analysis.md
 ```
@@ -195,7 +211,7 @@ priors. These lines are test-guarded.
 
 ---
 
-## Six asset classes
+## Asset classes the Shock Lab simulates
 
 | Asset class | Instruments | Sizing | Hold window |
 |---|---|---|---|
@@ -208,18 +224,6 @@ priors. These lines are test-guarded.
 
 Every strategy name is a canonical key in
 [`graph_intelligence/agents/strategist/schema.py::CANONICAL_STRATEGIES`](graph_intelligence/agents/strategist/schema.py).
-
-### Strategy Win Rates (by type)
-
-| Strategy Type | Example Strategies | Target Win Rate | Regime |
-|---|---|---|---|
-| Premium Selling | iron_condor, credit_spread, cash_secured_put | 70–80% | CHOPPY, MEAN_REVERTING |
-| High-Confidence Directional | earnings_drift, momentum_equity | 60–70% | TRENDING |
-| Supply Chain High-Confidence | supply_chain_hc (≥0.80 confidence edges) | 65–78% | ALL non-CRISIS |
-| VIX Spike Recovery | vix_mean_reversion | ~75% | CRISIS→TRENDING |
-| Shock/Event-Driven | shock_directed_* | 35–50% | CRISIS (high R-multiple) |
-
-**Blended target: >70% on confirmed signals. Shock-driven layer intentionally carries lower win rate but compensates with 2–4R mean returns when right.**
 
 ---
 
@@ -379,9 +383,9 @@ These are not aspirations. They are code-enforced invariants.
 
 ## Anthropic Financial Services integration
 
-AYVID is the buy-side production of Anthropic's
+AYVID adapts skills from Anthropic's open-source
 [Claude for Financial Services](https://github.com/anthropics/financial-services)
-stack. The integration brings three things into the repo:
+repository. The integration brings three things into the repo:
 
 1. **A Claude Skills layer** at `.claude/skills/`. 15 skill bundles
    (8 equity-research adapted from upstream, 2 financial-analysis
@@ -420,11 +424,9 @@ Order of usefulness for a new contributor:
    rationale.
 2. [`calibration/README.md`](calibration/README.md) — the feedback-loop
    operator runbook (priors, outcomes, auto-block semantics).
-3. [`document/yc/COMPANY_POSITIONING.md`](document/yc/COMPANY_POSITIONING.md)
-   — YC S26 positioning doc (fund structure, regulatory path, demo).
-4. [`document/backtests/SHOCK_VS_NAIVE_COMPARISON.md`](document/backtests/SHOCK_VS_NAIVE_COMPARISON.md)
+3. [`document/backtests/SHOCK_VS_NAIVE_COMPARISON.md`](document/backtests/SHOCK_VS_NAIVE_COMPARISON.md)
    — headline naive-vs-shock comparison methodology.
-5. [`document/backtests/shock_driven_option_c_full.md`](document/backtests/shock_driven_option_c_full.md)
+4. [`document/backtests/shock_driven_option_c_full.md`](document/backtests/shock_driven_option_c_full.md)
    — the full 20-scenario walkforward the numbers at the top of this
    README come from.
 
