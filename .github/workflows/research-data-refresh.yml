@@ -1,0 +1,67 @@
+name: Research data refresh
+
+# Manual only. Builds the point-in-time supply graph from SEC filings, the
+# draft ShockBench file, the Shock Lab point-in-time rerun and the citation
+# accuracy eval, then pushes the outputs to the data-refresh branch for review.
+# It never touches main and needs no secrets.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('pyproject.toml') }}
+          restore-keys: ${{ runner.os }}-pip-
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Extract the point-in-time supply graph
+        run: |
+          python -m graph_intelligence.pit_extract \
+            --cache "$RUNNER_TEMP/edgar_cache" \
+            --out data_store/supply_edges_pit.jsonl \
+            --report document/backtests/pit_graph_report.json
+
+      - name: Build the draft ShockBench file
+        run: python document/shockbench/scripts/build_shockbench.py
+
+      - name: Rerun the Shock Lab point-in-time
+        continue-on-error: true
+        env:
+          PAPER_TRADING: "true"
+          LOG_LEVEL: INFO
+          AYVID_BT_SIMULATED_TRACKS: "0"
+        run: python -m backtesting.pit_rerun --out document/backtests/pit_rerun.json
+
+      - name: Measure citation accuracy
+        continue-on-error: true
+        run: python -m scripts.eval_citations
+
+      - name: Push outputs to the data-refresh branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B data-refresh
+          git add -f data_store/supply_edges_pit.jsonl document/backtests/pit_graph_report.json \
+            document/shockbench document/backtests/pit_rerun.json document/evals 2>/dev/null || true
+          git commit -m "data: refresh point-in-time graph, ShockBench draft, Shock Lab rerun and citation eval" || echo "nothing to commit"
+          git push -f origin data-refresh
