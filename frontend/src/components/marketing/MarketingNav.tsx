@@ -67,11 +67,10 @@ export function MarketingNav() {
           )}
           style={{ gap: "var(--s-3)" }}
         >
-          {/* Brand mark — the Golden-Gnomon SVG wordmark.  Marketing is
-              pinned to the dark register (see (marketing)/layout.tsx),
-              so the dark-variant SVG is always correct here.  The wordmark
-              SVG already contains the mark + "AYVID" + tagline; we render
-              it at 32px tall to fit the floating-pill geometry. */}
+          {/* Brand wordmark: "AYVID" with the gold point in the A.
+              Marketing is pinned to the dark register (see
+              (marketing)/layout.tsx), so the dark-variant SVG is always
+              correct here. Rendered 32px tall to fit the floating pill. */}
           <Link
             href="/"
             aria-label="AYVID home"

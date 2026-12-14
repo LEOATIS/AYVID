@@ -34,18 +34,22 @@ export const metadata: Metadata = {
     template: "%s · AYVID",
   },
   description: SITE_DESCRIPTION,
-  metadataBase: new URL("https://ayvid.ai"),
+  metadataBase: new URL("https://www.ayvid.ai"),
   icons: {
-    // The Golden-Gnomon mark with the single gold apex — readable down
-    // to 16px tab favicons.
-    icon: "/brand/favicon.svg",
-    shortcut: "/brand/favicon.svg",
-    apple: "/brand/mark-dark.svg",
+    // The A with its single gold point, on a graphite tile. Built from
+    // scripts/brand/build.py; the PNGs cover browsers and iOS, which
+    // don't use SVG icons.
+    icon: [
+      { url: "/brand/favicon.svg", type: "image/svg+xml" },
+      { url: "/brand/favicon-32.png", sizes: "32x32", type: "image/png" },
+    ],
+    shortcut: "/brand/favicon-32.png",
+    apple: { url: "/brand/apple-touch-icon.png", sizes: "180x180" },
   },
   openGraph: {
     title: "AYVID — AI-Native Financial Research Workspace",
     description: SITE_DESCRIPTION,
-    images: [{ url: "/brand/og-image.svg", width: 1200, height: 630 }],
+    images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "AYVID: evidence-first financial research" }],
     type: "website",
     siteName: "AYVID",
   },
@@ -53,7 +57,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "AYVID",
     description: SITE_DESCRIPTION,
-    images: ["/brand/og-image.svg"],
+    images: ["/brand/og-image.png"],
   },
 };
 

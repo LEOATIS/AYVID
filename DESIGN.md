@@ -92,3 +92,24 @@ UNKNOWN is never rendered as 0 or "Not triggered".
 - Motion: 200ms `--ease-monument` on colour/transform only; `prefers-reduced-motion`
   disables it. No `transition: all` in new code.
 - Async results announce via `aria-live="polite"`.
+
+## Brand mark
+
+**The A and its point.** The wordmark is "AYVID" drawn from straight strokes of one
+weight, with a single curve in the D. The A has no crossbar: a gold point sits where
+the crossbar would be, the one decision the evidence leads to. That point is the only
+gold in the logo, which keeps the brand inside the 5% gold rule.
+
+- **Wordmark** (`wordmark-horizontal-light.svg` / `-dark.svg`): ink #261F18 on cream,
+  ivory #F0E9DD on graphite. Never recolour the point.
+- **Symbol** (`mark-light.svg` / `mark-dark.svg`): the A and its point alone.
+- **App tile** (`favicon.svg`, `apple-touch-icon.png`, `icon-192/512.png`): ivory A on a
+  graphite tile with 22.5% corner radius. Small sizes use a heavier A and a larger point
+  so they stay readable at 16px.
+- **Share image** (`og-image.png`, 1200×630): PNG, because LinkedIn, X, Slack and
+  WhatsApp don't render SVG previews.
+- Clear space around the wordmark is half the cap height on every side.
+- Don't stretch, outline, add effects to, or put the logo on a busy image.
+
+Every file is built from one geometry source: `python3 frontend/scripts/brand/build.py`.
+Change `frontend/scripts/brand/geo.py`, rebuild, and commit the outputs.

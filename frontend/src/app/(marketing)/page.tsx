@@ -64,10 +64,10 @@ export default function HomePage() {
         <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
           <div className="min-w-0">
             <span className="eyebrow-pill">Evidence-first AI financial research</span>
-            <h1 className="wordmark-polo" style={{ marginTop: "var(--s-5)" }}>
-              <span className="tone-bright">Trace who&apos;s exposed.</span>
+            <h1 className="font-display display-1 max-w-[16ch]" style={{ marginTop: "var(--s-5)" }}>
+              <span className="text-fg">Trace who&apos;s exposed.</span>
               <br />
-              <span className="tone-mute">Prove every number.</span>
+              <span className="text-muted">Prove every number.</span>
             </h1>
             <p className="text-fg-muted" style={{ marginTop: "var(--s-5)", maxWidth: "60ch", lineHeight: "var(--lh-body)" }}>
               When a shock hits the market, general AI tools summarise the headline and guess at the arithmetic. AYVID

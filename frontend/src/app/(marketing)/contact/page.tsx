@@ -13,7 +13,7 @@ const CONTACTS: { audience: string; email: string; description: string }[] = [
     description: "Questions about the product, a demo, or a research problem you want AYVID to handle. I read every email.",
   },
   {
-    audience: "Investors & Y Combinator",
+    audience: "Investors",
     email: "yc@ayvid.ai",
     description: "Partner and investor conversations. Ask for access and you'll have the workspace password the same day.",
   },
