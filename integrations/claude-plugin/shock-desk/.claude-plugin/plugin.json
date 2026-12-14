@@ -1,0 +1,26 @@
+{
+  "name": "shock-desk",
+  "displayName": "Shock Desk",
+  "version": "0.1.0",
+  "description": "Trace a market shock to the companies exposed to it, pull their key figures from SEC filings with citations, and list past analog shocks. Research only: no trade recommendations.",
+  "author": {
+    "name": "LEOATIS",
+    "url": "https://github.com/LEOATIS"
+  },
+  "repository": "https://github.com/LEOATIS/ayvid",
+  "keywords": ["finance", "research", "supply-chain", "sec-edgar", "xbrl", "event-study"],
+  "userConfig": {
+    "ayvid_mcp_url": {
+      "type": "string",
+      "title": "AYVID MCP server URL",
+      "description": "Streamable HTTP endpoint of the AYVID MCP server, e.g. http://127.0.0.1:8080/mcp for a local server.",
+      "default": "http://127.0.0.1:8080/mcp"
+    },
+    "ayvid_mcp_token": {
+      "type": "string",
+      "title": "AYVID MCP bearer token",
+      "description": "The MCP_BEARER_TOKEN the server was started with. Leave empty for a local server bound to 127.0.0.1 without a token.",
+      "sensitive": true
+    }
+  }
+}
