@@ -371,3 +371,48 @@ def test_fno_exit_in_last_five_days_reaches_curve(scripted):
     ft = r.fno_trade_log[0]
     assert ft.pnl != 0
     assert r.final_equity == pytest.approx(r.initial_equity + ft.pnl, abs=0.05)
+
+
+# ── 5. F&O marked to market while open ────────────────────────────
+
+
+def test_fno_mark_on_carries_latest_mark():
+    from backtesting.engine import FnOTrade
+
+    ft = FnOTrade(
+        trade_id="t", strategy="s", underlying="^GSPC", instrument="INDEX_FUTURE",
+        direction="LONG", entry_date=dt.date(2021, 1, 4), exit_date=dt.date(2021, 1, 8),
+        marks={dt.date(2021, 1, 5): 100.0, dt.date(2021, 1, 7): -50.0},
+    )
+    assert ft.mark_on(dt.date(2021, 1, 4)) == 0.0
+    assert ft.mark_on(dt.date(2021, 1, 6)) == 100.0  # no bar that day: carry the last mark
+    assert ft.mark_on(dt.date(2021, 1, 7)) == -50.0
+
+
+def test_open_future_moves_the_curve_before_exit(scripted):
+    # Slow slide against a long future: no stop or target for several days,
+    # so the curve must move while the trade is open, not only on exit.
+    slide = [4000.0 * (1 - 0.0004 * i) for i in range(1, 15)]
+    closes = _wiggle(4000.0, WARMUP + 1) + slide
+    bars = _bars("^GSPC", closes)
+    start, end = _window(bars)
+    scripted["^GSPC"] = [_decision(instrument_type="INDEX_FUTURE", direction="LONG", conviction=0.85)]  # held to expiry
+
+    r = _run(
+        tickers=[],
+        initial_equity=1_000_000.0,
+        start_date=start,
+        end_date=end,
+        price_data={"^GSPC": bars},
+        index_symbols=["^GSPC"],
+    )
+
+    assert len(r.fno_trade_log) == 1
+    ft = r.fno_trade_log[0]
+    assert ft.hold_days >= 2 and ft.marks
+    held = [
+        p["equity"] for p in r.equity_curve
+        if ft.entry_date.isoformat() < p.get("date", "") < ft.exit_date.isoformat()
+    ]
+    assert held and min(held) < r.initial_equity  # the open loss shows up while held
+    assert r.final_equity == pytest.approx(r.initial_equity + ft.pnl, abs=0.05)

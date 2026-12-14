@@ -1928,6 +1928,16 @@ async def run_backtest(
             else:
                 _idx_consec_losses[idx] = 0
 
+    def _open_fno_marks(day: dt.date) -> float:
+        """Unrealised P&L of F&O trades still open on ``day`` (marked, not booked)."""
+        return sum(
+            ft.mark_on(day)
+            for ft in fno_trades
+            if ft.trade_id not in _settled_fno
+            and ft.entry_date < day
+            and (ft.exit_date is None or day < ft.exit_date)
+        )
+
     # Portfolio drawdown halt threshold (configurable via settings)
     _max_dd_halt = getattr(settings, "MAX_DRAWDOWN_PCT", 3.0)
     _drawdown_halted = False
@@ -2171,6 +2181,7 @@ async def run_backtest(
                 _equity_mark_value(p, date_eq_prices.get(p.signal.ticker, p.entry_price))
                 for p in equity_positions
             )
+            position_value += _open_fno_marks(date)
             equity_curve.append(cash_track1 + cash_track2 + position_value)
             equity_dates.append(date.isoformat())
             continue
@@ -2289,6 +2300,7 @@ async def run_backtest(
                 ctc_triggered = False
                 trade_mode = "BTST" if allow_btst else "INTRADAY"
 
+                _marks: dict[dt.date, float] = {}  # unrealised P&L by day, for the curve
                 for check_idx in range(day_idx + 1, min(exit_idx + 1, len(sorted_dates))):
                     check_date = sorted_dates[check_idx]
                     check_bars = _get_bars_up_to(index_data, idx_sym, check_date)
@@ -2302,6 +2314,7 @@ async def run_backtest(
                         pnl_pts = mid_fut - fut_entry_price
                     else:
                         pnl_pts = fut_entry_price - mid_fut
+                    _marks[check_date] = pnl_pts * multiplier * usd_rate * lots
 
                     # Hard -1R stop: never let loss exceed initial risk
                     if pnl_pts <= -stop_dist:
@@ -2381,6 +2394,7 @@ async def run_backtest(
                 fno_trades.append(
                     FnOTrade(
                         trade_id=f"bt_{date}_{future_name}_fut",
+                        marks=_marks,
                         strategy=decision.strategy_name,
                         underlying=idx_sym,
                         instrument="INDEX_FUTURE",
@@ -2486,6 +2500,7 @@ async def run_backtest(
                 exit_reason = "eod_close" if not allow_btst else "expiry"
                 trade_mode = "BTST" if allow_btst else "INTRADAY"
 
+                _marks: dict[dt.date, float] = {}  # unrealised P&L by day, for the curve
                 for check_idx in range(day_idx + 1, min(exit_idx + 1, len(sorted_dates))):
                     check_date = sorted_dates[check_idx]
                     check_bars = _get_bars_up_to(index_data, idx_sym, check_date)
@@ -2495,6 +2510,7 @@ async def run_backtest(
                     dte_remaining = max((expiry_date - check_date).days, 0)
                     T_mid = max(dte_remaining, 1) / 252.0
                     mid_prem = black_scholes(S_mid, strike, T_mid, r_rate, sigma, opt_type)
+                    _marks[check_date] = (mid_prem - entry_premium) * multiplier * usd_rate * lots
 
                     # Hard -1R stop: exit if premium loss >= initial risk
                     loss_pct = (entry_premium - mid_prem) / max(entry_premium, 0.01)
@@ -2579,6 +2595,7 @@ async def run_backtest(
                 fno_trades.append(
                     FnOTrade(
                         trade_id=f"bt_{date}_{future_name}_{opt_type.lower()}",
+                        marks=_marks,
                         strategy=decision.strategy_name,
                         underlying=idx_sym,
                         instrument=f"INDEX_{opt_type}",
@@ -2701,6 +2718,7 @@ async def run_backtest(
                 actual_hold = hold_d
                 trade_mode = "BTST" if allow_btst else "INTRADAY"
 
+                _marks: dict[dt.date, float] = {}  # unrealised P&L by day, for the curve
                 for check_idx in range(day_idx + 1, min(exit_idx + 1, len(sorted_dates))):
                     check_date = sorted_dates[check_idx]
                     check_bars = _get_bars_up_to(index_data, idx_sym, check_date)
@@ -2711,6 +2729,9 @@ async def run_backtest(
                     T_mid = max(dte_remaining, 1) / 252.0
                     mid_value = _spread_value(legs, S_mid, T_mid, r_rate, sigma)
                     pnl_pts_now = mid_value - entry_value
+                    _marks[check_date] = (
+                        (locked_pnl_pts + pnl_pts_now * qty_remaining) * multiplier * usd_rate * lots
+                    )
 
                     # Stop: no clipping, the close is booked wherever it lands.
                     if pnl_pts_now <= -stop_dist_pts:
@@ -2803,6 +2824,7 @@ async def run_backtest(
                 fno_trades.append(
                     FnOTrade(
                         trade_id=f"bt_{date}_{future_name}_spread",
+                        marks=_marks,
                         strategy=decision.strategy_name,
                         underlying=idx_sym,
                         instrument="INDEX_SPREAD",
@@ -3190,6 +3212,7 @@ async def run_backtest(
             _equity_mark_value(p, date_eq_prices.get(p.signal.ticker, p.entry_price))
             for p in equity_positions
         )
+        position_value += _open_fno_marks(date)
         equity_curve.append(cash_track1 + cash_track2 + position_value)
         equity_dates.append(date.isoformat())
 
@@ -3395,6 +3418,21 @@ class FnOTrade:
     pnl_pct: float = 0.0
     hold_days: int = 0
     details: dict = field(default_factory=dict)
+    # Unrealised P&L (USD, before costs) on each day the trade was open,
+    # so the equity curve moves while it is held instead of jumping on exit.
+    marks: dict = field(default_factory=dict, repr=False)
+
+    def mark_on(self, day: dt.date) -> float:
+        """Unrealised P&L on ``day``: the latest mark on or before it, 0 if none.
+
+        Only meaningful while the trade is open (entry_date < day < exit_date);
+        on the exit day the realised P&L is booked to cash instead.
+        """
+        best_day = None
+        for d in self.marks:
+            if d <= day and (best_day is None or d > best_day):
+                best_day = d
+        return float(self.marks[best_day]) if best_day is not None else 0.0
 
     @property
     def is_winner(self) -> bool:
