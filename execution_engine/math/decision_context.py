@@ -84,7 +84,14 @@ def build_decision_context(
         shock_context       : optional dict from `SHOCK_SCENARIOS` (backtest) or
                               NER shock detection. Keys consumed:
                                 shocked_tickers, beneficiary_tickers,
-                                victim_tickers, source, magnitude, index_bias.
+                                victim_tickers, source, magnitude, index_bias,
+                                ticker_magnitudes, point_in_time.
+                              With ``point_in_time`` true the context comes
+                              from the supply graph as of the shock date
+                              (``backtesting.point_in_time``): index_bias is
+                              refused, per-ticker magnitudes come from
+                              ``ticker_magnitudes``, and LangGraph
+                              ``causal_intel`` cannot add hand-made lists.
         final_state         : optional LangGraph output dict. Keys consumed:
                                 forbidden_strategies, strategy_parameters,
                                 risk_multiplier, causal_intel, confidence.
@@ -154,6 +161,12 @@ def build_decision_context(
     shock_bias = ""
     is_beneficiary = False
     is_victim = False
+    point_in_time = bool(shock_context and shock_context.get("point_in_time"))
+    if point_in_time and shock_context.get("index_bias"):
+        raise ValueError(
+            "point-in-time shock context carries index_bias; index direction "
+            "is not knowable from the supply graph on the shock date"
+        )
     if shock_context:
         shock_active = True
         shock_source = shock_context.get("source")
@@ -163,9 +176,12 @@ def build_decision_context(
         is_beneficiary = ticker in beneficiary_tickers
         is_victim = ticker in victim_tickers
         is_shock_ticker = ticker in shocked_tickers
+        ticker_magnitudes = shock_context.get("ticker_magnitudes") or {}
         if is_shock_ticker and len(closes) >= 6:
             window = min(5, len(closes) - 1)
             shock_magnitude = float(closes[-1] / closes[-1 - window] - 1)
+        elif ticker in ticker_magnitudes:
+            shock_magnitude = float(ticker_magnitudes[ticker])
         else:
             shock_magnitude = float(shock_context.get("magnitude", 0.0))
         if asset_class == "INDEX":
@@ -186,6 +202,11 @@ def build_decision_context(
         risk_multiplier = float(final_state.get("risk_multiplier", 1.0))
         causal_conviction = float(final_state.get("confidence", 0.0))
         causal_intel = final_state.get("causal_intel", {}) or {}
+        if causal_intel and point_in_time:
+            raise ValueError(
+                "point-in-time shock context cannot be combined with "
+                "final_state.causal_intel (hand-made beneficiary/victim lists)"
+            )
         # When the LangGraph pipeline itself surfaced the shock, its
         # intel overrides any static shock_context passed in.
         if causal_intel:
