@@ -74,6 +74,11 @@ feature-store = ["hopsworks", "hsfs"]
 dev = ["pytest", "pytest-asyncio", "ruff", "import-linter>=2.0,<3"]
 # Claude MCP connector (integrations/mcp_server). Optional: the backend never imports it.
 mcp = ["mcp>=1.10,<3"]
+# Forecast bands (backend/services/forecast). TimesFM 2.5 is Apache-2.0; it pulls in
+# torch, so it stays out of the main deps. Without it the pure-Python baseline is used.
+forecast = ["timesfm[torch]>=2.0.2"]
+# Optional BigQuery AI.FORECAST backend (set AYVID_FORECAST_BQ_PROJECT to enable).
+forecast-bigquery = ["google-cloud-bigquery>=3.20,<4"]
 
 [project.scripts]
 ayvid = "cli.app:app"

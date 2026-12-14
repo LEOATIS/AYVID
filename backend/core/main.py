@@ -320,3 +320,7 @@ app.include_router(
 )
 # Read-only data for the marketing site (home-page live case).
 app.include_router(public_router, prefix="/api/v1/public", tags=["public"])
+# Forecast bands + anomaly alerts (read-only; written by the run_daily job).
+from backend.api.v1.endpoints.forecast_routes import router as forecast_router
+
+app.include_router(forecast_router, prefix="/api/v1", tags=["research-forecast"])
