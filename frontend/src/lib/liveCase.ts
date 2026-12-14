@@ -27,12 +27,12 @@ export interface LiveCase {
 export const FALLBACK: LiveCase = {
   id: "nvda-ceo-2026-11",
   kind: "Leadership shock",
-  title: "Nvidia removes Jensen Huang, then brings him back",
-  short: "the Nvidia CEO reversal",
+  title: "Jensen Huang resigns from Nvidia, then returns",
+  short: "Jensen Huang's resignation and return",
   root: "NVDA",
   event_date: "2026-11-23",
   summary:
-    "Huang left as CEO on Nov 12 after reports of workplace relationships. The board reinstated him on Nov 23. NVDA fell nearly 28% to its Nov 20 low and rose 31% the day he returned.",
+    "Huang resigned as CEO on Nov 12 amid reports about his personal life and national-security scrutiny, and CFO Colette Kress stepped in as interim CEO. On Nov 23 the board voted unanimously to reinstate him. NVDA fell as much as 14% the day he resigned and closed up 31.5% the day he returned.",
   exposure: [
     { ticker: "TSM", role: "Makes its chips" },
     { ticker: "SMCI", role: "Builds its servers" },
@@ -41,16 +41,20 @@ export const FALLBACK: LiveCase = {
     { ticker: "MSFT", role: "Largest buyer" },
   ],
   moves: [
-    { ticker: "NVDA", label: "-28% to Nov 20 low" },
-    { ticker: "NVDA", label: "+31% on Nov 23" },
+    { ticker: "NVDA", label: "-14% on Nov 12" },
+    { ticker: "NVDA", label: "+31.5% on Nov 23" },
   ],
   query:
-    "How did Nvidia's CEO removal and reinstatement in November 2026 propagate to its suppliers, rivals and largest buyers (NVDA, TSM, SMCI, AMD, AVGO, MSFT)?",
+    "How did Jensen Huang's resignation as Nvidia CEO on Nov 12, 2026 and his reinstatement on Nov 23 propagate to its suppliers, rivals and largest buyers (NVDA, TSM, SMCI, AMD, AVGO, MSFT)?",
   sources: [
+    {
+      name: "Nvidia press release",
+      url: "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Board-Reinstates-Jensen-Huang-as-President-CEO-and-Board-Director/default.aspx",
+    },
     { name: "Quartz timeline", url: "https://qz.com/how-nvidia-jensen-huang-crisis-unfolded" },
     {
       name: "Al Jazeera",
-      url: "https://www.aljazeera.com/features/2026/11/24/was-jensen-huang-too-big-to-fire-why-nvidia-trump-brought-him-back",
+      url: "https://www.aljazeera.com/economy/2026/11/23/nvidia-board-reinstates-jensen-huang-as-ceo",
     },
   ],
   mode: "curated",
