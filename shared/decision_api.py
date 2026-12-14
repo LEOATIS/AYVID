@@ -13,8 +13,9 @@ orchestrator's public signature. Execution-layer code can:
 
   * type-annotate a parameter as ``OrchestrateFn`` and accept any
     impl that satisfies the Protocol;
-  * keep a thin deferred-import inside the function body for the
-    concrete factory (so the import graph at module load is acyclic);
+  * keep a thin deferred import of the concrete orchestrator inside
+    the function body that needs it (a resolver living here would make
+    ``shared`` import ``graph_intelligence`` and break the leaf contract);
   * write tests that pass a fake satisfying ``OrchestrateFn``
     without needing the real ``graph_intelligence`` stack.
 
@@ -44,15 +45,3 @@ class OrchestrateFn(Protocol):
 
     def __call__(self, ctx: Any, /, *args: Any, **kwargs: Any) -> Any: ...
 
-
-def get_orchestrate() -> OrchestrateFn:
-    """Resolve the concrete ``rule_based_orchestrate`` lazily.
-
-    Importing ``graph_intelligence`` at module-load time from
-    ``execution_engine`` recreates the dependency cycle. Calling this
-    helper inside a function body (only when the orchestrator is
-    actually needed) keeps the module-load import graph acyclic
-    while still giving callers a one-liner.
-    """
-    from graph_intelligence.agents.strategy_orchestrator import rule_based_orchestrate
-    return rule_based_orchestrate

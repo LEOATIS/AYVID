@@ -45,6 +45,9 @@ dependencies = [
 
     # --- Data Sources ---
     "openbb>=4.7.0,<5.0",
+    # Research daily prices (backend/services/research_prices.py). Already
+    # pulled in by openbb's yfinance provider; declared because we import it.
+    "yfinance>=0.2.40,<2",
 
     # --- CLI & Terminal UI ---
     # typer 0.13+ rolled the legacy `[all]` extras (rich, shellingham,
@@ -68,7 +71,7 @@ dependencies = [
 
 [project.optional-dependencies]
 feature-store = ["hopsworks", "hsfs"]
-dev = ["pytest", "pytest-asyncio", "ruff"]
+dev = ["pytest", "pytest-asyncio", "ruff", "import-linter>=2.0,<3"]
 
 [project.scripts]
 ayvid = "cli.app:app"

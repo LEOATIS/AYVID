@@ -308,6 +308,14 @@ def rebuild_priors_from_outcomes(
     rows = read_outcomes(outcomes_path, since=since, until=until)
     if source_filter is not None:
         rows = [r for r in rows if r.get("source") == source_filter]
+    # Fixed-move tracks (FX, rates, commodity, ETF, crypto) never priced a
+    # trade; their rows must not become "evidence" in the supervisor prompt.
+    from backtesting.outcome_filter import is_real_outcome
+
+    n_before_filter = len(rows)
+    rows = [r for r in rows if is_real_outcome(r)]
+    if len(rows) != n_before_filter:
+        log.info(f"trade_outcomes: ignored {n_before_filter - len(rows)} fabricated-track rows")
 
     # Group (strategy, regime) → [realized_r]
     buckets: dict[tuple[str, str], list[float]] = defaultdict(list)
@@ -366,11 +374,13 @@ def rebuild_priors_from_outcomes(
                     f"(threshold {blocked_sharpe_threshold:+.2f})",
                 )
         else:
-            # Only auto-unblock when the cell wasn't manually blocked
-            # by a human-authored `_block_reason` that starts with
-            # "Batch-" (our manual policy overrides).
+            # Only auto-unblock when the cell wasn't manually blocked:
+            # a human-authored `_block_reason` starting with "Batch-",
+            # or a sticky block applied from
+            # calibration/manual_regime_blocks.json.
             br = str(cell.get("_block_reason") or "")
-            if prior_block and not br.startswith("Batch-"):
+            sticky = br.startswith("Batch-") or cell.get("_block_policy") == "sticky"
+            if prior_block and not sticky:
                 cell["blocked_by_regime"] = False
                 newly_unblocked += 1
         updated_cells += 1

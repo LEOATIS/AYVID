@@ -16,6 +16,21 @@ RUN pip install --upgrade pip && \
     pip wheel --wheel-dir /wheels .
 
 
+# ── Kill-switch watchdog ────────────────────────────────────────────
+# The runtime image has no compiler, so kill_switch.cpp is compiled
+# here (g++ + libcurl dev headers for the IB REST flatten path) and
+# only the binary is copied into the runtime stage.
+FROM python:3.12-slim AS watchdog-builder
+
+RUN apt-get update && apt-get install --no-install-recommends -y \
+        g++ libcurl4-openssl-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src
+COPY execution_engine/watchdog/kill_switch.cpp ./
+RUN g++ -O2 -std=c++17 -o /out-kill-switch kill_switch.cpp -lcurl -lpthread
+
+
 FROM python:3.12-slim AS runtime
 
 # Build-time identity: stamped by CI via --build-arg so /api/v1/system/build
@@ -30,10 +45,20 @@ LABEL build_time=${BUILD_TIME}
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 
-RUN apt-get update && apt-get install --no-install-recommends -y tini && \
+RUN apt-get update && apt-get install --no-install-recommends -y \
+        tini curl libstdc++6 && \
     rm -rf /var/lib/apt/lists/* && \
     addgroup --system --gid 1001 ayvid && \
     adduser  --system --uid 1001 --gid 1001 --home /app ayvid
+
+# Prebuilt kill-switch watchdog (see watchdog-builder stage). The
+# Python side finds it through AYVID_KILL_SWITCH_BINARY. `curl` above
+# pulls in the libcurl runtime library it links against; the ldd check
+# fails the build if any shared library is missing.
+COPY --from=watchdog-builder /out-kill-switch /usr/local/bin/ayvid-kill-switch
+ENV AYVID_KILL_SWITCH_BINARY=/usr/local/bin/ayvid-kill-switch
+RUN chmod 0755 /usr/local/bin/ayvid-kill-switch && \
+    ! ldd /usr/local/bin/ayvid-kill-switch | grep -q "not found"
 
 WORKDIR /app
 

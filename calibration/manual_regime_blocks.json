@@ -1,0 +1,287 @@
+{
+  "_about": "Hand-written regime policy for calibration/priors.json. Edit this file, not priors.json; scripts/rebuild_calibration.py copies the block flags into priors.json and tags them with _block_source. 'sticky' blocks are never lifted by outcome statistics.",
+  "blocks": {
+    "commodity_momentum": {
+      "CHOPPY__LOW_VOL": {
+        "blocked_by_regime": true,
+        "reason": "no trend to follow",
+        "sticky": false
+      },
+      "MEAN_REVERTING__NORMAL": {
+        "blocked_by_regime": true,
+        "reason": "MR kills momentum",
+        "sticky": false
+      }
+    },
+    "commodity_seasonal": {
+      "CRISIS__HIGH_VOL": {
+        "blocked_by_regime": true,
+        "reason": "crisis overrides seasonal patterns",
+        "sticky": false
+      }
+    },
+    "crisis_index_put": {
+      "STRONG_TREND_UP__LOW_VOL": {
+        "blocked_by_regime": true,
+        "reason": "Batch-1/A: VIX-LOW + index-STRONG_TREND_UP is the exact opposite of a crisis setup. Crisis-put premium-paying into this regime is the highest-cost-of-carry decision the system can make.",
+        "sticky": true
+      },
+      "STRONG_TREND_UP__NORMAL": {
+        "blocked_by_regime": true,
+        "reason": "Batch-1/A: no crisis evidence in a normal-vol uptrend \u2014 thesis is unsupported.",
+        "sticky": true
+      },
+      "WEAK_TREND_UP__LOW_VOL": {
+        "blocked_by_regime": true,
+        "reason": "Batch-1/A: crisis puts require crisis vol \u2014 a weak uptrend at LOW_VOL is the worst entry timing.",
+        "sticky": true
+      }
+    },
+    "crypto_momentum": {
+      "CHOPPY__LOW_VOL": {
+        "blocked_by_regime": true,
+        "reason": "no momentum in choppy",
+        "sticky": false
+      },
+      "CRISIS__HIGH_VOL": {
+        "blocked_by_regime": true,
+        "reason": "crypto crashes in macro crisis",
+        "sticky": false
+      }
+    },
+    "earnings_drift_long": {
+      "STRONG_TREND_DOWN__CRISIS": {
+        "blocked_by_regime": true,
+        "reason": "earnings mean nothing in panic",
+        "sticky": false
+      }
+    },
+    "factor_etf_momentum": {
+      "CHOPPY__LOW_VOL": {
+        "blocked_by_regime": true,
+        "reason": "no momentum signal",
+        "sticky": false
+      }
+    },
+    "fx_carry_trade": {
+      "CRISIS__HIGH_VOL": {
+        "blocked_by_regime": true,
+        "reason": "carry crashes in crisis",
+        "sticky": false
+      },
+      "STRONG_TREND__HIGH_VOL": {
+        "blocked_by_regime": true,
+        "reason": "carry unwinds in high vol",
+        "sticky": false
+      }
+    },
+    "fx_macro_trend": {
+      "CHOPPY__LOW_VOL": {
+        "blocked_by_regime": true,
+        "reason": "FX macro trend needs directional clarity",
+        "sticky": false
+      },
+      "MEAN_REVERTING__NORMAL": {
+        "blocked_by_regime": true,
+        "reason": "MR regime contradicts trend strategy",
+        "sticky": false
+      }
+    },
+    "fx_mean_reversion": {
+      "STRONG_TREND__HIGH_VOL": {
+        "blocked_by_regime": true,
+        "reason": "trends crush MR",
+        "sticky": false
+      }
+    },
+    "idx_bear_spread": {
+      "STRONG_TREND_UP__LOW_VOL": {
+        "blocked_by_regime": true,
+        "reason": "Batch-1/A: shorting an index in a strong uptrend at low vol is the 2026-Q1 backtest's highest-expected-loss bucket. Five bear-spread variants showed 29% WR and -3.3% total PnL; the one that won (FCHI) hit in a different regime. No upside to let this through on 2026-like days.",
+        "sticky": true
+      },
+      "STRONG_TREND_UP__NORMAL": {
+        "blocked_by_regime": true,
+        "reason": "Batch-1/A: directional mismatch \u2014 shorting an index mid-uptrend at normal vol. Median R was -0.62 in this cell across 2026-Q1.",
+        "sticky": true
+      },
+      "WEAK_TREND_UP__LOW_VOL": {
+        "blocked_by_regime": true,
+        "reason": "Batch-1/A: weaker uptrend but still up, and low vol suppresses premium \u2014 bear spread decays faster than thesis plays out.",
+        "sticky": true
+      },
+      "WEAK_TREND_UP__NORMAL": {
+        "blocked_by_regime": true,
+        "reason": "Batch-1/A: directional mismatch in a mild uptrend.",
+        "sticky": true
+      }
+    },
+    "idx_decline_put": {
+      "STRONG_TREND_UP__LOW_VOL": {
+        "blocked_by_regime": true,
+        "reason": "Batch-1/A: paying premium to buy puts into a strong uptrend at low IV is negative-EV \u2014 premium decays, thesis doesn't play out. 2026-Q1: 1 trade, -1R.",
+        "sticky": true
+      },
+      "STRONG_TREND_UP__NORMAL": {
+        "blocked_by_regime": true,
+        "reason": "Batch-1/A: same directional mismatch, slightly better IV \u2014 still negative EV vs base rate.",
+        "sticky": true
+      },
+      "WEAK_TREND_UP__LOW_VOL": {
+        "blocked_by_regime": true,
+        "reason": "Batch-1/A: buying puts in an uptrend with suppressed premium.",
+        "sticky": true
+      }
+    },
+    "premium_cash_secured_put": {
+      "STRONG_TREND_DOWN__CRISIS": {
+        "blocked_by_regime": true,
+        "reason": "assignment risk in crash",
+        "sticky": false
+      }
+    },
+    "premium_credit_spread": {
+      "CHOPPY__NORMAL": {
+        "blocked_by_regime": true,
+        "reason": "no directional edge in chop",
+        "sticky": false
+      },
+      "STRONG_TREND_DOWN__CRISIS": {
+        "blocked_by_regime": true,
+        "reason": "gap risk",
+        "sticky": false
+      }
+    },
+    "premium_iron_condor": {
+      "STRONG_TREND_DOWN__CRISIS": {
+        "blocked_by_regime": true,
+        "reason": "unlimited risk in gap moves",
+        "sticky": false
+      },
+      "STRONG_TREND_UP__LOW_VOL": {
+        "blocked_by_regime": true,
+        "reason": "trend bleeds condors",
+        "sticky": false
+      },
+      "WEAK_TREND_UP__LOW_VOL": {
+        "blocked_by_regime": true,
+        "reason": "trend bleeds condors",
+        "sticky": false
+      }
+    },
+    "rates_macro": {
+      "CHOPPY__LOW_VOL": {
+        "blocked_by_regime": true,
+        "reason": "no directional signal",
+        "sticky": false
+      }
+    },
+    "rates_steepener_flattener": {
+      "CRISIS__HIGH_VOL": {
+        "blocked_by_regime": true,
+        "reason": "curve dynamics break in crisis",
+        "sticky": false
+      }
+    },
+    "sector_rotation_etf": {
+      "CRISIS__HIGH_VOL": {
+        "blocked_by_regime": true,
+        "reason": "correlations spike in crisis",
+        "sticky": false
+      }
+    },
+    "supply_chain_hc": {
+      "STRONG_TREND_DOWN__CRISIS": {
+        "blocked_by_regime": true,
+        "reason": "even high-confidence edges unreliable in crisis",
+        "sticky": false
+      }
+    },
+    "vix_mean_reversion": {
+      "CHOPPY__NORMAL": {
+        "blocked_by_regime": true,
+        "reason": "no VIX spike in calm",
+        "sticky": false
+      },
+      "STRONG_TREND_UP__LOW_VOL": {
+        "blocked_by_regime": true,
+        "reason": "no VIX spike in calm trend",
+        "sticky": false
+      }
+    }
+  },
+  "notes": {
+    "commodity_momentum": {
+      "STRONG_TREND__HIGH_VOL": "acceptable with wider stops",
+      "STRONG_TREND__NORMAL": "ideal for CTA trend-following",
+      "WEAK_TREND__NORMAL": "marginal but allowed"
+    },
+    "commodity_seasonal": {
+      "CHOPPY__NORMAL": "calendar-driven, regime-neutral",
+      "MEAN_REVERTING__NORMAL": "seasonal is independent",
+      "STRONG_TREND__NORMAL": "seasonal + trend = high WR",
+      "WEAK_TREND__NORMAL": "seasonal works across regimes"
+    },
+    "commodity_supply_shock": {
+      "CHOPPY__NORMAL": "shock overrides regime",
+      "MEAN_REVERTING__NORMAL": "shock overrides MR",
+      "STRONG_TREND__HIGH_VOL": "shocks create trends",
+      "WEAK_TREND__NORMAL": "acceptable"
+    },
+    "crypto_momentum": {
+      "STRONG_TREND__HIGH_VOL": "crypto trends hard in high vol",
+      "STRONG_TREND__NORMAL": "ideal crypto momentum"
+    },
+    "crypto_supply_chain": {
+      "CHOPPY__NORMAL": "shock overrides regime",
+      "STRONG_TREND__HIGH_VOL": "shock-driven crypto",
+      "WEAK_TREND__NORMAL": "acceptable"
+    },
+    "etf_supply_chain_expression": {
+      "CHOPPY__NORMAL": "shock overrides",
+      "MEAN_REVERTING__NORMAL": "shock overrides MR",
+      "STRONG_TREND__HIGH_VOL": "sector ETFs for shock expression",
+      "WEAK_TREND__NORMAL": "acceptable"
+    },
+    "factor_etf_momentum": {
+      "STRONG_TREND__HIGH_VOL": "acceptable",
+      "STRONG_TREND__NORMAL": "ideal for factor momentum"
+    },
+    "fx_carry_trade": {
+      "CHOPPY__LOW_VOL": "carry works in low vol",
+      "STRONG_TREND__LOW_VOL": "ideal carry environment",
+      "WEAK_TREND__LOW_VOL": "acceptable for carry"
+    },
+    "fx_macro_trend": {
+      "STRONG_TREND__HIGH_VOL": "new \u2014 populate from first walkforward run",
+      "STRONG_TREND__NORMAL": "new",
+      "WEAK_TREND__NORMAL": "new"
+    },
+    "fx_mean_reversion": {
+      "CHOPPY__LOW_VOL": "MR works in low vol",
+      "CHOPPY__NORMAL": "MR works in choppy",
+      "MEAN_REVERTING__NORMAL": "ideal MR environment"
+    },
+    "premium_iron_condor": {
+      "CHOPPY__NORMAL": "new \u2014 populate from first walkforward"
+    },
+    "rates_macro": {
+      "STRONG_TREND__HIGH_VOL": "macro shocks move bonds",
+      "STRONG_TREND__NORMAL": "rate trends are strong",
+      "WEAK_TREND__NORMAL": "acceptable"
+    },
+    "rates_steepener_flattener": {
+      "MEAN_REVERTING__NORMAL": "MR on curve is valid",
+      "STRONG_TREND__NORMAL": "curve trades in trends",
+      "WEAK_TREND__NORMAL": "curve trades work broadly"
+    },
+    "sector_rotation_etf": {
+      "CHOPPY__NORMAL": "relative strength works in choppy",
+      "STRONG_TREND__NORMAL": "rotation works in trends",
+      "WEAK_TREND__NORMAL": "rotation is always active"
+    },
+    "vix_mean_reversion": {
+      "STRONG_TREND_DOWN__CRISIS": "active only in CRISIS->TRENDING transition"
+    }
+  }
+}

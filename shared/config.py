@@ -344,6 +344,12 @@ class Settings(BaseSettings):
     # with 403. Production deployments MUST set this. Tests and local
     # dev leave it False so they work without registering keys.
     AYVID_REQUIRE_AUTH: bool = False
+    # Server-only HMAC secret shared with the Next.js middleware, which
+    # signs the random research-workspace id it stores in an HttpOnly
+    # cookie. The backend refuses unsigned workspace ids when this is set
+    # (and refuses workspace routes entirely when AYVID_REQUIRE_AUTH is
+    # true and this is unset). See backend/core/workspace_auth.py.
+    AYVID_WORKSPACE_SECRET: str | None = None
     # Comma-separated list of allowed origins for CORS. Default `*`
     # preserves existing dev behaviour; production should set this to
     # the explicit frontend origin (and remove the wildcard).

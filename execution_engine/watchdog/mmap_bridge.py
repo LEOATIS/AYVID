@@ -27,6 +27,13 @@ _STRUCT_SIZE = _SEQ_SIZE + _PAYLOAD_SIZE + _SEQ_SIZE
 _CPP_SOURCE = Path(__file__).parent / "kill_switch.cpp"
 _CPP_BINARY = Path(__file__).parent / "kill_switch"
 
+# Prebuilt watchdog binary. The container images compile kill_switch.cpp
+# in a build stage (g++ + libcurl dev headers) and copy the binary to
+# this path, because the runtime images ship no compiler. The env var
+# lets an operator point at a binary elsewhere.
+KILL_SWITCH_BINARY_ENV = "AYVID_KILL_SWITCH_BINARY"
+_PREBUILT_DEFAULT = Path("/usr/local/bin/ayvid-kill-switch")
+
 
 class RiskMmapBridge:
     """Read/write bridge to the shared-memory risk file consumed by the C++ watchdog.
@@ -239,6 +246,37 @@ def _compile_if_needed() -> Path:
     return _CPP_BINARY
 
 
+def _prebuilt_binary() -> Path | None:
+    """Return an executable prebuilt watchdog, or None.
+
+    Looks at ``$AYVID_KILL_SWITCH_BINARY`` first, then the path the
+    Dockerfiles install to. A configured-but-missing path is logged
+    loudly, since it means the image was built without the watchdog.
+    """
+    configured = os.environ.get(KILL_SWITCH_BINARY_ENV, "").strip()
+    candidates: list[Path] = []
+    if configured:
+        candidates.append(Path(configured))
+    candidates.append(_PREBUILT_DEFAULT)
+    for candidate in candidates:
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return candidate
+    if configured:
+        log.error(
+            f"{KILL_SWITCH_BINARY_ENV}={configured} is not an executable file; "
+            "falling back to compiling kill_switch.cpp at runtime"
+        )
+    return None
+
+
+def resolve_watchdog_binary() -> Path:
+    """Prebuilt binary if the image has one, else compile from source."""
+    prebuilt = _prebuilt_binary()
+    if prebuilt is not None:
+        return prebuilt
+    return _compile_if_needed()
+
+
 def _ib_flatten_env() -> dict[str, str]:
     """Build the env passed to the watchdog process so its REST flatten
     knows where and how to reach IB Client Portal.
@@ -266,11 +304,15 @@ def _ib_flatten_env() -> dict[str, str]:
 
 
 def start_watchdog(bridge: RiskMmapBridge) -> subprocess.Popen[bytes]:
-    binary = _compile_if_needed()
+    binary = resolve_watchdog_binary()
+    # stderr is inherited (not PIPE): the watchdog logs every line to
+    # stderr and nothing ever read the pipe, so once its 64KB buffer
+    # filled the watchdog blocked on write and silently stopped
+    # enforcing. Inheriting sends its log lines to the container log.
     proc = subprocess.Popen(
         [str(binary), str(bridge._path)],
         stdout=subprocess.DEVNULL,
-        stderr=subprocess.PIPE,
+        stderr=None,
         env=_ib_flatten_env(),
     )
     log.info(f"[bold]watchdog[/bold] started (PID {proc.pid})")
