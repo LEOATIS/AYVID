@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-14T09:24:49Z",
-  "git_sha": "ee08e9affdc09b2b1afc3300d5c964e21afbd6d4",
+  "generated_at": "2026-12-14T12:23:50Z",
+  "git_sha": "cc9371c5f3276f44c40598ab3af1303928d898ca",
   "mode": "live-edgar",
   "llm": "deterministic (RESEARCH_LLM_SYNTHESIS=False)",
   "edgar_user_agent": "AYVID citation-verify research@ayvid.ai",
@@ -14,21 +14,21 @@
   },
   "summary": {
     "questions": 25,
-    "sentences_total": 324,
-    "claims_total": 237,
+    "sentences_total": 317,
+    "claims_total": 232,
     "by_kind": {
-      "CALC": 134,
-      "HYP": 21,
-      "INTERP": 112,
+      "CALC": 145,
+      "HYP": 19,
+      "INTERP": 107,
       "MGMT": 16,
-      "RPT": 41
+      "RPT": 30
     },
     "claims_by_kind": {
-      "CALC": 134,
-      "HYP": 21,
-      "INTERP": 25,
+      "CALC": 145,
+      "HYP": 19,
+      "INTERP": 22,
       "MGMT": 16,
-      "RPT": 41
+      "RPT": 30
     },
     "checked_rpt_calc": 175,
     "verified": 115,
@@ -37,11 +37,11 @@
     "verified_pct": 65.71,
     "mismatch_pct": 0.0,
     "unverifiable_pct": 34.29,
-    "unsupported_sentences": 87,
-    "unsupported_sentences_pct": 26.85,
+    "unsupported_sentences": 85,
+    "unsupported_sentences_pct": 26.81,
     "unsupported_claims": 0,
     "unsupported_claims_pct": 0.0,
-    "fixture_backed_sentences": 38,
+    "fixture_backed_sentences": 33,
     "unverifiable_reasons": {
       "market-data calculation over price bars; not an XBRL computation": 60
     },
@@ -56,7 +56,7 @@
       "tickers": [
         "NVDA"
       ],
-      "run_id": "rs_5145820508b6",
+      "run_id": "rs_454550cc9cc7",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -64,14 +64,14 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "f00cc5a0295b9dd04ac64f0a755de131c34149475f3d9e5b5aedeefcecebdaea",
+      "ledger_hash": "7aec86300a4f8a2b436d68979e636a64ed751cccff21e391b8448bc4b345a21e",
       "ledger_summary": {
         "by_kind": {
-          "CALC": 5,
+          "CALC": 6,
           "HYP": 1,
           "INTERP": 4,
           "MGMT": 3,
-          "RPT": 2
+          "RPT": 1
         },
         "claims": 12,
         "fixture_backed": 3,
@@ -98,7 +98,7 @@
       "tickers": [
         "NVDA"
       ],
-      "run_id": "rs_d81fb7654219",
+      "run_id": "rs_ff577e2a84df",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -106,14 +106,14 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "f00cc5a0295b9dd04ac64f0a755de131c34149475f3d9e5b5aedeefcecebdaea",
+      "ledger_hash": "7aec86300a4f8a2b436d68979e636a64ed751cccff21e391b8448bc4b345a21e",
       "ledger_summary": {
         "by_kind": {
-          "CALC": 5,
+          "CALC": 6,
           "HYP": 1,
           "INTERP": 4,
           "MGMT": 3,
-          "RPT": 2
+          "RPT": 1
         },
         "claims": 12,
         "fixture_backed": 3,
@@ -140,7 +140,7 @@
       "tickers": [
         "NVDA"
       ],
-      "run_id": "rs_053233861cf1",
+      "run_id": "rs_27e3696f7db7",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -148,14 +148,14 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "f00cc5a0295b9dd04ac64f0a755de131c34149475f3d9e5b5aedeefcecebdaea",
+      "ledger_hash": "7aec86300a4f8a2b436d68979e636a64ed751cccff21e391b8448bc4b345a21e",
       "ledger_summary": {
         "by_kind": {
-          "CALC": 5,
+          "CALC": 6,
           "HYP": 1,
           "INTERP": 4,
           "MGMT": 3,
-          "RPT": 2
+          "RPT": 1
         },
         "claims": 12,
         "fixture_backed": 3,
@@ -182,7 +182,7 @@
       "tickers": [
         "AAPL"
       ],
-      "run_id": "rs_482a883d5b12",
+      "run_id": "rs_82fa7c60209a",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -190,20 +190,20 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "0b55d7605d81cb65ee6b3ae481933eb19b91fbcd756793be638093240ca28eaa",
+      "ledger_hash": "8990eac14093414385be02a3797562f8d5c49be20c7b72809a2914b48bb0f323",
       "ledger_summary": {
         "by_kind": {
-          "CALC": 5,
-          "HYP": 1,
-          "INTERP": 4,
+          "CALC": 6,
+          "HYP": 0,
+          "INTERP": 3,
           "MGMT": 1,
-          "RPT": 2
+          "RPT": 1
         },
-        "claims": 10,
-        "fixture_backed": 2,
-        "sentences": 13,
+        "claims": 9,
+        "fixture_backed": 1,
+        "sentences": 11,
         "unsupported_claims": 0,
-        "unsupported_sentences": 3,
+        "unsupported_sentences": 2,
         "verifiable": 5
       },
       "verification_summary": {
@@ -211,7 +211,7 @@
         "verified": 5,
         "mismatch": 0,
         "unverifiable": 2,
-        "not_checked": 6,
+        "not_checked": 4,
         "verified_pct": 71.43,
         "mismatch_pct": 0.0,
         "unverifiable_pct": 28.57
@@ -224,7 +224,7 @@
       "tickers": [
         "AAPL"
       ],
-      "run_id": "rs_724338790bf5",
+      "run_id": "rs_afe5813040a9",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -232,20 +232,20 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "0b55d7605d81cb65ee6b3ae481933eb19b91fbcd756793be638093240ca28eaa",
+      "ledger_hash": "8990eac14093414385be02a3797562f8d5c49be20c7b72809a2914b48bb0f323",
       "ledger_summary": {
         "by_kind": {
-          "CALC": 5,
-          "HYP": 1,
-          "INTERP": 4,
+          "CALC": 6,
+          "HYP": 0,
+          "INTERP": 3,
           "MGMT": 1,
-          "RPT": 2
+          "RPT": 1
         },
-        "claims": 10,
-        "fixture_backed": 2,
-        "sentences": 13,
+        "claims": 9,
+        "fixture_backed": 1,
+        "sentences": 11,
         "unsupported_claims": 0,
-        "unsupported_sentences": 3,
+        "unsupported_sentences": 2,
         "verifiable": 5
       },
       "verification_summary": {
@@ -253,7 +253,7 @@
         "verified": 5,
         "mismatch": 0,
         "unverifiable": 2,
-        "not_checked": 6,
+        "not_checked": 4,
         "verified_pct": 71.43,
         "mismatch_pct": 0.0,
         "unverifiable_pct": 28.57
@@ -266,7 +266,7 @@
       "tickers": [
         "MSFT"
       ],
-      "run_id": "rs_e4d6e3f8e791",
+      "run_id": "rs_8f24b251122f",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -274,7 +274,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "503b50bae7a40b705a7bc02190611d36060d368ec29ceefb109bdf32d2ebe6fa",
+      "ledger_hash": "22bb1ddfdd220c39969130b569d8068b34419186c826afa98aaf7791778e05f3",
       "ledger_summary": {
         "by_kind": {
           "CALC": 5,
@@ -308,7 +308,7 @@
       "tickers": [
         "MSFT"
       ],
-      "run_id": "rs_2f90f92c63cf",
+      "run_id": "rs_b9bcd00d0b7f",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -316,7 +316,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "503b50bae7a40b705a7bc02190611d36060d368ec29ceefb109bdf32d2ebe6fa",
+      "ledger_hash": "22bb1ddfdd220c39969130b569d8068b34419186c826afa98aaf7791778e05f3",
       "ledger_summary": {
         "by_kind": {
           "CALC": 5,
@@ -350,7 +350,7 @@
       "tickers": [
         "AMZN"
       ],
-      "run_id": "rs_421b6c0dc1df",
+      "run_id": "rs_d7c99a86c8a6",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -358,7 +358,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "9cb9be968421134ebcfe78792f1f2d1f7da62eec55bd0bf8ae383f73e8905d67",
+      "ledger_hash": "e14fd3259337df360bdc82d6ce50390729be9a3b801f9e077964775212936742",
       "ledger_summary": {
         "by_kind": {
           "CALC": 3,
@@ -392,7 +392,7 @@
       "tickers": [
         "AMZN"
       ],
-      "run_id": "rs_d90e2e028b00",
+      "run_id": "rs_36706de1f04e",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -400,7 +400,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "9cb9be968421134ebcfe78792f1f2d1f7da62eec55bd0bf8ae383f73e8905d67",
+      "ledger_hash": "e14fd3259337df360bdc82d6ce50390729be9a3b801f9e077964775212936742",
       "ledger_summary": {
         "by_kind": {
           "CALC": 3,
@@ -434,7 +434,7 @@
       "tickers": [
         "META"
       ],
-      "run_id": "rs_4fa2a35d8c3c",
+      "run_id": "rs_53abd753f29f",
       "status": "COMPLETE",
       "data_mode": "LIVE",
       "resolved": [
@@ -442,7 +442,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "b2905fe72358442c08958484dff37965809cfabd011c87f543815b363ea412a0",
+      "ledger_hash": "c53ec2a104ed11270d978ceb4c7768aedd70d5d1eb0799656eccf2ef62541e7a",
       "ledger_summary": {
         "by_kind": {
           "CALC": 4,
@@ -476,7 +476,7 @@
       "tickers": [
         "META"
       ],
-      "run_id": "rs_7adc31ec07a6",
+      "run_id": "rs_875a3141c52c",
       "status": "COMPLETE",
       "data_mode": "LIVE",
       "resolved": [
@@ -484,7 +484,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "b2905fe72358442c08958484dff37965809cfabd011c87f543815b363ea412a0",
+      "ledger_hash": "c53ec2a104ed11270d978ceb4c7768aedd70d5d1eb0799656eccf2ef62541e7a",
       "ledger_summary": {
         "by_kind": {
           "CALC": 4,
@@ -518,26 +518,26 @@
       "tickers": [
         "GOOGL"
       ],
-      "run_id": "rs_ed640dd8c603",
+      "run_id": "rs_cace478aec2e",
       "status": "COMPLETE",
-      "data_mode": "HYBRID",
+      "data_mode": "LIVE",
       "resolved": [
         "GOOGL"
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "23f8d5a2732acf8e407c88ee084bb1cbd33a8af21aabd537c31dc209cfcb65f0",
+      "ledger_hash": "7cc483a2035717caf59ff8d8b204b1eaf59a07d774515b937cb9f748281e676e",
       "ledger_summary": {
         "by_kind": {
           "CALC": 4,
           "HYP": 0,
-          "INTERP": 4,
+          "INTERP": 3,
           "MGMT": 0,
           "RPT": 1
         },
-        "claims": 6,
-        "fixture_backed": 1,
-        "sentences": 9,
+        "claims": 5,
+        "fixture_backed": 0,
+        "sentences": 8,
         "unsupported_claims": 0,
         "unsupported_sentences": 3,
         "verifiable": 3
@@ -547,7 +547,7 @@
         "verified": 3,
         "mismatch": 0,
         "unverifiable": 2,
-        "not_checked": 4,
+        "not_checked": 3,
         "verified_pct": 60.0,
         "mismatch_pct": 0.0,
         "unverifiable_pct": 40.0
@@ -560,26 +560,26 @@
       "tickers": [
         "GOOGL"
       ],
-      "run_id": "rs_9ef1705a2207",
+      "run_id": "rs_3c4538d6a582",
       "status": "COMPLETE",
-      "data_mode": "HYBRID",
+      "data_mode": "LIVE",
       "resolved": [
         "GOOGL"
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "23f8d5a2732acf8e407c88ee084bb1cbd33a8af21aabd537c31dc209cfcb65f0",
+      "ledger_hash": "7cc483a2035717caf59ff8d8b204b1eaf59a07d774515b937cb9f748281e676e",
       "ledger_summary": {
         "by_kind": {
           "CALC": 4,
           "HYP": 0,
-          "INTERP": 4,
+          "INTERP": 3,
           "MGMT": 0,
           "RPT": 1
         },
-        "claims": 6,
-        "fixture_backed": 1,
-        "sentences": 9,
+        "claims": 5,
+        "fixture_backed": 0,
+        "sentences": 8,
         "unsupported_claims": 0,
         "unsupported_sentences": 3,
         "verifiable": 3
@@ -589,7 +589,7 @@
         "verified": 3,
         "mismatch": 0,
         "unverifiable": 2,
-        "not_checked": 4,
+        "not_checked": 3,
         "verified_pct": 60.0,
         "mismatch_pct": 0.0,
         "unverifiable_pct": 40.0
@@ -602,7 +602,7 @@
       "tickers": [
         "AMD"
       ],
-      "run_id": "rs_eeeb09143875",
+      "run_id": "rs_140252b10720",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -610,14 +610,14 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "9f41afdcb494f0956551c4837d27630e88d7d5658fe51961350ffd9d45b0a74d",
+      "ledger_hash": "2252597a5f017a096210aa9204a19f671cdb12c9d817c52c43bc425968024876",
       "ledger_summary": {
         "by_kind": {
-          "CALC": 5,
+          "CALC": 6,
           "HYP": 1,
           "INTERP": 4,
           "MGMT": 0,
-          "RPT": 2
+          "RPT": 1
         },
         "claims": 9,
         "fixture_backed": 1,
@@ -644,7 +644,7 @@
       "tickers": [
         "AMD"
       ],
-      "run_id": "rs_28755650594a",
+      "run_id": "rs_709b1fcd604c",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -652,14 +652,14 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "9f41afdcb494f0956551c4837d27630e88d7d5658fe51961350ffd9d45b0a74d",
+      "ledger_hash": "2252597a5f017a096210aa9204a19f671cdb12c9d817c52c43bc425968024876",
       "ledger_summary": {
         "by_kind": {
-          "CALC": 5,
+          "CALC": 6,
           "HYP": 1,
           "INTERP": 4,
           "MGMT": 0,
-          "RPT": 2
+          "RPT": 1
         },
         "claims": 9,
         "fixture_backed": 1,
@@ -686,7 +686,7 @@
       "tickers": [
         "AMAT"
       ],
-      "run_id": "rs_0fbc14cb171c",
+      "run_id": "rs_a340a77e642c",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -694,7 +694,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "e523c8e287a83dd02bdfb79f8a6a8c715765beeee850e6a3fae2624319fc8c6d",
+      "ledger_hash": "75b4d4f3b8176dde1e5655ffac02d4dac5b0b79b76a29310641ac046e1f45119",
       "ledger_summary": {
         "by_kind": {
           "CALC": 5,
@@ -728,7 +728,7 @@
       "tickers": [
         "AMAT"
       ],
-      "run_id": "rs_3fd7884cbc72",
+      "run_id": "rs_651c954ced69",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -736,7 +736,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "e523c8e287a83dd02bdfb79f8a6a8c715765beeee850e6a3fae2624319fc8c6d",
+      "ledger_hash": "75b4d4f3b8176dde1e5655ffac02d4dac5b0b79b76a29310641ac046e1f45119",
       "ledger_summary": {
         "by_kind": {
           "CALC": 5,
@@ -770,7 +770,7 @@
       "tickers": [
         "JPM"
       ],
-      "run_id": "rs_eb8c9771d138",
+      "run_id": "rs_45dc5402d132",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -778,7 +778,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "5f45c5517b46fe565e94b23811371eda4e8f14364bbd8c12ed6076447739be0d",
+      "ledger_hash": "a138919dfb487c95329c06bc9e36e0818d64995bdc77150af5c27d734591f49e",
       "ledger_summary": {
         "by_kind": {
           "CALC": 3,
@@ -812,7 +812,7 @@
       "tickers": [
         "JPM"
       ],
-      "run_id": "rs_9f8cfd5ce849",
+      "run_id": "rs_c64c52016125",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -820,7 +820,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "5f45c5517b46fe565e94b23811371eda4e8f14364bbd8c12ed6076447739be0d",
+      "ledger_hash": "a138919dfb487c95329c06bc9e36e0818d64995bdc77150af5c27d734591f49e",
       "ledger_summary": {
         "by_kind": {
           "CALC": 3,
@@ -854,7 +854,7 @@
       "tickers": [
         "TSM"
       ],
-      "run_id": "rs_d20a6fe3a729",
+      "run_id": "rs_c95bfc8597c2",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -862,7 +862,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "c53882526a6ac5b4031a35670ce9c5831596a40b471fa4af4f5a3df8f2b42126",
+      "ledger_hash": "3e4c142e86d9118b60a797e8ce0150b8bf462de8afbe2daa780635e0fded7a6f",
       "ledger_summary": {
         "by_kind": {
           "CALC": 5,
@@ -897,7 +897,7 @@
         "NVDA",
         "AMD"
       ],
-      "run_id": "rs_c5111d800be2",
+      "run_id": "rs_a0380eb498df",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -906,14 +906,14 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "f2cb960cd7b210efc9b7dd2928bb151915e9507ed9024ebb85a123db5b90afd3",
+      "ledger_hash": "ec7f6ee991cafa3d3f3e494447c031361a365100a5add8b247523ca1acdff23d",
       "ledger_summary": {
         "by_kind": {
-          "CALC": 10,
+          "CALC": 12,
           "HYP": 1,
           "INTERP": 7,
           "MGMT": 3,
-          "RPT": 4
+          "RPT": 2
         },
         "claims": 20,
         "fixture_backed": 3,
@@ -941,7 +941,7 @@
         "MSFT",
         "GOOGL"
       ],
-      "run_id": "rs_9655062a5d7c",
+      "run_id": "rs_4d8ed4ab6028",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -950,18 +950,18 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "97ffdda642abc707cf445c4f665f9a62b559131734b453a96d94652c74fb89a5",
+      "ledger_hash": "004a6ecc3c7488e92753d6339d2ce17bcf976c40099ea6f36fcab65e74bbde03",
       "ledger_summary": {
         "by_kind": {
           "CALC": 9,
           "HYP": 1,
-          "INTERP": 7,
+          "INTERP": 6,
           "MGMT": 0,
           "RPT": 2
         },
-        "claims": 14,
-        "fixture_backed": 2,
-        "sentences": 19,
+        "claims": 13,
+        "fixture_backed": 1,
+        "sentences": 18,
         "unsupported_claims": 0,
         "unsupported_sentences": 5,
         "verifiable": 7
@@ -971,7 +971,7 @@
         "verified": 7,
         "mismatch": 0,
         "unverifiable": 4,
-        "not_checked": 8,
+        "not_checked": 7,
         "verified_pct": 63.64,
         "mismatch_pct": 0.0,
         "unverifiable_pct": 36.36
@@ -985,7 +985,7 @@
         "AAPL",
         "MSFT"
       ],
-      "run_id": "rs_63a9cbbb23d9",
+      "run_id": "rs_f65e8bab8c6a",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -994,14 +994,14 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "0505b16f602d2d22cb04d9b9267e1642d0443a51ffeac6864efbe933981cd5a5",
+      "ledger_hash": "7fabe8646707f16100aa3fd9769ac7d24771d843eb5aa0e01837ca0e0e0878d8",
       "ledger_summary": {
         "by_kind": {
-          "CALC": 10,
+          "CALC": 11,
           "HYP": 1,
           "INTERP": 7,
           "MGMT": 1,
-          "RPT": 3
+          "RPT": 2
         },
         "claims": 17,
         "fixture_backed": 2,
@@ -1029,7 +1029,7 @@
         "AMZN",
         "META"
       ],
-      "run_id": "rs_6ffb1386e92f",
+      "run_id": "rs_c5b6172f7258",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -1038,7 +1038,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "563fb44ecb3150c8812e6404ab6b2e326316a288e851d57ed614f2cec5a93344",
+      "ledger_hash": "882c98d1ffab070e7431e8512d919e54fda5940a643a6671de1d0732d80baeb0",
       "ledger_summary": {
         "by_kind": {
           "CALC": 7,
@@ -1073,7 +1073,7 @@
         "AMAT",
         "AMD"
       ],
-      "run_id": "rs_3cb51971ed34",
+      "run_id": "rs_b75478ba4927",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -1082,14 +1082,14 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "d8e7fb1e1c845f5c97f536106e4a360fdd1e6f00e8fff9ae377535b923a2de4e",
+      "ledger_hash": "8527090bbade1fa56e36bcfba59859adc194bcf39e990644f9efd17e9369e48a",
       "ledger_summary": {
         "by_kind": {
-          "CALC": 10,
+          "CALC": 11,
           "HYP": 1,
           "INTERP": 6,
           "MGMT": 0,
-          "RPT": 3
+          "RPT": 2
         },
         "claims": 15,
         "fixture_backed": 1,

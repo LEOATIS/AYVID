@@ -3,10 +3,10 @@
  "events": 20,
  "events_with_center": 11,
  "events_with_exposures": 9,
- "exposure_rows": 125,
+ "exposure_rows": 124,
  "edges_file": "data_store/supply_edges_pit.jsonl",
- "edges_sha256": "0eb15310e4d14ef9a040f7edca47bd40284a8899115452ce95c432a788ec7ad6",
- "edges_count": 2334,
+ "edges_sha256": "dbe8e6204f1a0e3b3c0d549fea6d1cc002a94c0b4aad5320e8c825d3bce25401",
+ "edges_count": 2325,
  "max_hops": 2,
  "return_windows_trading_days": [
   1,
@@ -23,5 +23,5 @@
   "GFS@2018-06-01",
   "SIVB@2023-03-01"
  ],
- "return_cells_filled": 1073
+ "return_cells_filled": 1065
 }

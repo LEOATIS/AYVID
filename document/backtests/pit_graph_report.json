@@ -74,7 +74,7 @@
   "MU": {
    "filings": 12,
    "unnamed_customer_sentences": 6,
-   "customer": 4,
+   "customer": 2,
    "competitor": 41
   },
   "TXN": {
@@ -211,7 +211,7 @@
   "HXL": {
    "filings": 12,
    "unnamed_customer_sentences": 1,
-   "customer": 14
+   "customer": 7
   },
   "HWM": {
    "filings": 12,
@@ -417,17 +417,17 @@
   "SIVB"
  ],
  "errors": [],
- "edges": 2334,
+ "edges": 2325,
  "by_relation": {
   "competitor": 1625,
   "supplier": 495,
-  "customer": 214
+  "customer": 205
  },
  "by_rule": {
   "competitor_cue": 677,
   "supplier_cue": 495,
   "competition_section": 948,
-  "customer_pct": 213,
+  "customer_pct": 204,
   "customer_dependence": 1
  },
  "network_calls": 1071
