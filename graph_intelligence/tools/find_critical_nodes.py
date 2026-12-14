@@ -18,6 +18,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from graph_intelligence.tools.edge_confidence import (
+    DEFAULT_MIN_EDGE_CONFIDENCE,
+    cypher_edge_floor,
+)
 from shared.logger import get_logger
 
 log = get_logger("graph.critical_nodes")
@@ -62,7 +66,7 @@ class CriticalNodeFinder:
     async def discover_critical_nodes(
         self,
         min_centrality_percentile: float = 0.75,
-        min_confidence: float = 0.60,
+        min_confidence: float = DEFAULT_MIN_EDGE_CONFIDENCE,
         max_nodes: int = 60,
         enrich_from_filings: bool = False,
         filing_tickers: list[str] | None = None,
@@ -160,14 +164,14 @@ class CriticalNodeFinder:
         MATCH (n:Company)
         WHERE n.ticker IS NOT NULL
         OPTIONAL MATCH (n)-[r]-()
-        WHERE r.confidence >= $min_confidence OR r.confidence IS NULL
+        WHERE {edge_floor}
         WITH n, count(r) AS degree
         WHERE degree > 0
         RETURN n.ticker AS ticker, n.company_name AS name,
                n.sector AS sector, degree AS centrality_score
         ORDER BY centrality_score DESC
         LIMIT $max_nodes
-        """
+        """.replace("{edge_floor}", cypher_edge_floor("r", "min_confidence"))
         records = await client.run(
             query, min_confidence=min_confidence, max_nodes=max_nodes
         )
@@ -298,7 +302,7 @@ def get_finder() -> CriticalNodeFinder:
 
 async def discover_critical_nodes(
     max_nodes: int = 60,
-    min_confidence: float = 0.60,
+    min_confidence: float = DEFAULT_MIN_EDGE_CONFIDENCE,
     enrich_from_filings: bool = False,
     filing_tickers: list[str] | None = None,
 ) -> list[CriticalNode]:

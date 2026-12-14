@@ -11,6 +11,10 @@ from typing import Any
 from neo4j import AsyncDriver, AsyncGraphDatabase
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
+from graph_intelligence.tools.edge_confidence import (
+    DEFAULT_MIN_EDGE_CONFIDENCE,
+    cypher_edge_floor,
+)
 from shared.config import settings
 from shared.exceptions import CausalPathNotFoundError, Neo4jConnectionError
 from shared.logger import get_logger
@@ -755,30 +759,30 @@ async def find_hidden_victims(
     pagerank_percentile: float = 0.85,
     min_compound_risk: float = 0.005,
     max_depth: int = 4,
-    min_edge_confidence: float = 0.0,
+    min_edge_confidence: float = DEFAULT_MIN_EDGE_CONFIDENCE,
 ) -> list[CausalPath]:
     """Execute Systemic Importance Masking to find N-th order trade targets.
 
     Filters out ubiquitous high-PageRank nodes (above the given percentile)
     and isolates hidden victims with high compound revenue dependency.
 
-    Phase-2 integration: ``min_edge_confidence`` additionally filters
-    paths so that every edge in the traversal has a statistical
-    ``confidence`` score above the supplied threshold. Confidence is
-    populated by ``update_edge_confidence`` after the CausalFusion
-    refinery run. Default 0.0 → no filtering (backwards compatible).
+    Every edge on a returned path must clear ``min_edge_confidence``
+    (default 0.6, ``edge_confidence.DEFAULT_MIN_EDGE_CONFIDENCE``).
+    Confidence is populated by ``update_edge_confidence`` after the
+    CausalFusion refinery run. An edge with no confidence counts as
+    below the floor unless it carries ``source_filing``. Pass 0.0 to
+    switch the filter off explicitly.
     """
     if not isinstance(max_depth, int) or max_depth < 1:
         max_depth = 4
     driver = await get_driver()
-    # ALL() requires a confidence floor when min_edge_confidence > 0.
-    # When == 0.0 the predicate degenerates to "True" and no edges are filtered.
+    # ALL() applies the confidence floor to every edge on the path
+    # (edge_confidence.cypher_edge_floor). A floor <= 0 disables it.
     query = f"""
         MATCH path = (shocked:Company {{ticker: $shock_ticker}})-[:SUPPLIES_TO*1..{max_depth}]->(target:Company)
         WHERE target.ticker <> $shock_ticker
           AND (target.pagerank_score IS NULL OR target.pagerank_score < $pr_threshold)
-          AND ALL(rel IN relationships(path) WHERE
-              COALESCE(rel.confidence, 1.0) >= $min_edge_confidence)
+          AND ALL(rel IN relationships(path) WHERE {cypher_edge_floor("rel", "min_edge_confidence")})
         WITH target, path,
              length(path) AS depth,
              reduce(risk = 1.0, rel IN relationships(path) |
@@ -838,7 +842,8 @@ async def update_edge_confidence(
 
     Written by the Phase-2 CausalFusion refinery after every iteration.
     The per-edge ``confidence`` property is read back by
-    ``find_hidden_victims`` when ``min_edge_confidence > 0``.
+    ``find_hidden_victims``, which only follows edges at or above
+    ``min_edge_confidence`` (default 0.6).
 
     Returns True when a single edge was updated, False otherwise.
     """
