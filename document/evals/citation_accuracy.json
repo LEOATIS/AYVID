@@ -1,0 +1,1113 @@
+{
+  "generated_at": "2026-12-14T08:53:29Z",
+  "git_sha": "9dd51ffcbbb4bda64143ff737e5bfdc91289ec28",
+  "mode": "live-edgar",
+  "llm": "deterministic (RESEARCH_LLM_SYNTHESIS=False)",
+  "edgar_user_agent": "AYVID citation-verify research@ayvid.ai",
+  "questions_file": "document/evals/citation_questions.json",
+  "questions_sha256": "30adc1f12788dea7e9726865a999db3a8606c1da335f046308e4b5fcdb0f8c2d",
+  "definitions": {
+    "verified_pct / mismatch_pct / unverifiable_pct": "share of RPT + CALC sentences (the kinds the verifier re-checks); MGMT / INTERP / HYP are not_checked",
+    "unsupported_sentences_pct": "share of all answer sentences (incl. headline / uncertainty framing) with no resolvable evidence",
+    "unsupported_claims_pct": "same, over claim sentences only",
+    "unverifiable": "fixture-sourced or market-data evidence, EDGAR unreachable, or missing provenance"
+  },
+  "summary": {
+    "questions": 25,
+    "sentences_total": 324,
+    "claims_total": 237,
+    "by_kind": {
+      "CALC": 134,
+      "HYP": 21,
+      "INTERP": 112,
+      "MGMT": 16,
+      "RPT": 41
+    },
+    "claims_by_kind": {
+      "CALC": 134,
+      "HYP": 21,
+      "INTERP": 25,
+      "MGMT": 16,
+      "RPT": 41
+    },
+    "checked_rpt_calc": 175,
+    "verified": 115,
+    "mismatch": 0,
+    "unverifiable": 60,
+    "verified_pct": 65.71,
+    "mismatch_pct": 0.0,
+    "unverifiable_pct": 34.29,
+    "unsupported_sentences": 87,
+    "unsupported_sentences_pct": 26.85,
+    "unsupported_claims": 0,
+    "unsupported_claims_pct": 0.0,
+    "fixture_backed_sentences": 38,
+    "unverifiable_reasons": {
+      "market-data calculation over price bars; not an XBRL computation": 60
+    },
+    "mismatches": []
+  },
+  "errors": [],
+  "per_question": [
+    {
+      "id": "nvda-gross-margin",
+      "question": "What is NVDA's most recent gross margin and how has it moved?",
+      "category": "margin",
+      "tickers": [
+        "NVDA"
+      ],
+      "run_id": "rs_101b60a5219c",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "NVDA"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "fc4eba74047ca1f14e0318b97074745e0dd0ce3485fc48127c6b56e7b441527f",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 5,
+          "HYP": 1,
+          "INTERP": 4,
+          "MGMT": 3,
+          "RPT": 2
+        },
+        "claims": 12,
+        "fixture_backed": 3,
+        "sentences": 15,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 3,
+        "verifiable": 5
+      },
+      "verification_summary": {
+        "checked": 7,
+        "verified": 5,
+        "mismatch": 0,
+        "unverifiable": 2,
+        "not_checked": 8,
+        "verified_pct": 71.43,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 28.57
+      }
+    },
+    {
+      "id": "nvda-revenue-growth",
+      "question": "How fast has NVDA revenue grown year over year?",
+      "category": "growth",
+      "tickers": [
+        "NVDA"
+      ],
+      "run_id": "rs_724d13145395",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "NVDA"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "fc4eba74047ca1f14e0318b97074745e0dd0ce3485fc48127c6b56e7b441527f",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 5,
+          "HYP": 1,
+          "INTERP": 4,
+          "MGMT": 3,
+          "RPT": 2
+        },
+        "claims": 12,
+        "fixture_backed": 3,
+        "sentences": 15,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 3,
+        "verifiable": 5
+      },
+      "verification_summary": {
+        "checked": 7,
+        "verified": 5,
+        "mismatch": 0,
+        "unverifiable": 2,
+        "not_checked": 8,
+        "verified_pct": 71.43,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 28.57
+      }
+    },
+    {
+      "id": "nvda-fcf-margin",
+      "question": "What share of NVDA revenue converts to free cash flow?",
+      "category": "ratio",
+      "tickers": [
+        "NVDA"
+      ],
+      "run_id": "rs_1e11026f1ee9",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "NVDA"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "fc4eba74047ca1f14e0318b97074745e0dd0ce3485fc48127c6b56e7b441527f",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 5,
+          "HYP": 1,
+          "INTERP": 4,
+          "MGMT": 3,
+          "RPT": 2
+        },
+        "claims": 12,
+        "fixture_backed": 3,
+        "sentences": 15,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 3,
+        "verifiable": 5
+      },
+      "verification_summary": {
+        "checked": 7,
+        "verified": 5,
+        "mismatch": 0,
+        "unverifiable": 2,
+        "not_checked": 8,
+        "verified_pct": 71.43,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 28.57
+      }
+    },
+    {
+      "id": "aapl-gross-margin",
+      "question": "What is AAPL's gross margin in the latest reported period?",
+      "category": "margin",
+      "tickers": [
+        "AAPL"
+      ],
+      "run_id": "rs_33597e498c44",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "AAPL"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "3765b5d17ba6a8ecd65e91b946d3764aed468ca6cc197ca0f46ea6eb6da27029",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 5,
+          "HYP": 1,
+          "INTERP": 4,
+          "MGMT": 1,
+          "RPT": 2
+        },
+        "claims": 10,
+        "fixture_backed": 2,
+        "sentences": 13,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 3,
+        "verifiable": 5
+      },
+      "verification_summary": {
+        "checked": 7,
+        "verified": 5,
+        "mismatch": 0,
+        "unverifiable": 2,
+        "not_checked": 6,
+        "verified_pct": 71.43,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 28.57
+      }
+    },
+    {
+      "id": "aapl-revenue-growth",
+      "question": "Is AAPL revenue still growing year over year?",
+      "category": "growth",
+      "tickers": [
+        "AAPL"
+      ],
+      "run_id": "rs_4c791154eca8",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "AAPL"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "3765b5d17ba6a8ecd65e91b946d3764aed468ca6cc197ca0f46ea6eb6da27029",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 5,
+          "HYP": 1,
+          "INTERP": 4,
+          "MGMT": 1,
+          "RPT": 2
+        },
+        "claims": 10,
+        "fixture_backed": 2,
+        "sentences": 13,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 3,
+        "verifiable": 5
+      },
+      "verification_summary": {
+        "checked": 7,
+        "verified": 5,
+        "mismatch": 0,
+        "unverifiable": 2,
+        "not_checked": 6,
+        "verified_pct": 71.43,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 28.57
+      }
+    },
+    {
+      "id": "msft-operating-margin",
+      "question": "What are MSFT's operating and gross margins?",
+      "category": "margin",
+      "tickers": [
+        "MSFT"
+      ],
+      "run_id": "rs_8f01c9ca546c",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "MSFT"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "c476b39896ca04745d7aecf18bb606b70f7beb502f9d0a64548d82563553c038",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 5,
+          "HYP": 1,
+          "INTERP": 4,
+          "MGMT": 0,
+          "RPT": 1
+        },
+        "claims": 8,
+        "fixture_backed": 1,
+        "sentences": 11,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 3,
+        "verifiable": 4
+      },
+      "verification_summary": {
+        "checked": 6,
+        "verified": 4,
+        "mismatch": 0,
+        "unverifiable": 2,
+        "not_checked": 5,
+        "verified_pct": 66.67,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 33.33
+      }
+    },
+    {
+      "id": "msft-revenue-growth",
+      "question": "How quickly is MSFT revenue growing?",
+      "category": "growth",
+      "tickers": [
+        "MSFT"
+      ],
+      "run_id": "rs_e5c218262aa5",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "MSFT"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "c476b39896ca04745d7aecf18bb606b70f7beb502f9d0a64548d82563553c038",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 5,
+          "HYP": 1,
+          "INTERP": 4,
+          "MGMT": 0,
+          "RPT": 1
+        },
+        "claims": 8,
+        "fixture_backed": 1,
+        "sentences": 11,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 3,
+        "verifiable": 4
+      },
+      "verification_summary": {
+        "checked": 6,
+        "verified": 4,
+        "mismatch": 0,
+        "unverifiable": 2,
+        "not_checked": 5,
+        "verified_pct": 66.67,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 33.33
+      }
+    },
+    {
+      "id": "amzn-net-margin",
+      "question": "What is AMZN's net margin on its reported revenue?",
+      "category": "margin",
+      "tickers": [
+        "AMZN"
+      ],
+      "run_id": "rs_2c81255360a1",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "AMZN"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "e51e4ba0fa8f73ec75947e920f7a8749b026e8f53f734edda9e82ec0501671f1",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 3,
+          "HYP": 1,
+          "INTERP": 5,
+          "MGMT": 0,
+          "RPT": 1
+        },
+        "claims": 6,
+        "fixture_backed": 2,
+        "sentences": 10,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 4,
+        "verifiable": 2
+      },
+      "verification_summary": {
+        "checked": 4,
+        "verified": 2,
+        "mismatch": 0,
+        "unverifiable": 2,
+        "not_checked": 6,
+        "verified_pct": 50.0,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 50.0
+      }
+    },
+    {
+      "id": "amzn-revenue-growth",
+      "question": "What was AMZN's annual revenue growth?",
+      "category": "growth",
+      "tickers": [
+        "AMZN"
+      ],
+      "run_id": "rs_c3afd09c4bfa",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "AMZN"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "e51e4ba0fa8f73ec75947e920f7a8749b026e8f53f734edda9e82ec0501671f1",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 3,
+          "HYP": 1,
+          "INTERP": 5,
+          "MGMT": 0,
+          "RPT": 1
+        },
+        "claims": 6,
+        "fixture_backed": 2,
+        "sentences": 10,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 4,
+        "verifiable": 2
+      },
+      "verification_summary": {
+        "checked": 4,
+        "verified": 2,
+        "mismatch": 0,
+        "unverifiable": 2,
+        "not_checked": 6,
+        "verified_pct": 50.0,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 50.0
+      }
+    },
+    {
+      "id": "meta-operating-margin",
+      "question": "What operating margin does META report?",
+      "category": "margin",
+      "tickers": [
+        "META"
+      ],
+      "run_id": "rs_816f204b3549",
+      "status": "COMPLETE",
+      "data_mode": "LIVE",
+      "resolved": [
+        "META"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "a96d9cde1b37e33ce7fd2270b28cbc179bcaa95d7945e46137f168c230f4dc0a",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 4,
+          "HYP": 0,
+          "INTERP": 3,
+          "MGMT": 0,
+          "RPT": 1
+        },
+        "claims": 6,
+        "fixture_backed": 0,
+        "sentences": 8,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 2,
+        "verifiable": 3
+      },
+      "verification_summary": {
+        "checked": 5,
+        "verified": 3,
+        "mismatch": 0,
+        "unverifiable": 2,
+        "not_checked": 3,
+        "verified_pct": 60.0,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 40.0
+      }
+    },
+    {
+      "id": "meta-fcf-ratio",
+      "question": "How does META free cash flow compare with its revenue?",
+      "category": "ratio",
+      "tickers": [
+        "META"
+      ],
+      "run_id": "rs_64e90b73d44f",
+      "status": "COMPLETE",
+      "data_mode": "LIVE",
+      "resolved": [
+        "META"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "a96d9cde1b37e33ce7fd2270b28cbc179bcaa95d7945e46137f168c230f4dc0a",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 4,
+          "HYP": 0,
+          "INTERP": 3,
+          "MGMT": 0,
+          "RPT": 1
+        },
+        "claims": 6,
+        "fixture_backed": 0,
+        "sentences": 8,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 2,
+        "verifiable": 3
+      },
+      "verification_summary": {
+        "checked": 5,
+        "verified": 3,
+        "mismatch": 0,
+        "unverifiable": 2,
+        "not_checked": 3,
+        "verified_pct": 60.0,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 40.0
+      }
+    },
+    {
+      "id": "googl-revenue-growth",
+      "question": "How fast is GOOGL revenue growing year over year?",
+      "category": "growth",
+      "tickers": [
+        "GOOGL"
+      ],
+      "run_id": "rs_678d18fc89b2",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "GOOGL"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "f9cf3a4a40c5ade35c31f35daae62d6b19f2afbb96d5f326060222db753a1817",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 4,
+          "HYP": 0,
+          "INTERP": 4,
+          "MGMT": 0,
+          "RPT": 1
+        },
+        "claims": 6,
+        "fixture_backed": 1,
+        "sentences": 9,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 3,
+        "verifiable": 3
+      },
+      "verification_summary": {
+        "checked": 5,
+        "verified": 3,
+        "mismatch": 0,
+        "unverifiable": 2,
+        "not_checked": 4,
+        "verified_pct": 60.0,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 40.0
+      }
+    },
+    {
+      "id": "googl-gross-margin",
+      "question": "What is GOOGL's gross margin?",
+      "category": "margin",
+      "tickers": [
+        "GOOGL"
+      ],
+      "run_id": "rs_52e0f5c55e08",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "GOOGL"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "f9cf3a4a40c5ade35c31f35daae62d6b19f2afbb96d5f326060222db753a1817",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 4,
+          "HYP": 0,
+          "INTERP": 4,
+          "MGMT": 0,
+          "RPT": 1
+        },
+        "claims": 6,
+        "fixture_backed": 1,
+        "sentences": 9,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 3,
+        "verifiable": 3
+      },
+      "verification_summary": {
+        "checked": 5,
+        "verified": 3,
+        "mismatch": 0,
+        "unverifiable": 2,
+        "not_checked": 4,
+        "verified_pct": 60.0,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 40.0
+      }
+    },
+    {
+      "id": "amd-gross-margin",
+      "question": "What gross margin does AMD report?",
+      "category": "margin",
+      "tickers": [
+        "AMD"
+      ],
+      "run_id": "rs_b0a5f7f07876",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "AMD"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "dac62d387d9a9735c8a10c70694935f2bc096252f5844ebf82d872ad6309f858",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 5,
+          "HYP": 1,
+          "INTERP": 4,
+          "MGMT": 0,
+          "RPT": 2
+        },
+        "claims": 9,
+        "fixture_backed": 1,
+        "sentences": 12,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 3,
+        "verifiable": 5
+      },
+      "verification_summary": {
+        "checked": 7,
+        "verified": 5,
+        "mismatch": 0,
+        "unverifiable": 2,
+        "not_checked": 5,
+        "verified_pct": 71.43,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 28.57
+      }
+    },
+    {
+      "id": "amd-revenue-growth",
+      "question": "How has AMD revenue grown year over year?",
+      "category": "growth",
+      "tickers": [
+        "AMD"
+      ],
+      "run_id": "rs_bac29a60f148",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "AMD"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "dac62d387d9a9735c8a10c70694935f2bc096252f5844ebf82d872ad6309f858",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 5,
+          "HYP": 1,
+          "INTERP": 4,
+          "MGMT": 0,
+          "RPT": 2
+        },
+        "claims": 9,
+        "fixture_backed": 1,
+        "sentences": 12,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 3,
+        "verifiable": 5
+      },
+      "verification_summary": {
+        "checked": 7,
+        "verified": 5,
+        "mismatch": 0,
+        "unverifiable": 2,
+        "not_checked": 5,
+        "verified_pct": 71.43,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 28.57
+      }
+    },
+    {
+      "id": "amat-gross-margin",
+      "question": "What is AMAT's gross margin in its latest filing?",
+      "category": "margin",
+      "tickers": [
+        "AMAT"
+      ],
+      "run_id": "rs_537f04a54bb1",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "AMAT"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "16d85ad56808714c4817c6a9c29484fab84ff1a0e18a36e96daeb558665eb40f",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 5,
+          "HYP": 1,
+          "INTERP": 4,
+          "MGMT": 0,
+          "RPT": 1
+        },
+        "claims": 7,
+        "fixture_backed": 1,
+        "sentences": 11,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 4,
+        "verifiable": 4
+      },
+      "verification_summary": {
+        "checked": 6,
+        "verified": 4,
+        "mismatch": 0,
+        "unverifiable": 2,
+        "not_checked": 5,
+        "verified_pct": 66.67,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 33.33
+      }
+    },
+    {
+      "id": "amat-fcf-ratio",
+      "question": "What is AMAT's free cash flow as a share of revenue?",
+      "category": "ratio",
+      "tickers": [
+        "AMAT"
+      ],
+      "run_id": "rs_912df844ccd6",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "AMAT"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "16d85ad56808714c4817c6a9c29484fab84ff1a0e18a36e96daeb558665eb40f",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 5,
+          "HYP": 1,
+          "INTERP": 4,
+          "MGMT": 0,
+          "RPT": 1
+        },
+        "claims": 7,
+        "fixture_backed": 1,
+        "sentences": 11,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 4,
+        "verifiable": 4
+      },
+      "verification_summary": {
+        "checked": 6,
+        "verified": 4,
+        "mismatch": 0,
+        "unverifiable": 2,
+        "not_checked": 5,
+        "verified_pct": 66.67,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 33.33
+      }
+    },
+    {
+      "id": "jpm-net-margin",
+      "question": "What net margin does JPM report on its revenue?",
+      "category": "margin",
+      "tickers": [
+        "JPM"
+      ],
+      "run_id": "rs_9d2a2146dc17",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "JPM"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "04893d65e350d8954e13a674df6f44f48fcd44ee725d509ce68166251ae9a465",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 3,
+          "HYP": 1,
+          "INTERP": 3,
+          "MGMT": 0,
+          "RPT": 1
+        },
+        "claims": 5,
+        "fixture_backed": 1,
+        "sentences": 8,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 3,
+        "verifiable": 2
+      },
+      "verification_summary": {
+        "checked": 4,
+        "verified": 2,
+        "mismatch": 0,
+        "unverifiable": 2,
+        "not_checked": 4,
+        "verified_pct": 50.0,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 50.0
+      }
+    },
+    {
+      "id": "jpm-revenue-growth",
+      "question": "How did JPM revenue change year over year?",
+      "category": "growth",
+      "tickers": [
+        "JPM"
+      ],
+      "run_id": "rs_bcf256da8314",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "JPM"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "04893d65e350d8954e13a674df6f44f48fcd44ee725d509ce68166251ae9a465",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 3,
+          "HYP": 1,
+          "INTERP": 3,
+          "MGMT": 0,
+          "RPT": 1
+        },
+        "claims": 5,
+        "fixture_backed": 1,
+        "sentences": 8,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 3,
+        "verifiable": 2
+      },
+      "verification_summary": {
+        "checked": 4,
+        "verified": 2,
+        "mismatch": 0,
+        "unverifiable": 2,
+        "not_checked": 4,
+        "verified_pct": 50.0,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 50.0
+      }
+    },
+    {
+      "id": "tsm-gross-margin",
+      "question": "What gross margin does TSM report in its annual filing?",
+      "category": "margin",
+      "tickers": [
+        "TSM"
+      ],
+      "run_id": "rs_ddfdb385ef3c",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "TSM"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "fcdc027084ab5d1ea08912a8b53a55c797d78de29c565337023624b13428814b",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 5,
+          "HYP": 1,
+          "INTERP": 4,
+          "MGMT": 1,
+          "RPT": 1
+        },
+        "claims": 9,
+        "fixture_backed": 1,
+        "sentences": 12,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 3,
+        "verifiable": 4
+      },
+      "verification_summary": {
+        "checked": 6,
+        "verified": 4,
+        "mismatch": 0,
+        "unverifiable": 2,
+        "not_checked": 6,
+        "verified_pct": 66.67,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 33.33
+      }
+    },
+    {
+      "id": "nvda-amd-margins",
+      "question": "Compare NVDA and AMD gross margins.",
+      "category": "margin",
+      "tickers": [
+        "NVDA",
+        "AMD"
+      ],
+      "run_id": "rs_5ef66890cd25",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "NVDA",
+        "AMD"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "7744fabe9d50d05a087e5e931fa8e395af37a10747bd60b6e1dfae46cc994203",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 10,
+          "HYP": 1,
+          "INTERP": 7,
+          "MGMT": 3,
+          "RPT": 4
+        },
+        "claims": 20,
+        "fixture_backed": 3,
+        "sentences": 25,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 5,
+        "verifiable": 10
+      },
+      "verification_summary": {
+        "checked": 14,
+        "verified": 10,
+        "mismatch": 0,
+        "unverifiable": 4,
+        "not_checked": 11,
+        "verified_pct": 71.43,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 28.57
+      }
+    },
+    {
+      "id": "msft-googl-growth",
+      "question": "Compare MSFT and GOOGL revenue growth.",
+      "category": "growth",
+      "tickers": [
+        "MSFT",
+        "GOOGL"
+      ],
+      "run_id": "rs_0ef16cda0259",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "MSFT",
+        "GOOGL"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "92565d319c3096455621897e1fa18a4221740ba9fa4f2ffa11c9e2e7aa44ea38",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 9,
+          "HYP": 1,
+          "INTERP": 7,
+          "MGMT": 0,
+          "RPT": 2
+        },
+        "claims": 14,
+        "fixture_backed": 2,
+        "sentences": 19,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 5,
+        "verifiable": 7
+      },
+      "verification_summary": {
+        "checked": 11,
+        "verified": 7,
+        "mismatch": 0,
+        "unverifiable": 4,
+        "not_checked": 8,
+        "verified_pct": 63.64,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 36.36
+      }
+    },
+    {
+      "id": "aapl-msft-ratio",
+      "question": "Compare free cash flow to revenue for AAPL and MSFT.",
+      "category": "ratio",
+      "tickers": [
+        "AAPL",
+        "MSFT"
+      ],
+      "run_id": "rs_a8c3301157b0",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "AAPL",
+        "MSFT"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "4135a975fbf8844bac9abd7ca571b0859fcf34623b45f6768e4bcc81f3f7de6c",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 10,
+          "HYP": 1,
+          "INTERP": 7,
+          "MGMT": 1,
+          "RPT": 3
+        },
+        "claims": 17,
+        "fixture_backed": 2,
+        "sentences": 22,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 5,
+        "verifiable": 9
+      },
+      "verification_summary": {
+        "checked": 13,
+        "verified": 9,
+        "mismatch": 0,
+        "unverifiable": 4,
+        "not_checked": 9,
+        "verified_pct": 69.23,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 30.77
+      }
+    },
+    {
+      "id": "amzn-meta-margins",
+      "question": "Compare AMZN and META operating margins.",
+      "category": "margin",
+      "tickers": [
+        "AMZN",
+        "META"
+      ],
+      "run_id": "rs_bb75182f6139",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "AMZN",
+        "META"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "c0d31f4898cfef555bc330d3fe0c10c6d72fb3bc91b38545d1cdfdd1b8345ba6",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 7,
+          "HYP": 1,
+          "INTERP": 7,
+          "MGMT": 0,
+          "RPT": 2
+        },
+        "claims": 12,
+        "fixture_backed": 2,
+        "sentences": 17,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 5,
+        "verifiable": 5
+      },
+      "verification_summary": {
+        "checked": 9,
+        "verified": 5,
+        "mismatch": 0,
+        "unverifiable": 4,
+        "not_checked": 8,
+        "verified_pct": 55.56,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 44.44
+      }
+    },
+    {
+      "id": "amat-amd-growth",
+      "question": "Compare revenue growth at AMAT and AMD.",
+      "category": "growth",
+      "tickers": [
+        "AMAT",
+        "AMD"
+      ],
+      "run_id": "rs_91577de64b16",
+      "status": "COMPLETE",
+      "data_mode": "HYBRID",
+      "resolved": [
+        "AMAT",
+        "AMD"
+      ],
+      "degraded_providers": [],
+      "ledger_recorded_with_run": true,
+      "ledger_hash": "bdbfb85455cdbd94cd49be36dafb705b15b0540c311ed6afa30be88519dd3cd9",
+      "ledger_summary": {
+        "by_kind": {
+          "CALC": 10,
+          "HYP": 1,
+          "INTERP": 6,
+          "MGMT": 0,
+          "RPT": 3
+        },
+        "claims": 15,
+        "fixture_backed": 1,
+        "sentences": 20,
+        "unsupported_claims": 0,
+        "unsupported_sentences": 5,
+        "verifiable": 9
+      },
+      "verification_summary": {
+        "checked": 13,
+        "verified": 9,
+        "mismatch": 0,
+        "unverifiable": 4,
+        "not_checked": 7,
+        "verified_pct": 69.23,
+        "mismatch_pct": 0.0,
+        "unverifiable_pct": 30.77
+      }
+    }
+  ]
+}

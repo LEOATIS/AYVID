@@ -1,0 +1,441 @@
+{
+ "filers": {
+  "AAPL": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "supplier": 1
+  },
+  "MSFT": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "competitor": 124
+  },
+  "AMZN": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0
+  },
+  "NVDA": {
+   "filings": 12,
+   "unnamed_customer_sentences": 15,
+   "supplier": 67,
+   "customer": 2,
+   "competitor": 1
+  },
+  "GOOGL": {
+   "filings": 11,
+   "unnamed_customer_sentences": 0,
+   "competitor": 11
+  },
+  "META": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "customer": 1,
+   "competitor": 14
+  },
+  "NFLX": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "supplier": 12,
+   "competitor": 12
+  },
+  "AMD": {
+   "filings": 12,
+   "unnamed_customer_sentences": 3,
+   "customer": 9,
+   "supplier": 43,
+   "competitor": 34
+  },
+  "INTC": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "customer": 6,
+   "supplier": 20,
+   "competitor": 53
+  },
+  "TSM": {
+   "filings": 12,
+   "unnamed_customer_sentences": 18,
+   "customer": 1
+  },
+  "AVGO": {
+   "filings": 8,
+   "unnamed_customer_sentences": 9,
+   "customer": 7,
+   "supplier": 33,
+   "competitor": 158
+  },
+  "QCOM": {
+   "filings": 12,
+   "unnamed_customer_sentences": 7,
+   "customer": 4,
+   "supplier": 52,
+   "competitor": 99
+  },
+  "MU": {
+   "filings": 12,
+   "unnamed_customer_sentences": 6,
+   "customer": 4,
+   "supplier": 8,
+   "competitor": 41
+  },
+  "TXN": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "customer": 3
+  },
+  "LRCX": {
+   "filings": 12,
+   "unnamed_customer_sentences": 17,
+   "customer": 6,
+   "competitor": 24
+  },
+  "AMAT": {
+   "filings": 12,
+   "unnamed_customer_sentences": 28
+  },
+  "KLAC": {
+   "filings": 12,
+   "unnamed_customer_sentences": 34,
+   "competitor": 24
+  },
+  "MCHP": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "customer": 8,
+   "supplier": 4
+  },
+  "ON": {
+   "filings": 12,
+   "unnamed_customer_sentences": 13,
+   "customer": 1,
+   "supplier": 11,
+   "competitor": 29
+  },
+  "NXPI": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "customer": 12,
+   "supplier": 45,
+   "competitor": 70
+  },
+  "ASML": {
+   "filings": 12,
+   "unnamed_customer_sentences": 21,
+   "competitor": 14
+  },
+  "MRVL": {
+   "filings": 5,
+   "unnamed_customer_sentences": 8,
+   "competitor": 45
+  },
+  "ENTG": {
+   "filings": 12,
+   "unnamed_customer_sentences": 7,
+   "customer": 11,
+   "supplier": 2,
+   "competitor": 1
+  },
+  "TER": {
+   "filings": 12,
+   "unnamed_customer_sentences": 18,
+   "customer": 15,
+   "supplier": 12,
+   "competitor": 7
+  },
+  "SWKS": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "competitor": 87,
+   "customer": 11
+  },
+  "CRUS": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "customer": 14,
+   "supplier": 36,
+   "competitor": 43
+  },
+  "GLW": {
+   "filings": 12,
+   "unnamed_customer_sentences": 61,
+   "customer": 5
+  },
+  "JBL": {
+   "filings": 12,
+   "unnamed_customer_sentences": 1,
+   "competitor": 2,
+   "customer": 1
+  },
+  "FLEX": {
+   "filings": 12,
+   "unnamed_customer_sentences": 1,
+   "customer": 4
+  },
+  "AMKR": {
+   "filings": 12,
+   "unnamed_customer_sentences": 15,
+   "customer": 12,
+   "supplier": 10,
+   "competitor": 25
+  },
+  "DELL": {
+   "filings": 10,
+   "unnamed_customer_sentences": 0
+  },
+  "HPQ": {
+   "filings": 12,
+   "unnamed_customer_sentences": 1,
+   "supplier": 50,
+   "competitor": 57
+  },
+  "SMCI": {
+   "filings": 11,
+   "unnamed_customer_sentences": 8,
+   "customer": 3,
+   "supplier": 29,
+   "competitor": 52
+  },
+  "WDC": {
+   "filings": 12,
+   "unnamed_customer_sentences": 11,
+   "competitor": 36,
+   "customer": 2
+  },
+  "BA": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "competitor": 64
+  },
+  "GE": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "supplier": 3
+  },
+  "HXL": {
+   "filings": 12,
+   "unnamed_customer_sentences": 1,
+   "customer": 14
+  },
+  "HWM": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "supplier": 2,
+   "customer": 10,
+   "competitor": 2
+  },
+  "RTX": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "customer": 24,
+   "supplier": 11
+  },
+  "HON": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0
+  },
+  "LMT": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "competitor": 16
+  },
+  "NOC": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "competitor": 38
+  },
+  "AAL": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "competitor": 9,
+   "supplier": 24
+  },
+  "DAL": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "supplier": 4,
+   "competitor": 60
+  },
+  "UAL": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "supplier": 1
+  },
+  "LUV": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "supplier": 12
+  },
+  "CAT": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "competitor": 50
+  },
+  "DE": {
+   "filings": 11,
+   "unnamed_customer_sentences": 0,
+   "competitor": 29
+  },
+  "FDX": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "competitor": 44
+  },
+  "UPS": {
+   "filings": 12,
+   "unnamed_customer_sentences": 1,
+   "customer": 7
+  },
+  "XPO": {
+   "filings": 12,
+   "unnamed_customer_sentences": 13,
+   "competitor": 4
+  },
+  "MATX": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0
+  },
+  "ZIM": {
+   "filings": 6,
+   "unnamed_customer_sentences": 0,
+   "competitor": 2
+  },
+  "COST": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "competitor": 39
+  },
+  "WMT": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "competitor": 10
+  },
+  "BABA": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "competitor": 12
+  },
+  "JD": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "competitor": 16
+  },
+  "BIDU": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "competitor": 17
+  },
+  "TSLA": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "supplier": 19,
+   "competitor": 10
+  },
+  "GM": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "supplier": 3
+  },
+  "F": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "supplier": 1
+  },
+  "ALB": {
+   "filings": 12,
+   "unnamed_customer_sentences": 3,
+   "competitor": 4
+  },
+  "RIVN": {
+   "filings": 5,
+   "unnamed_customer_sentences": 0,
+   "supplier": 5,
+   "competitor": 2
+  },
+  "AMGN": {
+   "filings": 12,
+   "unnamed_customer_sentences": 12,
+   "customer": 12,
+   "competitor": 1
+  },
+  "JNJ": {
+   "filings": 12,
+   "unnamed_customer_sentences": 2,
+   "supplier": 1
+  },
+  "PFE": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "supplier": 5,
+   "competitor": 2
+  },
+  "BNTX": {
+   "filings": 7,
+   "unnamed_customer_sentences": 1,
+   "competitor": 19,
+   "customer": 5,
+   "supplier": 6
+  },
+  "MRK": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0
+  },
+  "JPM": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0
+  },
+  "COIN": {
+   "filings": 5,
+   "unnamed_customer_sentences": 0
+  },
+  "XOM": {},
+  "CVX": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0
+  },
+  "ORCL": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "competitor": 86
+  },
+  "CRM": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0
+  },
+  "SNOW": {
+   "filings": 6,
+   "unnamed_customer_sentences": 0,
+   "supplier": 6
+  },
+  "T": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "competitor": 3
+  },
+  "VZ": {
+   "filings": 12,
+   "unnamed_customer_sentences": 0,
+   "supplier": 8,
+   "competitor": 23
+  }
+ },
+ "unresolved_cik": [
+  "QRVO",
+  "SPR",
+  "SIVB"
+ ],
+ "errors": [],
+ "edges": 2385,
+ "by_relation": {
+  "competitor": 1625,
+  "supplier": 546,
+  "customer": 214
+ },
+ "by_rule": {
+  "competitor_cue": 677,
+  "supplier_cue": 546,
+  "competition_section": 948,
+  "customer_pct": 213,
+  "customer_dependence": 1
+ },
+ "network_calls": 1071
+}
