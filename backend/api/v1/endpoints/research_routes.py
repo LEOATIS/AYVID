@@ -1,14 +1,14 @@
 """Research workspace API — research, companies, theses, screener, watchlists, valuation.
 
 Mounted at ``/api/v1``. Isolated from trade routes: nothing here can reach
-the execution engine. Workspace scoping comes from ``X-Workspace-ID`` /
-``X-User-ID`` headers (defaulting to the seeded local workspace).
+the execution engine. Workspace scoping comes from the signed
+``X-Workspace-ID`` / ``X-Workspace-Signature`` pair the site middleware
+forwards (``backend.core.workspace_auth``).
 """
 
 from __future__ import annotations
 
 import inspect
-import re
 import sqlite3
 import threading
 from collections.abc import Callable
@@ -44,6 +44,7 @@ from backend.api.v1.endpoints.research_schemas import (
     WatchlistOut,
 )
 from backend.core.security import verify_api_key
+from backend.core.workspace_auth import WorkspaceAuthError, resolve_actor
 from backend.services.research_calc import CalculationError, dcf, dcf_sensitivity, staleness
 from backend.services.research_orchestrator import ResearchOrchestrator
 from backend.services.research_prices import merged_bars, refresh_prices, start_background_refresh
@@ -84,7 +85,6 @@ from shared.research_types import (
 
 router = APIRouter(dependencies=[Depends(verify_api_key)], responses=ERROR_RESPONSES)
 
-_ID_RE = re.compile(r"^[A-Za-z0-9_\-]{1,64}$")
 _store: ResearchStore | None = None
 _store_lock = threading.Lock()
 
@@ -105,12 +105,27 @@ def get_store() -> ResearchStore:
 def get_actor(
     x_workspace_id: str | None = Header(default=None),
     x_user_id: str | None = Header(default=None),
+    x_workspace_signature: str | None = Header(default=None),
 ) -> Actor:
-    ws = x_workspace_id or DEFAULT_WORKSPACE
-    user = x_user_id or DEFAULT_USER
-    if not _ID_RE.match(ws) or not _ID_RE.match(user):
-        raise HTTPException(400, "X-Workspace-ID / X-User-ID must be 1-64 chars of [A-Za-z0-9_-]")
-    return Actor(workspace_id=ws, user_id=user)
+    """Workspace identity from the signed id the site middleware forwards.
+
+    See ``backend.core.workspace_auth``: with AYVID_WORKSPACE_SECRET set the
+    id must carry a valid HMAC; unsigned headers are trusted only in the
+    dev fallback (no secret, AYVID_REQUIRE_AUTH=false).
+    """
+    try:
+        ident = resolve_actor(
+            x_workspace_id,
+            x_user_id,
+            x_workspace_signature,
+            secret=getattr(settings, "AYVID_WORKSPACE_SECRET", None),
+            require_auth=bool(getattr(settings, "AYVID_REQUIRE_AUTH", False)),
+            default_workspace=DEFAULT_WORKSPACE,
+            default_user=DEFAULT_USER,
+        )
+    except WorkspaceAuthError as exc:
+        raise HTTPException(exc.status, exc.detail) from None
+    return Actor(workspace_id=ident.workspace_id, user_id=ident.user_id)
 
 
 class _WindowLimiter:
