@@ -3,10 +3,10 @@
  "events": 20,
  "events_with_center": 11,
  "events_with_exposures": 9,
- "exposure_rows": 129,
+ "exposure_rows": 125,
  "edges_file": "data_store/supply_edges_pit.jsonl",
- "edges_sha256": "dbe8c7f2e0a4700b6455cda7a8458e8ae9e0f25016fda6210443410a2cff8376",
- "edges_count": 2385,
+ "edges_sha256": "0eb15310e4d14ef9a040f7edca47bd40284a8899115452ce95c432a788ec7ad6",
+ "edges_count": 2334,
  "max_hops": 2,
  "return_windows_trading_days": [
   1,
@@ -14,5 +14,14 @@
   20,
   60
  ],
- "returns_filled": false
+ "returns_filled": true,
+ "price_source": "yfinance auto_adjust=True (split- and dividend-adjusted closes)",
+ "benchmark": "SPY",
+ "tickers_without_prices": [
+  "ERJ@2019-03-10",
+  "ERJ@2020-02-15",
+  "GFS@2018-06-01",
+  "SIVB@2023-03-01"
+ ],
+ "return_cells_filled": 1073
 }

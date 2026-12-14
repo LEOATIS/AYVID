@@ -42,7 +42,7 @@
    "filings": 12,
    "unnamed_customer_sentences": 3,
    "customer": 9,
-   "supplier": 43,
+   "supplier": 37,
    "competitor": 34
   },
   "INTC": {
@@ -68,14 +68,13 @@
    "filings": 12,
    "unnamed_customer_sentences": 7,
    "customer": 4,
-   "supplier": 52,
+   "supplier": 51,
    "competitor": 99
   },
   "MU": {
    "filings": 12,
    "unnamed_customer_sentences": 6,
    "customer": 4,
-   "supplier": 8,
    "competitor": 41
   },
   "TXN": {
@@ -101,14 +100,13 @@
   "MCHP": {
    "filings": 12,
    "unnamed_customer_sentences": 0,
-   "customer": 8,
-   "supplier": 4
+   "customer": 8
   },
   "ON": {
    "filings": 12,
    "unnamed_customer_sentences": 13,
    "customer": 1,
-   "supplier": 11,
+   "supplier": 6,
    "competitor": 29
   },
   "NXPI": {
@@ -132,7 +130,6 @@
    "filings": 12,
    "unnamed_customer_sentences": 7,
    "customer": 11,
-   "supplier": 2,
    "competitor": 1
   },
   "TER": {
@@ -152,7 +149,7 @@
    "filings": 12,
    "unnamed_customer_sentences": 0,
    "customer": 14,
-   "supplier": 36,
+   "supplier": 34,
    "competitor": 43
   },
   "GLW": {
@@ -185,7 +182,7 @@
   "HPQ": {
    "filings": 12,
    "unnamed_customer_sentences": 1,
-   "supplier": 50,
+   "supplier": 49,
    "competitor": 57
   },
   "SMCI": {
@@ -219,15 +216,13 @@
   "HWM": {
    "filings": 12,
    "unnamed_customer_sentences": 0,
-   "supplier": 2,
    "customer": 10,
    "competitor": 2
   },
   "RTX": {
    "filings": 12,
    "unnamed_customer_sentences": 0,
-   "customer": 24,
-   "supplier": 11
+   "customer": 24
   },
   "HON": {
    "filings": 12,
@@ -252,13 +247,12 @@
   "DAL": {
    "filings": 12,
    "unnamed_customer_sentences": 0,
-   "supplier": 4,
+   "supplier": 2,
    "competitor": 60
   },
   "UAL": {
    "filings": 12,
-   "unnamed_customer_sentences": 0,
-   "supplier": 1
+   "unnamed_customer_sentences": 0
   },
   "LUV": {
    "filings": 12,
@@ -327,13 +321,12 @@
   "TSLA": {
    "filings": 12,
    "unnamed_customer_sentences": 0,
-   "supplier": 19,
+   "supplier": 16,
    "competitor": 10
   },
   "GM": {
    "filings": 12,
-   "unnamed_customer_sentences": 0,
-   "supplier": 3
+   "unnamed_customer_sentences": 0
   },
   "F": {
    "filings": 12,
@@ -424,15 +417,15 @@
   "SIVB"
  ],
  "errors": [],
- "edges": 2385,
+ "edges": 2334,
  "by_relation": {
   "competitor": 1625,
-  "supplier": 546,
+  "supplier": 495,
   "customer": 214
  },
  "by_rule": {
   "competitor_cue": 677,
-  "supplier_cue": 546,
+  "supplier_cue": 495,
   "competition_section": 948,
   "customer_pct": 213,
   "customer_dependence": 1

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-14T08:53:29Z",
-  "git_sha": "9dd51ffcbbb4bda64143ff737e5bfdc91289ec28",
+  "generated_at": "2026-12-14T09:24:49Z",
+  "git_sha": "ee08e9affdc09b2b1afc3300d5c964e21afbd6d4",
   "mode": "live-edgar",
   "llm": "deterministic (RESEARCH_LLM_SYNTHESIS=False)",
   "edgar_user_agent": "AYVID citation-verify research@ayvid.ai",
@@ -56,7 +56,7 @@
       "tickers": [
         "NVDA"
       ],
-      "run_id": "rs_101b60a5219c",
+      "run_id": "rs_5145820508b6",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -64,7 +64,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "fc4eba74047ca1f14e0318b97074745e0dd0ce3485fc48127c6b56e7b441527f",
+      "ledger_hash": "f00cc5a0295b9dd04ac64f0a755de131c34149475f3d9e5b5aedeefcecebdaea",
       "ledger_summary": {
         "by_kind": {
           "CALC": 5,
@@ -98,7 +98,7 @@
       "tickers": [
         "NVDA"
       ],
-      "run_id": "rs_724d13145395",
+      "run_id": "rs_d81fb7654219",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -106,7 +106,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "fc4eba74047ca1f14e0318b97074745e0dd0ce3485fc48127c6b56e7b441527f",
+      "ledger_hash": "f00cc5a0295b9dd04ac64f0a755de131c34149475f3d9e5b5aedeefcecebdaea",
       "ledger_summary": {
         "by_kind": {
           "CALC": 5,
@@ -140,7 +140,7 @@
       "tickers": [
         "NVDA"
       ],
-      "run_id": "rs_1e11026f1ee9",
+      "run_id": "rs_053233861cf1",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -148,7 +148,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "fc4eba74047ca1f14e0318b97074745e0dd0ce3485fc48127c6b56e7b441527f",
+      "ledger_hash": "f00cc5a0295b9dd04ac64f0a755de131c34149475f3d9e5b5aedeefcecebdaea",
       "ledger_summary": {
         "by_kind": {
           "CALC": 5,
@@ -182,7 +182,7 @@
       "tickers": [
         "AAPL"
       ],
-      "run_id": "rs_33597e498c44",
+      "run_id": "rs_482a883d5b12",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -190,7 +190,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "3765b5d17ba6a8ecd65e91b946d3764aed468ca6cc197ca0f46ea6eb6da27029",
+      "ledger_hash": "0b55d7605d81cb65ee6b3ae481933eb19b91fbcd756793be638093240ca28eaa",
       "ledger_summary": {
         "by_kind": {
           "CALC": 5,
@@ -224,7 +224,7 @@
       "tickers": [
         "AAPL"
       ],
-      "run_id": "rs_4c791154eca8",
+      "run_id": "rs_724338790bf5",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -232,7 +232,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "3765b5d17ba6a8ecd65e91b946d3764aed468ca6cc197ca0f46ea6eb6da27029",
+      "ledger_hash": "0b55d7605d81cb65ee6b3ae481933eb19b91fbcd756793be638093240ca28eaa",
       "ledger_summary": {
         "by_kind": {
           "CALC": 5,
@@ -266,7 +266,7 @@
       "tickers": [
         "MSFT"
       ],
-      "run_id": "rs_8f01c9ca546c",
+      "run_id": "rs_e4d6e3f8e791",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -274,7 +274,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "c476b39896ca04745d7aecf18bb606b70f7beb502f9d0a64548d82563553c038",
+      "ledger_hash": "503b50bae7a40b705a7bc02190611d36060d368ec29ceefb109bdf32d2ebe6fa",
       "ledger_summary": {
         "by_kind": {
           "CALC": 5,
@@ -308,7 +308,7 @@
       "tickers": [
         "MSFT"
       ],
-      "run_id": "rs_e5c218262aa5",
+      "run_id": "rs_2f90f92c63cf",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -316,7 +316,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "c476b39896ca04745d7aecf18bb606b70f7beb502f9d0a64548d82563553c038",
+      "ledger_hash": "503b50bae7a40b705a7bc02190611d36060d368ec29ceefb109bdf32d2ebe6fa",
       "ledger_summary": {
         "by_kind": {
           "CALC": 5,
@@ -350,7 +350,7 @@
       "tickers": [
         "AMZN"
       ],
-      "run_id": "rs_2c81255360a1",
+      "run_id": "rs_421b6c0dc1df",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -358,7 +358,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "e51e4ba0fa8f73ec75947e920f7a8749b026e8f53f734edda9e82ec0501671f1",
+      "ledger_hash": "9cb9be968421134ebcfe78792f1f2d1f7da62eec55bd0bf8ae383f73e8905d67",
       "ledger_summary": {
         "by_kind": {
           "CALC": 3,
@@ -392,7 +392,7 @@
       "tickers": [
         "AMZN"
       ],
-      "run_id": "rs_c3afd09c4bfa",
+      "run_id": "rs_d90e2e028b00",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -400,7 +400,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "e51e4ba0fa8f73ec75947e920f7a8749b026e8f53f734edda9e82ec0501671f1",
+      "ledger_hash": "9cb9be968421134ebcfe78792f1f2d1f7da62eec55bd0bf8ae383f73e8905d67",
       "ledger_summary": {
         "by_kind": {
           "CALC": 3,
@@ -434,7 +434,7 @@
       "tickers": [
         "META"
       ],
-      "run_id": "rs_816f204b3549",
+      "run_id": "rs_4fa2a35d8c3c",
       "status": "COMPLETE",
       "data_mode": "LIVE",
       "resolved": [
@@ -442,7 +442,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "a96d9cde1b37e33ce7fd2270b28cbc179bcaa95d7945e46137f168c230f4dc0a",
+      "ledger_hash": "b2905fe72358442c08958484dff37965809cfabd011c87f543815b363ea412a0",
       "ledger_summary": {
         "by_kind": {
           "CALC": 4,
@@ -476,7 +476,7 @@
       "tickers": [
         "META"
       ],
-      "run_id": "rs_64e90b73d44f",
+      "run_id": "rs_7adc31ec07a6",
       "status": "COMPLETE",
       "data_mode": "LIVE",
       "resolved": [
@@ -484,7 +484,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "a96d9cde1b37e33ce7fd2270b28cbc179bcaa95d7945e46137f168c230f4dc0a",
+      "ledger_hash": "b2905fe72358442c08958484dff37965809cfabd011c87f543815b363ea412a0",
       "ledger_summary": {
         "by_kind": {
           "CALC": 4,
@@ -518,7 +518,7 @@
       "tickers": [
         "GOOGL"
       ],
-      "run_id": "rs_678d18fc89b2",
+      "run_id": "rs_ed640dd8c603",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -526,7 +526,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "f9cf3a4a40c5ade35c31f35daae62d6b19f2afbb96d5f326060222db753a1817",
+      "ledger_hash": "23f8d5a2732acf8e407c88ee084bb1cbd33a8af21aabd537c31dc209cfcb65f0",
       "ledger_summary": {
         "by_kind": {
           "CALC": 4,
@@ -560,7 +560,7 @@
       "tickers": [
         "GOOGL"
       ],
-      "run_id": "rs_52e0f5c55e08",
+      "run_id": "rs_9ef1705a2207",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -568,7 +568,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "f9cf3a4a40c5ade35c31f35daae62d6b19f2afbb96d5f326060222db753a1817",
+      "ledger_hash": "23f8d5a2732acf8e407c88ee084bb1cbd33a8af21aabd537c31dc209cfcb65f0",
       "ledger_summary": {
         "by_kind": {
           "CALC": 4,
@@ -602,7 +602,7 @@
       "tickers": [
         "AMD"
       ],
-      "run_id": "rs_b0a5f7f07876",
+      "run_id": "rs_eeeb09143875",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -610,7 +610,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "dac62d387d9a9735c8a10c70694935f2bc096252f5844ebf82d872ad6309f858",
+      "ledger_hash": "9f41afdcb494f0956551c4837d27630e88d7d5658fe51961350ffd9d45b0a74d",
       "ledger_summary": {
         "by_kind": {
           "CALC": 5,
@@ -644,7 +644,7 @@
       "tickers": [
         "AMD"
       ],
-      "run_id": "rs_bac29a60f148",
+      "run_id": "rs_28755650594a",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -652,7 +652,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "dac62d387d9a9735c8a10c70694935f2bc096252f5844ebf82d872ad6309f858",
+      "ledger_hash": "9f41afdcb494f0956551c4837d27630e88d7d5658fe51961350ffd9d45b0a74d",
       "ledger_summary": {
         "by_kind": {
           "CALC": 5,
@@ -686,7 +686,7 @@
       "tickers": [
         "AMAT"
       ],
-      "run_id": "rs_537f04a54bb1",
+      "run_id": "rs_0fbc14cb171c",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -694,7 +694,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "16d85ad56808714c4817c6a9c29484fab84ff1a0e18a36e96daeb558665eb40f",
+      "ledger_hash": "e523c8e287a83dd02bdfb79f8a6a8c715765beeee850e6a3fae2624319fc8c6d",
       "ledger_summary": {
         "by_kind": {
           "CALC": 5,
@@ -728,7 +728,7 @@
       "tickers": [
         "AMAT"
       ],
-      "run_id": "rs_912df844ccd6",
+      "run_id": "rs_3fd7884cbc72",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -736,7 +736,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "16d85ad56808714c4817c6a9c29484fab84ff1a0e18a36e96daeb558665eb40f",
+      "ledger_hash": "e523c8e287a83dd02bdfb79f8a6a8c715765beeee850e6a3fae2624319fc8c6d",
       "ledger_summary": {
         "by_kind": {
           "CALC": 5,
@@ -770,7 +770,7 @@
       "tickers": [
         "JPM"
       ],
-      "run_id": "rs_9d2a2146dc17",
+      "run_id": "rs_eb8c9771d138",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -778,7 +778,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "04893d65e350d8954e13a674df6f44f48fcd44ee725d509ce68166251ae9a465",
+      "ledger_hash": "5f45c5517b46fe565e94b23811371eda4e8f14364bbd8c12ed6076447739be0d",
       "ledger_summary": {
         "by_kind": {
           "CALC": 3,
@@ -812,7 +812,7 @@
       "tickers": [
         "JPM"
       ],
-      "run_id": "rs_bcf256da8314",
+      "run_id": "rs_9f8cfd5ce849",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -820,7 +820,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "04893d65e350d8954e13a674df6f44f48fcd44ee725d509ce68166251ae9a465",
+      "ledger_hash": "5f45c5517b46fe565e94b23811371eda4e8f14364bbd8c12ed6076447739be0d",
       "ledger_summary": {
         "by_kind": {
           "CALC": 3,
@@ -854,7 +854,7 @@
       "tickers": [
         "TSM"
       ],
-      "run_id": "rs_ddfdb385ef3c",
+      "run_id": "rs_d20a6fe3a729",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -862,7 +862,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "fcdc027084ab5d1ea08912a8b53a55c797d78de29c565337023624b13428814b",
+      "ledger_hash": "c53882526a6ac5b4031a35670ce9c5831596a40b471fa4af4f5a3df8f2b42126",
       "ledger_summary": {
         "by_kind": {
           "CALC": 5,
@@ -897,7 +897,7 @@
         "NVDA",
         "AMD"
       ],
-      "run_id": "rs_5ef66890cd25",
+      "run_id": "rs_c5111d800be2",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -906,7 +906,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "7744fabe9d50d05a087e5e931fa8e395af37a10747bd60b6e1dfae46cc994203",
+      "ledger_hash": "f2cb960cd7b210efc9b7dd2928bb151915e9507ed9024ebb85a123db5b90afd3",
       "ledger_summary": {
         "by_kind": {
           "CALC": 10,
@@ -941,7 +941,7 @@
         "MSFT",
         "GOOGL"
       ],
-      "run_id": "rs_0ef16cda0259",
+      "run_id": "rs_9655062a5d7c",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -950,7 +950,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "92565d319c3096455621897e1fa18a4221740ba9fa4f2ffa11c9e2e7aa44ea38",
+      "ledger_hash": "97ffdda642abc707cf445c4f665f9a62b559131734b453a96d94652c74fb89a5",
       "ledger_summary": {
         "by_kind": {
           "CALC": 9,
@@ -985,7 +985,7 @@
         "AAPL",
         "MSFT"
       ],
-      "run_id": "rs_a8c3301157b0",
+      "run_id": "rs_63a9cbbb23d9",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -994,7 +994,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "4135a975fbf8844bac9abd7ca571b0859fcf34623b45f6768e4bcc81f3f7de6c",
+      "ledger_hash": "0505b16f602d2d22cb04d9b9267e1642d0443a51ffeac6864efbe933981cd5a5",
       "ledger_summary": {
         "by_kind": {
           "CALC": 10,
@@ -1029,7 +1029,7 @@
         "AMZN",
         "META"
       ],
-      "run_id": "rs_bb75182f6139",
+      "run_id": "rs_6ffb1386e92f",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -1038,7 +1038,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "c0d31f4898cfef555bc330d3fe0c10c6d72fb3bc91b38545d1cdfdd1b8345ba6",
+      "ledger_hash": "563fb44ecb3150c8812e6404ab6b2e326316a288e851d57ed614f2cec5a93344",
       "ledger_summary": {
         "by_kind": {
           "CALC": 7,
@@ -1073,7 +1073,7 @@
         "AMAT",
         "AMD"
       ],
-      "run_id": "rs_91577de64b16",
+      "run_id": "rs_3cb51971ed34",
       "status": "COMPLETE",
       "data_mode": "HYBRID",
       "resolved": [
@@ -1082,7 +1082,7 @@
       ],
       "degraded_providers": [],
       "ledger_recorded_with_run": true,
-      "ledger_hash": "bdbfb85455cdbd94cd49be36dafb705b15b0540c311ed6afa30be88519dd3cd9",
+      "ledger_hash": "d8e7fb1e1c845f5c97f536106e4a360fdd1e6f00e8fff9ae377535b923a2de4e",
       "ledger_summary": {
         "by_kind": {
           "CALC": 10,
