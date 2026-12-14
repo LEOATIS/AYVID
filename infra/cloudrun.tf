@@ -118,8 +118,10 @@ resource "google_cloud_run_v2_service" "backend" {
         value = "ib_paper"
       }
       env {
+        # The public web service never executes orders; the runner VM trades
+        # on paper. Flip only on the runner, never here.
         name  = "AUTO_EXECUTE"
-        value = "true"
+        value = "false"
       }
       env {
         name  = "LIVE_TRADING_CONFIRMED"

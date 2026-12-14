@@ -229,7 +229,7 @@ jobs:
           # scalar stays well-formed (multi-line backslash continuations
           # inside `run: |` need consistent indentation, and gcloud's
           # `--update-env-vars` syntax doesn't combine cleanly with it).
-          ENV_ARGS="BUILD_SHA=${{ github.sha }},BUILD_TIME=${{ needs.build-and-push.outputs.build_time }},EXECUTION_MODE=ib_paper,LIVE_TRADING_CONFIRMED=false,LLM_ORCHESTRATION_ENABLED=true,LLM_SIGNAL_TIMEOUT_SECONDS=45,LLM_MAX_CONCURRENT_SIGNALS=5"
+          ENV_ARGS="BUILD_SHA=${{ github.sha }},BUILD_TIME=${{ needs.build-and-push.outputs.build_time }},EXECUTION_MODE=ib_paper,AUTO_EXECUTE=false,LIVE_TRADING_CONFIRMED=false,LLM_ORCHESTRATION_ENABLED=true,LLM_SIGNAL_TIMEOUT_SECONDS=45,LLM_MAX_CONCURRENT_SIGNALS=5"
           gcloud run deploy ayvid-backend \
             --region=${{ env.GCP_REGION }} \
             --image=${{ env.REGISTRY }}/ayvid-backend:${{ needs.build-and-push.outputs.image_tag }} \

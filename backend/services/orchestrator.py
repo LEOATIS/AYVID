@@ -764,7 +764,10 @@ async def execute_signal(
                 signal.status = SignalStatus.REJECTED
                 return signal
     except Exception as exc:  # pragma: no cover — defensive
-        log.error(f"execute_signal safety probe failed: {exc!s}; allowing trade")
+        # Fail closed: if we can't tell whether the safety gate passes, don't trade.
+        log.critical(f"execute_signal safety probe failed: {exc!s}; refusing trade")
+        signal.status = SignalStatus.REJECTED
+        return signal
 
     if watchdog_is_armed_and_dead():
         log.critical(
@@ -811,15 +814,21 @@ async def execute_signal(
 
         bars = await fetch_ohlcv(signal.ticker, days=90)
         _price_cache[signal.ticker] = bars
-        price = bars[-1].close if bars else 100.0
+        price = float(bars[-1].close) if bars else 0.0
 
         if not features:
             from data_primitives.loaders.hopsworks_sync import sync_features
 
             features = await sync_features(signal.ticker, bars)
     except Exception as exc:
-        log.warning(f"Price/feature fetch failed for {signal.ticker}, using default: {exc}")
-        price = 100.0
+        log.warning(f"Price/feature fetch failed for {signal.ticker}: {exc}")
+        price = 0.0
+
+    # Never size an order from a placeholder price.
+    if not price or price <= 0:
+        log.error(f"Trade refused for {signal.ticker}: no real price to size the order from")
+        signal.status = SignalStatus.REJECTED
+        return signal
 
     vol = features.get("rolling_volatility_30d", 0.2) if features else 0.2
     expected_ret = features.get("expected_return_annualized", 0.05) if features else 0.05
@@ -865,6 +874,20 @@ async def execute_signal(
         shares = max(1, int(shares * risk_check.size_reduction))
         log.info(f"[RISK-GATE] {signal.ticker} size reduced: {risk_check.reason}")
 
+    # Notional cap on the order as actually sized (the earlier check only sees
+    # the signal's own estimate, which is often empty).
+    from shared.config import ExecutionMode
+
+    notional_cap = float(getattr(settings, "MAX_SINGLE_ORDER_NOTIONAL", 0.0) or 0.0)
+    live_mode = getattr(settings, "EXECUTION_MODE", None) == ExecutionMode.IB_LIVE
+    if live_mode and notional_cap > 0 and shares * price > notional_cap:
+        log.critical(
+            f"SAFETY BLOCK ({signal.ticker}): sized notional={shares * price:.0f} "
+            f"> MAX_SINGLE_ORDER_NOTIONAL={notional_cap:.0f}"
+        )
+        signal.status = SignalStatus.REJECTED
+        return signal
+
     result = await submit_signal(signal, _portfolio.total_equity, price, shares)
 
     if result.status == SignalStatus.FILLED:
@@ -908,6 +931,18 @@ async def execute_signal_batch(signals: list[TradeSignal]) -> list[TradeSignal]:
     if len(signals) == 1:
         return [await execute_signal(signals[0])]
 
+    # The batch path must pass the same hard gates as execute_signal.
+    from shared.config import ExecutionMode
+
+    live_unconfirmed = getattr(settings, "EXECUTION_MODE", None) == ExecutionMode.IB_LIVE and not getattr(
+        settings, "LIVE_TRADING_CONFIRMED", False
+    )
+    if live_unconfirmed or watchdog_is_armed_and_dead():
+        log.critical("Batch refused: live trading unconfirmed or C++ watchdog is dead")
+        for sig in signals:
+            sig.status = SignalStatus.REJECTED
+        return signals
+
     n = len(signals)
     expected_returns = np.zeros(n)
     volatilities = np.zeros(n)
@@ -920,10 +955,10 @@ async def execute_signal_batch(signals: list[TradeSignal]) -> list[TradeSignal]:
 
             bars = await fetch_ohlcv(signal.ticker, days=90)
             _price_cache[signal.ticker] = bars
-            price = bars[-1].close if bars else 100.0
+            price = float(bars[-1].close) if bars else 0.0
         except Exception as exc:
             log.warning(f"Batch price fetch failed for {signal.ticker}: {exc}")
-            price = 100.0
+            price = 0.0
 
         vol = features.get("rolling_volatility_30d", 0.2) if features else 0.2
         ret = features.get("expected_return_annualized", 0.05) if features else 0.05
@@ -937,6 +972,11 @@ async def execute_signal_batch(signals: list[TradeSignal]) -> list[TradeSignal]:
     results: list[TradeSignal] = []
     for i, signal in enumerate(signals):
         frac = float(allocations[i])
+        if prices[i] <= 0:
+            signal.status = SignalStatus.REJECTED
+            log.error(f"Batch trade refused for {signal.ticker}: no real price to size from")
+            results.append(signal)
+            continue
         shares = compute_position_size(_portfolio.total_equity, frac, prices[i])
 
         if shares == 0:

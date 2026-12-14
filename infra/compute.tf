@@ -115,7 +115,8 @@ resource "google_compute_instance" "execution" {
   metadata_startup_script = <<-EOT
     #!/bin/bash
     set -euo pipefail
-    set -x
+    # No `set -x`: this script reads secrets, and xtrace would copy them to
+    # the serial console and Cloud Logging.
 
     REGION="${var.region}"
     PROJECT="${var.project_id}"
@@ -215,14 +216,19 @@ resource "google_compute_instance" "execution" {
     docker --config "$DOCKER_CONFIG" pull "$IBGW_IMAGE"
     docker rm -f ib-gateway 2>/dev/null || true
     if [ -n "$IBGW_USER" ] && [ -n "$IBGW_PASS" ] && [ "$IBGW_USER" != "placeholder" ] && [ "$IBGW_PASS" != "placeholder" ]; then
+        # Credentials go in through a 0600 env file, never on the command
+        # line, where `ps` and logs can see them.
+        IBGW_ENV_FILE=$(mktemp)
+        chmod 600 "$IBGW_ENV_FILE"
+        printf 'TWS_USERID=%s\nTWS_PASSWORD=%s\n' "$IBGW_USER" "$IBGW_PASS" > "$IBGW_ENV_FILE"
         docker run -d --restart=always --name ib-gateway \
-            -e TWS_USERID="$IBGW_USER" \
-            -e TWS_PASSWORD="$IBGW_PASS" \
+            --env-file "$IBGW_ENV_FILE" \
             -e TRADING_MODE="$IBGW_MODE" \
             -e READ_ONLY_API=no \
             -e AUTO_RESTART_TIME="23:45" \
             -p 127.0.0.1:7497:4002 \
             "$IBGW_IMAGE"
+        rm -f "$IBGW_ENV_FILE"
     else
         echo "WARN: IB_GATEWAY_USERNAME/PASSWORD missing; IB gateway container not started."
     fi
