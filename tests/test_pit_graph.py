@@ -227,6 +227,25 @@ def test_supplier_cues(resolver):
     ]
 
 
+
+def test_supplier_direction_not_reversed(resolver):
+    """Two edges a spot-check of the 2018-2025 refresh found backwards."""
+    mu = [
+        "IMFT: IMFT is a VIE because all of its costs are passed to us and its other member, "
+        "Intel, through product purchase agreements and because IMFT is dependent upon us or "
+        "Intel for additional cash requirements."
+    ]
+    assert extract_suppliers(mu, "MU", resolver) == []
+    rtx = [
+        "Pratt & Whitney is under contract with the U.S. Government's F-35 Joint Program Office "
+        "to produce and sustain the F135 engine to power the single-engine F-35 Lightning II "
+        "aircraft (commonly known as the Joint Strike Fighter) being produced by Lockheed Martin."
+    ]
+    assert extract_suppliers(rtx, "RTX", resolver) == []
+    # The filer naming itself still counts as speaking for the filer.
+    own = ["Lockheed Martin relies on Honeywell International as a sole source of navigation units."]
+    assert rel(extract_suppliers(own, "LMT", resolver)) == [("supplier", "HON", "LMT", None)]
+
 def test_competition_section_and_cues(resolver):
     text = html_to_text(
         "<p>Competition</p><p>The markets we serve are highly competitive. Our competitors "

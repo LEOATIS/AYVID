@@ -98,3 +98,6 @@ Dumps/
 frontend/tsconfig.tsbuildinfo
 # Research workspace SQLite (WAL) — local state, never committed
 data_store/ayvid_research.db*
+
+# Bytecode inside the un-ignored document/ folders above
+document/**/__pycache__/

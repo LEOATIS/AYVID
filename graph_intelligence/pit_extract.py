@@ -520,21 +520,45 @@ def _near_cue(cue: re.Match, m: Mention) -> bool:
     return bool(_PRECEDING_OK.search(cue.group(0))) and cue.start() - 100 <= m.start < cue.start()
 
 
+# "X is dependent upon us", "produced by us": the dependence runs the other way.
+_CUE_POINTS_AT_FILER = re.compile(r"^\s*(?:us|the company|ourselves)\b", re.I)
+_FIRST_PERSON = re.compile(r"\b(?:we|our|us|the company)\b", re.I)
+# "manufactured by X" only says X supplies the filer when the thing made is
+# the filer's ("our wafers are fabricated by X"), so the passive cue needs a
+# first-person word just before it.
+_PASSIVE_CUE = re.compile(r"(?:manufactured|fabricated|produced|assembled|supplied|built) ", re.I)
+
+
+def _speaks_for_filer(sentence: str, mentions: list[Mention], filer: str) -> bool:
+    """A supply sentence must be about the filer's own sourcing: it says
+    we/our/us/the Company, or names the filer itself. "...the F-35 aircraft
+    being produced by Lockheed Martin" in RTX's 10-K is about a customer's
+    product, not about who supplies RTX."""
+    return bool(_FIRST_PERSON.search(sentence)) or any(m.ticker == filer for m in mentions)
+
+
 def extract_suppliers(text_or_sentences, filer: str, resolver: NameResolver) -> list[Candidate]:
     sentences = (
         split_sentences(text_or_sentences) if isinstance(text_or_sentences, str) else text_or_sentences
     )
     out: list[Candidate] = []
     for s in sentences:
-        cues = list(_SUPPLY_CUE.finditer(s))
+        cues = [
+            c for c in _SUPPLY_CUE.finditer(s)
+            if not _CUE_POINTS_AT_FILER.match(s[c.end():])
+            and (not _PASSIVE_CUE.match(c.group(0)) or _FIRST_PERSON.search(s[max(0, c.start() - 80):c.start()]))
+        ]
         if not cues:
             continue
         if _DEPEND_REV.search(s) or (_PCT.search(s) and re.search(r"\bsales to\b", s, re.I)):
             continue  # customer dependence, handled by extract_customers
         if _COMPETE_CUE.search(s) and not re.search(r"sole[- ]source|single[- ]source", s, re.I):
             continue
+        found = resolver.find(s)
+        if not _speaks_for_filer(s, found, filer):
+            continue
         seen: set[str] = set()
-        for m in _named(resolver.find(s), filer):
+        for m in _named(found, filer):
             if m.ticker in seen:
                 continue
             prefix = s[max(0, m.start - 60) : m.start]

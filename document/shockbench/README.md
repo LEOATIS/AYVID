@@ -55,7 +55,7 @@ named, never from the scenarios' beneficiary/victim lists:
 - Exposure is 1 or 2 hops from the center, both directions (the center's
   suppliers and its customers), competitors as first hop only.
 
-## Returns (to be filled; not fetched here)
+## Returns (filled by `scripts/fill_returns.py` in the refresh workflow)
 
 For every ticker in `center_returns` and `exposures`:
 
@@ -89,17 +89,20 @@ For every ticker in `center_returns` and `exposures`:
 
 ## Status of this draft
 
-- Built locally only; returns not filled; dataset not published.
-- `data_store/supply_edges_pit.jsonl` is committed **empty**: the environment
-  that built this draft could not reach data.sec.gov / www.sec.gov, so no
-  filings were downloaded and every `exposures` list is empty. The extractor
-  is tested only on synthetic snippets; run it with EDGAR access, spot-check
-  edges against their excerpts, then rebuild.
-- The exposure lists are only as good as the edge file.
+- The edge file holds 2,385 links from 155 filers, pulled from EDGAR by the
+  research-data-refresh workflow. 9 of the 20 events have exposures (129 rows).
+- A spot-check of 10 supplier and customer links found 2 pointing the wrong
+  way (Lockheed Martin to RTX, Intel to Micron). The extractor now drops
+  supplier cues that point back at the filer ("dependent upon us") and passive
+  cues with no first-person subject ("aircraft produced by Lockheed Martin").
+  The committed edge file predates that fix until the workflow runs again.
+- Returns are filled by the same workflow; until it runs, they are null.
+- Not published anywhere. The repository owner decides if and when it is.
 
 ## Rebuild
 
 ```bash
 python -m graph_intelligence.pit_extract --cache /path/outside/repo/edgar_cache
 python document/shockbench/scripts/build_shockbench.py
+python document/shockbench/scripts/fill_returns.py
 ```

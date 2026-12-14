@@ -44,6 +44,10 @@ jobs:
       - name: Build the draft ShockBench file
         run: python document/shockbench/scripts/build_shockbench.py
 
+      - name: Fill ShockBench returns from adjusted closes
+        continue-on-error: true
+        run: python document/shockbench/scripts/fill_returns.py
+
       - name: Rerun the Shock Lab point-in-time
         continue-on-error: true
         env:
