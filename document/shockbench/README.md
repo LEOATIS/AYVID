@@ -89,15 +89,17 @@ For every ticker in `center_returns` and `exposures`:
 
 ## Status of this draft
 
-- The edge file holds 2,334 links (1,625 competitor, 495 supplier, 214
+- The edge file holds 2,325 links (1,625 competitor, 495 supplier, 205
   customer) from 64 filers' 10-K and 20-F filings, pulled from EDGAR by the
-  research-data-refresh workflow. 9 of the 20 events have exposures (125 rows).
+  research-data-refresh workflow. 9 of the 20 events have exposures (124 rows).
 - A spot-check of 10 supplier and customer links found 2 pointing the wrong
   way (Lockheed Martin to RTX, Intel to Micron). The extractor now drops
   supplier cues that point back at the filer ("dependent upon us") and passive
   cues with no first-person subject ("aircraft produced by Lockheed Martin");
-  that removed 51 supplier links.
-- Returns are filled from split- and dividend-adjusted closes (1,073 cells).
+  that removed 51 supplier links. A later fix stopped growth rates ("revenue
+  increased 45%") being read as a customer's share of revenue, which removed 9
+  customer links.
+- Returns are filled from split- and dividend-adjusted closes (1,065 cells).
   ERJ (2019, 2020), GFS (2018, before its listing) and SIVB (2023) have no
   prices and stay null.
 - Not published anywhere. The repository owner decides if and when it is.

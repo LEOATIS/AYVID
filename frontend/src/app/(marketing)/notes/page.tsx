@@ -22,7 +22,7 @@ const NOTES: { date: string; tag: string; title: string; teaser: string; href: s
     tag: "Validation",
     title: "We reran our backtest honestly. It comes out about even.",
     teaser:
-      "Our first Shock Lab run mixed real trades with simulated ones and picked the exposed companies in hindsight, so we took it down. The rerun uses only links filed with the SEC before each shock, real adjusted prices and full costs. Across 20 shocks it averaged +0.04% and lost $5,701 once the two best were removed. In the same pass, 115 of the answer sentences we checked matched EDGAR exactly and none disagreed.",
+      "Our first Shock Lab run mixed real trades with simulated ones and picked the exposed companies in hindsight, so we took it down. The rerun uses only links filed with the SEC before each shock, real adjusted prices and full costs. Across 20 shocks it averaged \u22120.03% and lost $12,513 once the two best were removed. A later code review fixed option time decay, the futures exit price and the volatility regime, and stopped a blocklist tuned on 2018 to 2025 from being used on those same years. Those fixes turned an earlier +$7,444 into a $5,609 loss, and the figures here are the fixed ones. In the same pass, 115 of the answer sentences we checked matched EDGAR exactly and none disagreed.",
     href: "/console/live-shock?demo=1",
     cta: "Inspect the Shock Lab",
   },

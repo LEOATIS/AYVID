@@ -50,24 +50,33 @@ Those simulated tracks are now off by default (`AYVID_BT_SIMULATED_TRACKS`).
 
 The point-in-time rerun ([`document/backtests/pit_rerun.json`](document/backtests/pit_rerun.json))
 reads exposure only from links filed with the SEC before each shock date
-([`data_store/supply_edges_pit.jsonl`](data_store/supply_edges_pit.jsonl): 2,334
+([`data_store/supply_edges_pit.jsonl`](data_store/supply_edges_pit.jsonl): 2,325
 supplier, customer and competitor links from 10-K and 20-F filings, each with
 its filing date and accession number), prices every trade from adjusted market
 data and takes costs out of the equity curve.
 
 | | All 20 shocks | Without the best two |
 |---|---|---|
-| Paper trades | 120 | 93 |
-| Total P&L on $1M per shock | +$7,444 | −$5,701 |
-| Mean / median per shock | +0.04% / 0.00% | −0.03% / 0.00% |
-| Shocks that ended up | 9 of 20 | 7 of 18 |
-| Costs paid | $2,976 | $2,274 |
+| Paper trades | 101 | 81 |
+| Total P&L on $1M per shock | −$5,609 | −$12,513 |
+| Mean / median per shock | −0.03% / 0.00% | −0.07% / 0.00% |
+| Shocks that ended up | 6 of 20 | 4 of 18 |
+| Costs paid | $2,555 | $2,044 |
 
-Seven shocks had filing links to trade. The macro shocks traded only their
+Six shocks had filing links to trade. The macro shocks traded only their
 center and the index, and SVB, Didi and RSX had no price history. Options are
-still priced with Black-Scholes on realized volatility. The result is about
-even, which is the point: the Shock Lab tests whether the graph finds the
-right companies, not whether it makes money. The old outputs stay in
+still priced with Black-Scholes on realized volatility. The result is a small
+loss, which is the point: the Shock Lab tests whether the graph finds the
+right companies, not whether it makes money.
+
+These figures come from the December 14 rerun, after a code review fixed
+option time to expiry (calendar days over 365, not 252), the futures exit
+price (it now keeps the cost-of-carry basis), the volatility regime (it was
+stuck on normal), and a strategy blocklist that had been tuned on the same
+2018 to 2025 years and is now only applied after them. Before those fixes
+the same rerun showed +$7,444.
+
+The outputs of the first, withdrawn Shock Lab run stay in
 [`document/backtests/`](document/backtests/) for reference only.
 
 ### Citation accuracy

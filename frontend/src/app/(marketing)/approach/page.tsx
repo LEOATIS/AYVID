@@ -43,7 +43,7 @@ export default function ApproachPage() {
         title="20 shocks over eight years, rerun point-in-time: about even."
         body={[
           "The Shock Lab replays 20 named shocks from 2018 to 2025 on paper. Our first run mixed real trades with simulated ones and picked the exposed companies in hindsight, so we took its figures down.",
-          "The rerun reads exposure only from supplier, customer and competitor links filed with the SEC before each shock date, prices every trade from adjusted market data and takes commissions and slippage out of the equity curve. Across 120 paper trades it made $7,444 on $1M per shock, about 0.04% a shock, and nine of the 20 shocks ended up. Without the two best shocks it lost $5,701.",
+          "The rerun reads exposure only from supplier, customer and competitor links filed with the SEC before each shock date, prices every trade from adjusted market data and takes commissions and slippage out of the equity curve. Across 101 paper trades it lost $5,609 on $1M per shock, about 0.03% a shock, and six of the 20 shocks ended up. Without the two best shocks it lost $12,513.",
           "That is the honest result, and it is why AYVID is a research tool. The rerun tests whether the graph finds the right companies; it says nothing about alpha.",
         ]}
         rightTitle="Fault isolation"
