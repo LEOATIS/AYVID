@@ -187,7 +187,7 @@ def render_priors_block(
         f"  max_z_entry_long:    {cell.get('max_z', 'n/a')}",
         f"  min_factor_score:    {cell.get('min_factor_score', 'n/a')}",
         f"  min_expected_r:      {cell.get('min_expected_r', 'n/a')}",
-        f"  → per-trade Sharpe:  {cell.get('sharpe', 0.0):+.2f}  "
+        f"  → t-stat (mean/std x sqrt n):  {cell.get('sharpe', 0.0):+.2f}  "
         f"(95% CI {cell.get('ci', [0, 0])})",
         f"  → win rate:          {cell.get('win_rate', 0.0):.0%}  "
         f"over n={cell.get('n', 0)} trades "

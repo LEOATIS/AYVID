@@ -8,7 +8,12 @@ from pathlib import Path
 
 import pytest
 
-from backtesting.outcome_filter import FABRICATED_STRATEGIES, drop_reason, is_real_outcome
+from backtesting.outcome_filter import (
+    FABRICATED_STRATEGIES,
+    dedupe_outcomes,
+    drop_reason,
+    is_real_outcome,
+)
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -66,7 +71,7 @@ def test_strict_mode_requires_a_price_source():
 def test_script_filters_log_and_moves_prose(tmp_path):
     mod = _load_script()
     outcomes = tmp_path / "trade_outcomes.jsonl"
-    rows = [_row(), _row(strategy="fx_macro_trend", instrument="FX", underlying="EURUSD", exit_reason=""), _row()]
+    rows = [_row(), _row(strategy="fx_macro_trend", instrument="FX", underlying="EURUSD", exit_reason=""), _row(entry_date="2024-01-04", exit_date="2024-01-05")]
     outcomes.write_text("\n".join(json.dumps(r) for r in rows) + "\n")
     report = mod.filter_outcomes(outcomes, outcomes)
     assert report["rows_before"] == 3 and report["rows_after"] == 2
@@ -159,3 +164,33 @@ def test_committed_calibration_data_is_clean():
             reason = cell.get("_block_reason")
             assert reason is None or reason.startswith("auto-blocked from outcomes"), (strategy, regime)
             assert "_note" not in cell, (strategy, regime)
+
+
+def test_reruns_count_each_trade_once(tmp_path):
+    first = _row()
+    rerun = _row(timestamp="2026-02-01T00:00:00+00:00")  # same trade, later run
+    other = _row(entry_date="2024-01-04", exit_date="2024-01-05")
+    assert dedupe_outcomes([first, rerun, other]) == [first, other]
+
+    mod = _load_script()
+    outcomes = tmp_path / "o.jsonl"
+    outcomes.write_text("\n".join(json.dumps(r) for r in [first, rerun, other]) + "\n")
+    report = mod.filter_outcomes(outcomes, outcomes)
+    assert report["rows_after"] == 2
+    assert report["dropped"] == {"duplicate_of_earlier_run": 1}
+
+
+def test_rebuilder_counts_rerun_copies_once(tmp_path):
+    pytest.importorskip("numpy")
+    from backtesting.trade_outcomes import rebuild_priors_from_outcomes
+
+    rows = []
+    for run in range(5):  # five reruns of the same six trades
+        for i in range(6):
+            rows.append(_row(timestamp=f"2026-0{run + 1}-01T00:00:00+00:00",
+                             entry_date=f"2024-02-0{i + 1}", realized_r=0.5 + 0.1 * i))
+    outcomes = tmp_path / "o.jsonl"
+    outcomes.write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+    priors = tmp_path / "priors.json"
+    payload = rebuild_priors_from_outcomes(outcomes_path=outcomes, priors_path=priors)
+    assert payload["priors"]["shock_directed_put_es"]["CHOPPY__NORMAL"]["n"] == 6

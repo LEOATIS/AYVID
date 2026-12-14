@@ -310,12 +310,17 @@ def rebuild_priors_from_outcomes(
         rows = [r for r in rows if r.get("source") == source_filter]
     # Fixed-move tracks (FX, rates, commodity, ETF, crypto) never priced a
     # trade; their rows must not become "evidence" in the supervisor prompt.
-    from backtesting.outcome_filter import is_real_outcome
+    from backtesting.outcome_filter import dedupe_outcomes, is_real_outcome
 
     n_before_filter = len(rows)
     rows = [r for r in rows if is_real_outcome(r)]
     if len(rows) != n_before_filter:
         log.info(f"trade_outcomes: ignored {n_before_filter - len(rows)} fabricated-track rows")
+    # Reruns append the same trades again; count each trade once.
+    n_before_dedupe = len(rows)
+    rows = dedupe_outcomes(rows)
+    if len(rows) != n_before_dedupe:
+        log.info(f"trade_outcomes: ignored {n_before_dedupe - len(rows)} duplicate rows from reruns")
 
     # Group (strategy, regime) → [realized_r]
     buckets: dict[tuple[str, str], list[float]] = defaultdict(list)

@@ -5,7 +5,8 @@ Three steps:
 1. **Filter the outcomes log.** Drops every row from the fixed-move
    backtest tracks (FX, rates, commodity, ETF, crypto: each booked a
    fixed % move in the predicted direction) and any row with no real
-   price source (``backtesting.outcome_filter.drop_reason(strict=True)``).
+   price source (``backtesting.outcome_filter.drop_reason(strict=True)``),
+   and every repeat of a trade that a later rerun appended again.
    Standard library only.
 2. **Move hand-written prose out of priors.json.** ``_block_reason``
    strings not produced by code, and ``_note`` strings, go to
@@ -40,7 +41,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from backtesting.outcome_filter import drop_reason  # noqa: E402
+from backtesting.outcome_filter import drop_reason, outcome_identity  # noqa: E402
 
 DEFAULT_OUTCOMES = REPO_ROOT / "calibration" / "trade_outcomes.jsonl"
 DEFAULT_PRIORS = REPO_ROOT / "calibration" / "priors.json"
@@ -71,6 +72,7 @@ def filter_outcomes(src: Path, dst: Path, *, dry_run: bool = False) -> dict[str,
     dropped_by_strategy: Counter[str] = Counter()
     malformed = 0
     total = 0
+    seen: set[str] = set()
     for line in src.read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
@@ -81,6 +83,10 @@ def filter_outcomes(src: Path, dst: Path, *, dry_run: bool = False) -> dict[str,
             malformed += 1
             continue
         reason = drop_reason(row, strict=True)
+        if not reason:
+            key = outcome_identity(row)
+            reason = "duplicate_of_earlier_run" if key in seen else None
+            seen.add(key)
         if reason:
             dropped[reason] += 1
             dropped_by_strategy[str(row.get("strategy") or "?")] += 1

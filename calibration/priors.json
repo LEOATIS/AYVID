@@ -1,34 +1,133 @@
 {
-  "_generated_at": "2026-04-23T00:10:12.134133+00:00",
+  "_generated_at": "2026-12-14T09:06:17.174618+00:00",
   "_min_samples": 5,
   "_rebuild_cells_updated": 12,
-  "_rebuild_newly_blocked": 1,
+  "_rebuild_newly_blocked": 2,
   "_rebuild_newly_unblocked": 0,
-  "_rebuild_rows": 512,
+  "_rebuild_rows": 1783,
   "_rebuild_source": "outcomes_log",
   "_schema_version": 1,
   "priors": {
+    "commodity_momentum": {
+      "CHOPPY__LOW_VOL": {
+        "_block_source": "manual_regime_blocks.json",
+        "blocked_by_regime": true,
+        "n": 0
+      },
+      "MEAN_REVERTING__NORMAL": {
+        "_block_source": "manual_regime_blocks.json",
+        "blocked_by_regime": true,
+        "n": 0
+      },
+      "STRONG_TREND__HIGH_VOL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "STRONG_TREND__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "WEAK_TREND__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      }
+    },
+    "commodity_seasonal": {
+      "CHOPPY__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "CRISIS__HIGH_VOL": {
+        "_block_source": "manual_regime_blocks.json",
+        "blocked_by_regime": true,
+        "n": 0
+      },
+      "MEAN_REVERTING__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "STRONG_TREND__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "WEAK_TREND__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      }
+    },
+    "commodity_supply_shock": {
+      "CHOPPY__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "MEAN_REVERTING__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "STRONG_TREND__HIGH_VOL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "WEAK_TREND__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      }
+    },
     "crisis_index_put": {
       "STRONG_TREND_UP__LOW_VOL": {
+        "_block_policy": "sticky",
+        "_block_source": "manual_regime_blocks.json",
         "best_sharpe_seen": 0.0,
         "blocked_by_regime": true,
-        "n": 0,
-        "_block_source": "manual_regime_blocks.json",
-        "_block_policy": "sticky"
+        "n": 0
       },
       "STRONG_TREND_UP__NORMAL": {
+        "_block_policy": "sticky",
+        "_block_source": "manual_regime_blocks.json",
         "best_sharpe_seen": 0.0,
         "blocked_by_regime": true,
-        "n": 0,
-        "_block_source": "manual_regime_blocks.json",
-        "_block_policy": "sticky"
+        "n": 0
       },
       "WEAK_TREND_UP__LOW_VOL": {
+        "_block_policy": "sticky",
+        "_block_source": "manual_regime_blocks.json",
         "best_sharpe_seen": 0.0,
         "blocked_by_regime": true,
-        "n": 0,
+        "n": 0
+      }
+    },
+    "crypto_momentum": {
+      "CHOPPY__LOW_VOL": {
         "_block_source": "manual_regime_blocks.json",
-        "_block_policy": "sticky"
+        "blocked_by_regime": true,
+        "n": 0
+      },
+      "CRISIS__HIGH_VOL": {
+        "_block_source": "manual_regime_blocks.json",
+        "blocked_by_regime": true,
+        "n": 0
+      },
+      "STRONG_TREND__HIGH_VOL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "STRONG_TREND__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      }
+    },
+    "crypto_supply_chain": {
+      "CHOPPY__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "STRONG_TREND__HIGH_VOL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "WEAK_TREND__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
       }
     },
     "deep_value_investment": {
@@ -107,34 +206,156 @@
         "n": 0
       }
     },
-    "idx_bear_spread": {
-      "STRONG_TREND_UP__LOW_VOL": {
-        "best_sharpe_seen": 0.0,
-        "blocked_by_regime": true,
-        "n": 0,
+    "earnings_drift_long": {
+      "MEAN_REVERTING__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "STRONG_TREND_DOWN__CRISIS": {
         "_block_source": "manual_regime_blocks.json",
-        "_block_policy": "sticky"
+        "blocked_by_regime": true
+      },
+      "STRONG_TREND_UP__LOW_VOL": {
+        "blocked_by_regime": false,
+        "n": 0
       },
       "STRONG_TREND_UP__NORMAL": {
-        "best_sharpe_seen": 0.0,
-        "blocked_by_regime": true,
-        "n": 0,
-        "_block_source": "manual_regime_blocks.json",
-        "_block_policy": "sticky"
-      },
-      "WEAK_TREND_UP__LOW_VOL": {
-        "best_sharpe_seen": 0.0,
-        "blocked_by_regime": true,
-        "n": 0,
-        "_block_source": "manual_regime_blocks.json",
-        "_block_policy": "sticky"
+        "blocked_by_regime": false,
+        "n": 0
       },
       "WEAK_TREND_UP__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      }
+    },
+    "etf_supply_chain_expression": {
+      "CHOPPY__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "MEAN_REVERTING__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "STRONG_TREND__HIGH_VOL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "WEAK_TREND__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      }
+    },
+    "factor_etf_momentum": {
+      "CHOPPY__LOW_VOL": {
+        "_block_source": "manual_regime_blocks.json",
+        "blocked_by_regime": true,
+        "n": 0
+      },
+      "STRONG_TREND__HIGH_VOL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "STRONG_TREND__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      }
+    },
+    "fx_carry_trade": {
+      "CHOPPY__LOW_VOL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "CRISIS__HIGH_VOL": {
+        "_block_source": "manual_regime_blocks.json",
+        "blocked_by_regime": true,
+        "n": 0
+      },
+      "STRONG_TREND__HIGH_VOL": {
+        "_block_source": "manual_regime_blocks.json",
+        "blocked_by_regime": true,
+        "n": 0
+      },
+      "STRONG_TREND__LOW_VOL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "WEAK_TREND__LOW_VOL": {
+        "blocked_by_regime": false,
+        "n": 0
+      }
+    },
+    "fx_macro_trend": {
+      "CHOPPY__LOW_VOL": {
+        "_block_source": "manual_regime_blocks.json",
+        "blocked_by_regime": true,
+        "n": 0
+      },
+      "MEAN_REVERTING__NORMAL": {
+        "_block_source": "manual_regime_blocks.json",
+        "blocked_by_regime": true,
+        "n": 0
+      },
+      "STRONG_TREND__HIGH_VOL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "STRONG_TREND__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "WEAK_TREND__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      }
+    },
+    "fx_mean_reversion": {
+      "CHOPPY__LOW_VOL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "CHOPPY__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "MEAN_REVERTING__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "STRONG_TREND__HIGH_VOL": {
+        "_block_source": "manual_regime_blocks.json",
+        "blocked_by_regime": true,
+        "n": 0
+      }
+    },
+    "idx_bear_spread": {
+      "STRONG_TREND_UP__LOW_VOL": {
+        "_block_policy": "sticky",
+        "_block_source": "manual_regime_blocks.json",
         "best_sharpe_seen": 0.0,
         "blocked_by_regime": true,
-        "n": 0,
+        "n": 0
+      },
+      "STRONG_TREND_UP__NORMAL": {
+        "_block_policy": "sticky",
         "_block_source": "manual_regime_blocks.json",
-        "_block_policy": "sticky"
+        "best_sharpe_seen": 0.0,
+        "blocked_by_regime": true,
+        "n": 0
+      },
+      "WEAK_TREND_UP__LOW_VOL": {
+        "_block_policy": "sticky",
+        "_block_source": "manual_regime_blocks.json",
+        "best_sharpe_seen": 0.0,
+        "blocked_by_regime": true,
+        "n": 0
+      },
+      "WEAK_TREND_UP__NORMAL": {
+        "_block_policy": "sticky",
+        "_block_source": "manual_regime_blocks.json",
+        "best_sharpe_seen": 0.0,
+        "blocked_by_regime": true,
+        "n": 0
       }
     },
     "idx_bear_spread_hsi": {
@@ -148,25 +369,25 @@
     },
     "idx_decline_put": {
       "STRONG_TREND_UP__LOW_VOL": {
+        "_block_policy": "sticky",
+        "_block_source": "manual_regime_blocks.json",
         "best_sharpe_seen": 0.0,
         "blocked_by_regime": true,
-        "n": 0,
-        "_block_source": "manual_regime_blocks.json",
-        "_block_policy": "sticky"
+        "n": 0
       },
       "STRONG_TREND_UP__NORMAL": {
+        "_block_policy": "sticky",
+        "_block_source": "manual_regime_blocks.json",
         "best_sharpe_seen": 0.0,
         "blocked_by_regime": true,
-        "n": 0,
-        "_block_source": "manual_regime_blocks.json",
-        "_block_policy": "sticky"
+        "n": 0
       },
       "WEAK_TREND_UP__LOW_VOL": {
+        "_block_policy": "sticky",
+        "_block_source": "manual_regime_blocks.json",
         "best_sharpe_seen": 0.0,
         "blocked_by_regime": true,
-        "n": 0,
-        "_block_source": "manual_regime_blocks.json",
-        "_block_policy": "sticky"
+        "n": 0
       }
     },
     "idx_decline_put_hsi": {
@@ -176,6 +397,154 @@
         "sharpe": -0.4873,
         "std_r": 0.9361,
         "win_rate": 0.3333
+      }
+    },
+    "premium_cash_secured_put": {
+      "CHOPPY__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "MEAN_REVERTING__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "STRONG_TREND_DOWN__CRISIS": {
+        "_block_source": "manual_regime_blocks.json",
+        "blocked_by_regime": true
+      },
+      "STRONG_TREND_UP__LOW_VOL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "WEAK_TREND_UP__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      }
+    },
+    "premium_credit_spread": {
+      "CHOPPY__NORMAL": {
+        "_block_source": "manual_regime_blocks.json",
+        "blocked_by_regime": true
+      },
+      "MEAN_REVERTING__HIGH_VOL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "MEAN_REVERTING__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "STRONG_TREND_DOWN__CRISIS": {
+        "_block_source": "manual_regime_blocks.json",
+        "blocked_by_regime": true
+      },
+      "STRONG_TREND_DOWN__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "STRONG_TREND_UP__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "WEAK_TREND_DOWN__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "WEAK_TREND_UP__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      }
+    },
+    "premium_iron_condor": {
+      "CHOPPY__LOW_VOL": {
+        "blocked_by_regime": false,
+        "min_iv_percentile": 60.0,
+        "n": 0
+      },
+      "CHOPPY__NORMAL": {
+        "blocked_by_regime": false,
+        "min_iv_percentile": 65.0,
+        "min_net_credit_pct": 0.015,
+        "n": 0
+      },
+      "MEAN_REVERTING__HIGH_VOL": {
+        "blocked_by_regime": false,
+        "min_iv_percentile": 55.0,
+        "n": 0
+      },
+      "MEAN_REVERTING__NORMAL": {
+        "blocked_by_regime": false,
+        "min_iv_percentile": 60.0,
+        "n": 0
+      },
+      "STRONG_TREND_DOWN__CRISIS": {
+        "_block_source": "manual_regime_blocks.json",
+        "blocked_by_regime": true
+      },
+      "STRONG_TREND_UP__LOW_VOL": {
+        "_block_source": "manual_regime_blocks.json",
+        "blocked_by_regime": true
+      },
+      "WEAK_TREND_UP__LOW_VOL": {
+        "_block_source": "manual_regime_blocks.json",
+        "blocked_by_regime": true
+      }
+    },
+    "rates_macro": {
+      "CHOPPY__LOW_VOL": {
+        "_block_source": "manual_regime_blocks.json",
+        "blocked_by_regime": true,
+        "n": 0
+      },
+      "STRONG_TREND__HIGH_VOL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "STRONG_TREND__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "WEAK_TREND__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      }
+    },
+    "rates_steepener_flattener": {
+      "CRISIS__HIGH_VOL": {
+        "_block_source": "manual_regime_blocks.json",
+        "blocked_by_regime": true,
+        "n": 0
+      },
+      "MEAN_REVERTING__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "STRONG_TREND__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "WEAK_TREND__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      }
+    },
+    "sector_rotation_etf": {
+      "CHOPPY__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "CRISIS__HIGH_VOL": {
+        "_block_source": "manual_regime_blocks.json",
+        "blocked_by_regime": true,
+        "n": 0
+      },
+      "STRONG_TREND__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "WEAK_TREND__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
       }
     },
     "shock_directed_call_es": {
@@ -201,11 +570,11 @@
       "CHOPPY__NORMAL": {
         "best_sharpe_seen": 0.0,
         "blocked_by_regime": true,
-        "mean_r": -0.2521,
-        "n": 48,
-        "sharpe": -1.0806,
-        "std_r": 1.6162,
-        "win_rate": 0.1875
+        "mean_r": -0.2218,
+        "n": 79,
+        "sharpe": -1.1912,
+        "std_r": 1.6548,
+        "win_rate": 0.1899
       },
       "STRONG_TREND_DOWN__CRISIS": {
         "best_sharpe_seen": 0.0,
@@ -260,40 +629,40 @@
     },
     "shock_directed_call_hsi": {
       "CHOPPY__NORMAL": {
-        "mean_r": 1.9886,
-        "n": 7,
-        "sharpe": 2.2318,
-        "std_r": 2.3574,
-        "win_rate": 0.7143
+        "mean_r": 1.6082,
+        "n": 11,
+        "sharpe": 2.2742,
+        "std_r": 2.3453,
+        "win_rate": 0.6364
       }
     },
     "shock_directed_call_nq": {
       "CHOPPY__NORMAL": {
-        "mean_r": 0.2538,
-        "n": 53,
-        "sharpe": 0.5114,
-        "std_r": 3.6123,
-        "win_rate": 0.1887
+        "mean_r": 0.0787,
+        "n": 71,
+        "sharpe": 0.2037,
+        "std_r": 3.2561,
+        "win_rate": 0.169
       }
     },
     "shock_directed_put_es": {
       "CHOPPY__NORMAL": {
-        "mean_r": 0.5459,
-        "n": 69,
-        "sharpe": 1.0264,
-        "std_r": 4.4185,
-        "win_rate": 0.2319
+        "mean_r": 0.7893,
+        "n": 126,
+        "sharpe": 1.8386,
+        "std_r": 4.8187,
+        "win_rate": 0.246
       }
     },
     "shock_directed_put_hsi": {
       "CHOPPY__NORMAL": {
-        "_block_reason": "auto-blocked from outcomes: n=9 sharpe=-1.60 (threshold -0.50)",
+        "_block_reason": "auto-blocked from outcomes: n=12 sharpe=-0.91 (threshold -0.50)",
         "blocked_by_regime": true,
-        "mean_r": -0.6156,
-        "n": 9,
-        "sharpe": -1.6012,
-        "std_r": 1.1533,
-        "win_rate": 0.1111
+        "mean_r": -0.3808,
+        "n": 12,
+        "sharpe": -0.9097,
+        "std_r": 1.4501,
+        "win_rate": 0.1667
       }
     },
     "shock_directed_put_nkd": {
@@ -307,11 +676,11 @@
     },
     "shock_directed_put_nq": {
       "CHOPPY__NORMAL": {
-        "mean_r": 0.2954,
-        "n": 84,
-        "sharpe": 0.577,
-        "std_r": 4.6919,
-        "win_rate": 0.1905
+        "mean_r": 0.7296,
+        "n": 113,
+        "sharpe": 1.2124,
+        "std_r": 6.3965,
+        "win_rate": 0.1858
       }
     },
     "shock_directed_put_z": {
@@ -328,11 +697,11 @@
       "CHOPPY__NORMAL": {
         "best_sharpe_seen": 0.0,
         "blocked_by_regime": false,
-        "mean_r": 2.6485,
-        "n": 26,
-        "sharpe": 1.1256,
-        "std_r": 11.9979,
-        "win_rate": 0.3462
+        "mean_r": 2.3532,
+        "n": 34,
+        "sharpe": 1.3027,
+        "std_r": 10.5329,
+        "win_rate": 0.4118
       },
       "STRONG_TREND_DOWN__CRISIS": {
         "best_sharpe_seen": 0.0,
@@ -406,14 +775,14 @@
         "win_rate": 0.778
       },
       "CHOPPY__NORMAL": {
-        "_block_reason": "auto-blocked from outcomes: n=125 sharpe=-1.67 (threshold -0.50)",
+        "_block_reason": "auto-blocked from outcomes: n=1090 sharpe=-1.68 (threshold -0.50)",
         "best_sharpe_seen": 0.0,
         "blocked_by_regime": true,
-        "mean_r": -0.0977,
-        "n": 125,
-        "sharpe": -1.6736,
-        "std_r": 0.6524,
-        "win_rate": 0.328
+        "mean_r": -0.0215,
+        "n": 1090,
+        "sharpe": -1.6822,
+        "std_r": 0.4226,
+        "win_rate": 0.4083
       },
       "STRONG_TREND_DOWN__CRISIS": {
         "best_sharpe_seen": 0.0,
@@ -493,6 +862,36 @@
         "win_rate": 0.667
       }
     },
+    "supply_chain_hc": {
+      "CHOPPY__LOW_VOL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "CHOPPY__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "MEAN_REVERTING__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "STRONG_TREND_DOWN__CRISIS": {
+        "_block_source": "manual_regime_blocks.json",
+        "blocked_by_regime": true
+      },
+      "STRONG_TREND_UP__LOW_VOL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "WEAK_TREND_DOWN__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      },
+      "WEAK_TREND_UP__NORMAL": {
+        "blocked_by_regime": false,
+        "n": 0
+      }
+    },
     "supply_chain_oversold_dip": {
       "CHOPPY__HIGH_VOL": {
         "best_sharpe_seen": 0.0,
@@ -507,11 +906,11 @@
       "CHOPPY__NORMAL": {
         "best_sharpe_seen": 0.0,
         "blocked_by_regime": false,
-        "mean_r": -0.0034,
-        "n": 67,
-        "sharpe": -0.0433,
-        "std_r": 0.6488,
-        "win_rate": 0.5373
+        "mean_r": 0.0185,
+        "n": 223,
+        "sharpe": 0.4095,
+        "std_r": 0.6733,
+        "win_rate": 0.5874
       },
       "STRONG_TREND_DOWN__CRISIS": {
         "best_sharpe_seen": 0.0,
@@ -564,421 +963,22 @@
         "n": 0
       }
     },
-    "premium_iron_condor": {
-      "CHOPPY__NORMAL": {
-        "blocked_by_regime": false,
-        "min_iv_percentile": 65.0,
-        "min_net_credit_pct": 0.015,
-        "n": 0
-      },
-      "CHOPPY__LOW_VOL": {
-        "blocked_by_regime": false,
-        "min_iv_percentile": 60.0,
-        "n": 0
-      },
-      "MEAN_REVERTING__NORMAL": {
-        "blocked_by_regime": false,
-        "min_iv_percentile": 60.0,
-        "n": 0
-      },
-      "MEAN_REVERTING__HIGH_VOL": {
-        "blocked_by_regime": false,
-        "min_iv_percentile": 55.0,
-        "n": 0
-      },
-      "STRONG_TREND_UP__LOW_VOL": {
-        "blocked_by_regime": true,
-        "_block_source": "manual_regime_blocks.json"
-      },
-      "STRONG_TREND_DOWN__CRISIS": {
-        "blocked_by_regime": true,
-        "_block_source": "manual_regime_blocks.json"
-      },
-      "WEAK_TREND_UP__LOW_VOL": {
-        "blocked_by_regime": true,
-        "_block_source": "manual_regime_blocks.json"
-      }
-    },
-    "premium_credit_spread": {
-      "STRONG_TREND_UP__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "STRONG_TREND_DOWN__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "WEAK_TREND_UP__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "WEAK_TREND_DOWN__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "MEAN_REVERTING__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "MEAN_REVERTING__HIGH_VOL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "CHOPPY__NORMAL": {
-        "blocked_by_regime": true,
-        "_block_source": "manual_regime_blocks.json"
-      },
-      "STRONG_TREND_DOWN__CRISIS": {
-        "blocked_by_regime": true,
-        "_block_source": "manual_regime_blocks.json"
-      }
-    },
-    "premium_cash_secured_put": {
-      "STRONG_TREND_UP__LOW_VOL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "WEAK_TREND_UP__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "MEAN_REVERTING__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "CHOPPY__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "STRONG_TREND_DOWN__CRISIS": {
-        "blocked_by_regime": true,
-        "_block_source": "manual_regime_blocks.json"
-      }
-    },
-    "earnings_drift_long": {
-      "STRONG_TREND_UP__LOW_VOL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "STRONG_TREND_UP__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "WEAK_TREND_UP__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "MEAN_REVERTING__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "STRONG_TREND_DOWN__CRISIS": {
-        "blocked_by_regime": true,
-        "_block_source": "manual_regime_blocks.json"
-      }
-    },
     "vix_mean_reversion": {
+      "CHOPPY__NORMAL": {
+        "_block_source": "manual_regime_blocks.json",
+        "blocked_by_regime": true
+      },
       "STRONG_TREND_DOWN__CRISIS": {
         "blocked_by_regime": false,
         "n": 0
+      },
+      "STRONG_TREND_UP__LOW_VOL": {
+        "_block_source": "manual_regime_blocks.json",
+        "blocked_by_regime": true
       },
       "WEAK_TREND_DOWN__CRISIS": {
         "blocked_by_regime": false,
         "n": 0
-      },
-      "CHOPPY__NORMAL": {
-        "blocked_by_regime": true,
-        "_block_source": "manual_regime_blocks.json"
-      },
-      "STRONG_TREND_UP__LOW_VOL": {
-        "blocked_by_regime": true,
-        "_block_source": "manual_regime_blocks.json"
-      }
-    },
-    "supply_chain_hc": {
-      "CHOPPY__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "CHOPPY__LOW_VOL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "MEAN_REVERTING__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "WEAK_TREND_UP__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "WEAK_TREND_DOWN__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "STRONG_TREND_UP__LOW_VOL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "STRONG_TREND_DOWN__CRISIS": {
-        "blocked_by_regime": true,
-        "_block_source": "manual_regime_blocks.json"
-      }
-    },
-    "fx_macro_trend": {
-      "STRONG_TREND__HIGH_VOL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "STRONG_TREND__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "WEAK_TREND__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "CHOPPY__LOW_VOL": {
-        "blocked_by_regime": true,
-        "n": 0,
-        "_block_source": "manual_regime_blocks.json"
-      },
-      "MEAN_REVERTING__NORMAL": {
-        "blocked_by_regime": true,
-        "n": 0,
-        "_block_source": "manual_regime_blocks.json"
-      }
-    },
-    "fx_carry_trade": {
-      "STRONG_TREND__LOW_VOL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "WEAK_TREND__LOW_VOL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "CHOPPY__LOW_VOL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "STRONG_TREND__HIGH_VOL": {
-        "blocked_by_regime": true,
-        "n": 0,
-        "_block_source": "manual_regime_blocks.json"
-      },
-      "CRISIS__HIGH_VOL": {
-        "blocked_by_regime": true,
-        "n": 0,
-        "_block_source": "manual_regime_blocks.json"
-      }
-    },
-    "fx_mean_reversion": {
-      "MEAN_REVERTING__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "CHOPPY__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "CHOPPY__LOW_VOL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "STRONG_TREND__HIGH_VOL": {
-        "blocked_by_regime": true,
-        "n": 0,
-        "_block_source": "manual_regime_blocks.json"
-      }
-    },
-    "commodity_supply_shock": {
-      "STRONG_TREND__HIGH_VOL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "WEAK_TREND__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "CHOPPY__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "MEAN_REVERTING__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      }
-    },
-    "commodity_momentum": {
-      "STRONG_TREND__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "STRONG_TREND__HIGH_VOL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "WEAK_TREND__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "CHOPPY__LOW_VOL": {
-        "blocked_by_regime": true,
-        "n": 0,
-        "_block_source": "manual_regime_blocks.json"
-      },
-      "MEAN_REVERTING__NORMAL": {
-        "blocked_by_regime": true,
-        "n": 0,
-        "_block_source": "manual_regime_blocks.json"
-      }
-    },
-    "commodity_seasonal": {
-      "STRONG_TREND__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "WEAK_TREND__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "CHOPPY__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "MEAN_REVERTING__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "CRISIS__HIGH_VOL": {
-        "blocked_by_regime": true,
-        "n": 0,
-        "_block_source": "manual_regime_blocks.json"
-      }
-    },
-    "crypto_momentum": {
-      "STRONG_TREND__HIGH_VOL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "STRONG_TREND__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "CHOPPY__LOW_VOL": {
-        "blocked_by_regime": true,
-        "n": 0,
-        "_block_source": "manual_regime_blocks.json"
-      },
-      "CRISIS__HIGH_VOL": {
-        "blocked_by_regime": true,
-        "n": 0,
-        "_block_source": "manual_regime_blocks.json"
-      }
-    },
-    "crypto_supply_chain": {
-      "STRONG_TREND__HIGH_VOL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "WEAK_TREND__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "CHOPPY__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      }
-    },
-    "sector_rotation_etf": {
-      "STRONG_TREND__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "WEAK_TREND__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "CHOPPY__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "CRISIS__HIGH_VOL": {
-        "blocked_by_regime": true,
-        "n": 0,
-        "_block_source": "manual_regime_blocks.json"
-      }
-    },
-    "factor_etf_momentum": {
-      "STRONG_TREND__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "STRONG_TREND__HIGH_VOL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "CHOPPY__LOW_VOL": {
-        "blocked_by_regime": true,
-        "n": 0,
-        "_block_source": "manual_regime_blocks.json"
-      }
-    },
-    "etf_supply_chain_expression": {
-      "STRONG_TREND__HIGH_VOL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "WEAK_TREND__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "CHOPPY__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "MEAN_REVERTING__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      }
-    },
-    "rates_macro": {
-      "STRONG_TREND__HIGH_VOL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "STRONG_TREND__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "WEAK_TREND__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "CHOPPY__LOW_VOL": {
-        "blocked_by_regime": true,
-        "n": 0,
-        "_block_source": "manual_regime_blocks.json"
-      }
-    },
-    "rates_steepener_flattener": {
-      "STRONG_TREND__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "WEAK_TREND__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "MEAN_REVERTING__NORMAL": {
-        "blocked_by_regime": false,
-        "n": 0
-      },
-      "CRISIS__HIGH_VOL": {
-        "blocked_by_regime": true,
-        "n": 0,
-        "_block_source": "manual_regime_blocks.json"
       }
     }
   }

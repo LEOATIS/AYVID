@@ -10,7 +10,11 @@ deterministic calibration or refinery job, except
 fixed-move FX, rates, commodity, ETF and crypto tracks (about 23,000 of
 29,956 rows) were removed by `scripts/rebuild_calibration.py`, and
 `backtesting/outcome_filter.py` keeps the priors rebuilder from ever
-reading such rows again.
+reading such rows again. The same script then dropped the copies that
+every Shock Lab rerun had appended again (6,969 rows held 1,783 distinct
+trades), and the priors rebuilder counts each trade once. The `sharpe`
+field in each cell is a t-stat, mean / std x sqrt(n), not a per-trade
+Sharpe ratio.
 
 ## What lives here
 

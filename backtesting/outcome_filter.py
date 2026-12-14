@@ -61,11 +61,48 @@ def drop_reason(row: dict[str, Any], *, strict: bool = False) -> str | None:
     return None
 
 
+# Fields that change between reruns of the same backtest but say nothing about
+# the trade itself.
+_RUN_ONLY_FIELDS = frozenset({"timestamp", "logged_at", "recorded_at", "run_id"})
+
+
+def outcome_identity(row: dict[str, Any]) -> str:
+    """A key that is equal for the same closed trade logged by two reruns.
+
+    The log is append-only, so every rerun of the Shock Lab appended its
+    trades again: the committed log held 6,969 rows for 1,783 distinct
+    trades. Counting each copy inflated ``n`` and the t-stat the priors
+    block on.
+    """
+    import json
+
+    return json.dumps(
+        {k: v for k, v in row.items() if k not in _RUN_ONLY_FIELDS},
+        sort_keys=True,
+        default=str,
+    )
+
+
+def dedupe_outcomes(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Keep the first copy of each trade, in log order."""
+    seen: set[str] = set()
+    out: list[dict[str, Any]] = []
+    for r in rows:
+        key = outcome_identity(r)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(r)
+    return out
+
+
 def is_real_outcome(row: dict[str, Any], *, strict: bool = False) -> bool:
     return drop_reason(row, strict=strict) is None
 
 
 __all__ = [
+    "dedupe_outcomes",
+    "outcome_identity",
     "FABRICATED_INSTRUMENTS",
     "FABRICATED_STRATEGIES",
     "drop_reason",
