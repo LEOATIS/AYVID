@@ -2182,7 +2182,7 @@ html.dark .wordmark-on-dark,
   .studio-hero-card {
     position: absolute;
     right: 3rem;
-    top: max(7.5rem, 17vh);
+    top: max(6.5rem, 13vh);
     width: 340px;
     display: none;
     padding: 1.25rem 1.35rem 1.1rem;
@@ -2193,7 +2193,7 @@ html.dark .wordmark-on-dark,
     -webkit-backdrop-filter: blur(16px) saturate(1.3);
     backdrop-filter: blur(16px) saturate(1.3);
   }
-  @media (min-width: 1024px) and (min-height: 780px) { .studio-hero-card { display: block; } }
+  @media (min-width: 1024px) and (min-height: 820px) { .studio-hero-card { display: block; } }
   .studio-hero-card-k {
     display: inline-flex;
     align-items: center;
@@ -2229,7 +2229,7 @@ html.dark .wordmark-on-dark,
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.6rem 0;
+    padding: 0.45rem 0;
     border-top: 1px solid rgb(255 255 255 / 0.08);
   }
   .studio-hero-card-link {
@@ -2268,7 +2268,7 @@ html.dark .wordmark-on-dark,
     background: rgb(255 255 255 / 0.06);
     border: 1px solid rgb(255 255 255 / 0.12);
   }
-  @media (min-width: 1024px) and (min-height: 780px) { .studio-tape { display: none; } }
+  @media (min-width: 1024px) and (min-height: 820px) { .studio-tape { display: none; } }
   @media (prefers-reduced-motion: reduce) { .studio-live-dot { animation: none; } }
 
   /* The bar frosts dark once the story moves under it. */

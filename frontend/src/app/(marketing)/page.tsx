@@ -122,15 +122,15 @@ export default async function HomePage() {
               <p className="mt-4 text-[19px] font-medium leading-tight tracking-[-0.01em] text-white">{lc.title}</p>
               <p className="mt-1 text-[13px] text-white/55">{when ? `${when} · who it reaches first` : "Who it reaches first"}</p>
               {lc.moves.length > 0 && (
-                <p className="mt-3 flex flex-wrap gap-1.5">
+                <p className="mt-3 flex gap-1.5 whitespace-nowrap">
                   {lc.moves.map((m) => (
                     <span key={m.label} className="studio-hero-card-move">
-                      {m.ticker} {m.label}
+                      {m.ticker === lc.root ? m.label : `${m.ticker} ${m.label}`}
                     </span>
                   ))}
                 </p>
               )}
-              <ul className="mt-4">
+              <ul className="mt-3.5">
                 {lc.exposure.map((r) => (
                   <li key={r.ticker} className="studio-hero-card-row">
                     <span className="font-mono text-[13px] font-semibold tracking-[0.04em] text-white">{r.ticker}</span>
@@ -138,7 +138,7 @@ export default async function HomePage() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-4 flex items-center justify-between">
+              <div className="mt-3 flex items-center justify-between">
                 <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/45">
                   {lc.sources.length > 0 ? (
                     <>
@@ -305,7 +305,7 @@ export default async function HomePage() {
               <Reveal delay={0.2} className="lg:col-span-7">
                 <Card className="studio-card-solid">
                   <div className="p-1 md:p-3">
-                    <ResearchLauncher />
+                    <ResearchLauncher first={lc.query} />
                   </div>
                 </Card>
               </Reveal>

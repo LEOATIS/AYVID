@@ -8,9 +8,11 @@ import { MARGIN_QUERY, OUTAGE_QUERY, PACKAGING_QUERY } from "@/lib/queries";
 const SAMPLES = [OUTAGE_QUERY, PACKAGING_QUERY, MARGIN_QUERY];
 
 /** Landing-page entry into the research workspace (internal access: the gate asks for the password). */
-export function ResearchLauncher() {
+export function ResearchLauncher({ first }: { first?: string } = {}) {
   const router = useRouter();
-  const [q, setQ] = useState(SAMPLES[0]);
+  // The live case's question leads, then the standing samples.
+  const samples = first ? [first, ...SAMPLES.filter((x) => x !== first)].slice(0, 3) : SAMPLES;
+  const [q, setQ] = useState(samples[0]);
   const go = (query: string) => router.push(`/research?q=${encodeURIComponent(query)}&run=1`);
 
   return (
@@ -43,7 +45,7 @@ export function ResearchLauncher() {
         </div>
       </form>
       <ul className="mt-5 flex flex-col gap-2">
-        {SAMPLES.map((s) => (
+        {samples.map((s) => (
           <li key={s}>
             <button
               type="button"
