@@ -163,6 +163,22 @@ MIGRATIONS: list[tuple[int, str]] = [
         CREATE TABLE price_refresh (instrument_id TEXT PRIMARY KEY, checked_at REAL NOT NULL);
         """,
     ),
+    (
+        4,
+        """
+        -- Stock splits seen in Yahoo's actions data. Prices are
+        -- back-adjusted on read (research_prices.split_adjust); the
+        -- stored closes keep the basis they arrived in.
+        CREATE TABLE price_splits (instrument_id TEXT NOT NULL, day TEXT NOT NULL, ratio REAL NOT NULL,
+            PRIMARY KEY (instrument_id, day));
+        -- Day through which a stored close is already split-adjusted
+        -- (Yahoo adjusts history for splits up to the fetch date). NULL
+        -- means raw: adjusted for no split after its own day.
+        ALTER TABLE price_bars ADD COLUMN basis_day TEXT;
+        -- Earliest day whose splits a fetch has covered, per listing.
+        CREATE TABLE price_split_coverage (instrument_id TEXT PRIMARY KEY, covered_from TEXT NOT NULL);
+        """,
+    ),
 ]
 
 
