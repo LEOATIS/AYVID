@@ -71,7 +71,7 @@ dependencies = [
 
 [project.optional-dependencies]
 feature-store = ["hopsworks", "hsfs"]
-dev = ["pytest", "pytest-asyncio", "ruff"]
+dev = ["pytest", "pytest-asyncio", "ruff", "import-linter>=2.0,<3"]
 
 [project.scripts]
 ayvid = "cli.app:app"

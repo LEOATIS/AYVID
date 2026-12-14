@@ -36,9 +36,43 @@ jobs:
       - name: Lint with ruff
         run: ruff check . --output-format=github
 
+      - name: Check import contracts
+        run: lint-imports --config .importlinter
+
       - name: Run tests
         env:
           OPENAI_API_KEY: test-key
           PAPER_TRADING: "true"
           LOG_LEVEL: WARNING
         run: python -m pytest tests/ -v --tb=short
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_BUILD_SHA: ci
+      # Dummy, non-secret values. The build needs none of them (middleware
+      # reads them per request); they are set so no code path at build time
+      # falls back to an unset variable. AYVID_API_BASE stays unset so the
+      # build never calls a live backend.
+      ACCESS_PASSWORD: ci-build-not-a-secret
+      AYVID_API_KEY: ci-build-not-a-secret
+      AYVID_WORKSPACE_SECRET: ci-build-not-a-secret
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build (includes the TypeScript type check)
+        run: npm run build
