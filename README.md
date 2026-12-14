@@ -50,7 +50,7 @@ Those simulated tracks are now off by default (`AYVID_BT_SIMULATED_TRACKS`).
 
 The point-in-time rerun ([`document/backtests/pit_rerun.json`](document/backtests/pit_rerun.json))
 reads exposure only from links filed with the SEC before each shock date
-([`data_store/supply_edges_pit.jsonl`](data_store/supply_edges_pit.jsonl): 2,385
+([`data_store/supply_edges_pit.jsonl`](data_store/supply_edges_pit.jsonl): 2,334
 supplier, customer and competitor links from 10-K and 20-F filings, each with
 its filing date and accession number), prices every trade from adjusted market
 data and takes costs out of the equity curve.

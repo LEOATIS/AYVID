@@ -424,7 +424,7 @@ export default async function HomePage() {
               </ul>
               <Reveal as="p" delay={0.1} className="studio-small mt-8 max-w-[72ch]">
                 The rerun picks exposed companies only from supplier, customer and competitor links filed with the SEC
-                before each shock: 2,385 links from 10-K and 20-F filings, each with its date and accession number. Every
+                before each shock: 2,334 links from 10-K and 20-F filings, each with its date and accession number. Every
                 trade uses adjusted market prices and pays costs. Seven shocks had filing links to trade; the macro shocks
                 traded only the center and the index, and SVB, Didi and the Russia ETF had no prices left to trade. We took
                 our first backtest down because it mixed simulated trades with real ones. This one tests the graph, not
