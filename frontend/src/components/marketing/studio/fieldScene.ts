@@ -318,13 +318,17 @@ export async function createField(opts: {
     const r1 = (t * 3.4) % 18;
     const r2 = (t * 3.4 + 9) % 18;
     const flatten = 1 - 0.82 * w.graph;
-    const dotWorld = small ? 0.05 : 0.042;
+    const dotWorld = small ? 0.044 : 0.036;
+    // On the first screen the headline sits low: keep the dots quiet behind it.
+    const textGuard = 1 - smooth(0.35, 0.85, p);
+    const guardTop = height * (small ? 0.5 : 0.56);
+    const guardBottom = height * 0.9;
     const lensR2 = sq(small ? 90 : 130);
     let lastStyle = "";
     for (let r = 0; r < rows; r++) {
       const z = gz[r];
       const far = smooth(Z_FAR, -7.5, z);
-      const near = 1 - smooth(2.6, Z_NEAR, z);
+      const near = 1 - 0.85 * smooth(-1.2, Z_NEAR, z);
       const rowFade = far * near;
       if (rowFade < 0.01) continue;
       for (let c = 0; c < cols; c++) {
@@ -362,8 +366,11 @@ export async function createField(opts: {
           alpha = Math.min(1, alpha + 0.35 * l);
           rose *= 1 - l;
         }
+        if (textGuard > 0 && out.y > guardTop) {
+          alpha *= 1 - 0.8 * textGuard * smooth(guardTop, guardBottom, out.y);
+        }
         if (alpha < 0.03) continue;
-        size = Math.min(size, 9);
+        size = Math.min(size, small ? 5.5 : 6.5);
         if (size < 0.7) size = 0.7;
 
         const style = PALETTE[Math.round(peak * (PEAK_STEPS - 1))][Math.round(rose * (ROSE_STEPS - 1))];
