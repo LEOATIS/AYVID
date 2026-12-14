@@ -396,9 +396,11 @@ export async function createField(opts: {
   control: FieldControl;
   pointer: FieldPointer;
   onReady: () => void;
+  onStatus?: (status: string) => void;
 }): Promise<FieldHandle> {
   const THREE = await loadThree();
   const { canvas, container, control, pointer, onReady } = opts;
+  const report = opts.onStatus ?? (() => {});
 
   const small = Math.min(window.innerWidth, window.innerHeight) < 700;
   const maxDpr = small ? 1.5 : 2;
@@ -410,6 +412,10 @@ export async function createField(opts: {
   renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
   renderer.setSize(container.clientWidth, container.clientHeight, false);
+  renderer.debug.onShaderError = (gl: any, program: any, vs: any, fs: any) => {
+    const log = (sh: any) => (gl.getShaderInfoLog(sh) || "").trim().slice(0, 300);
+    report(`shader-error vs=[${log(vs)}] fs=[${log(fs)}] prog=[${(gl.getProgramInfoLog(program) || "").trim().slice(0, 200)}]`);
+  };
 
   const disposables: { dispose(): void }[] = [];
 
@@ -712,6 +718,8 @@ export async function createField(opts: {
     if (!readySent) {
       readySent = true;
       onReady();
+      const r = renderer.info.render;
+      report(`ready calls=${r.calls} points=${r.points} lines=${r.lines} tris=${r.triangles} size=${canvas.width}x${canvas.height} started=${control.started}`);
     }
   };
 

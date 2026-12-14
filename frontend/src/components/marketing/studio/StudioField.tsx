@@ -36,6 +36,7 @@ export function StudioField() {
   const [stage, setStage] = useState(0);
   const [loader, setLoader] = useState<"on" | "leaving" | "off">("on");
   const [value, setValue] = useState(0);
+  const [diag, setDiag] = useState("field: boot");
   const readyRef = useRef(false);
 
   // Scroll → progress and background stage.
@@ -128,6 +129,7 @@ export function StudioField() {
       import("./fieldScene")
         .then(({ createField, webglAvailable }) => {
           if (cancelled || !webglAvailable()) {
+            setDiag(`field: ${cancelled ? "cancelled" : "no-webgl"}`);
             readyRef.current = true;
             return;
           }
@@ -137,12 +139,14 @@ export function StudioField() {
             control: control.current,
             pointer: pointer.current,
             onReady: () => (readyRef.current = true),
+            onStatus: (st) => setDiag((d) => `${d} | ${st}`),
           }).then((h) => {
             if (cancelled) h.dispose();
             else handle = h;
           });
         })
-        .catch(() => {
+        .catch((err: unknown) => {
+          setDiag(`field: error ${String(err).slice(0, 200)}`);
           readyRef.current = true;
         });
     } else {
@@ -195,6 +199,7 @@ export function StudioField() {
         <i className="studio-bg-layer" data-layer="2" />
         <i className="studio-bg-layer" data-layer="3" />
       </div>
+      <span className="sr-only" data-field-diag>{diag}</span>
       <div ref={containerRef} className="studio-canvas" aria-hidden>
         <canvas ref={canvasRef} />
       </div>
