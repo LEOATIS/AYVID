@@ -54,6 +54,28 @@ class _NoOpCtx:
 
 
 # ── Shock-driven helpers ─────────────────────────────────────────
+# Engine instrument codes → labels in the scenario trade list. Every
+# non-option instrument used to be shown as "futures", so the fixed-move
+# FX / commodity / crypto / ETF / rates rows read as real futures trades.
+_INSTRUMENT_LABELS: dict[str, str] = {
+    "INDEX_FUTURE": "index_future",
+    "INDEX_CALL": "call_option",
+    "INDEX_PUT": "put_option",
+    "INDEX_SPREAD": "option_spread",
+    "FX": "fx",
+    "COMMODITY_FUTURE": "commodity_future",
+    "CRYPTO": "crypto",
+    "ETF": "etf",
+    "RATE_FUTURE": "rate_future",
+    "EQUITY": "equity",
+}
+
+
+def instrument_label(instrument: str) -> str:
+    """Label for an engine instrument code; unknown codes pass through lower-cased."""
+    return _INSTRUMENT_LABELS.get(instrument, (instrument or "unknown").lower())
+
+
 def _filter_to_cached(tickers: list[str], indices: list[str]) -> tuple[list[str], list[str]]:
     """Drop scenario tickers/indices we don't have in data_store/.
 
@@ -750,10 +772,13 @@ async def run_shock_driven_walkforward(
                 else "victim" if ticker in victims
                 else "exposed"
             )
+            side = t.signal.action.value if hasattr(t.signal.action, "value") else str(t.signal.action)
             trade_list.append({
                 "ticker": ticker,
                 "instrument": "equity",
-                "side": t.signal.action.value if hasattr(t.signal.action, "value") else str(t.signal.action),
+                "side": side,
+                "position": "short" if side == "SHORT" else "long",
+                "costs": round(t.costs_usd, 2),
                 "entry_date": t.entry_date.date().isoformat(),
                 "exit_date": t.exit_date.date().isoformat(),
                 "entry_price": round(t.entry_price, 2),
@@ -774,15 +799,13 @@ async def run_shock_driven_walkforward(
         for ft in r.fno_trade_log:
             if ft.exit_date is None:
                 continue
-            inst = (
-                "call_option" if "CALL" in ft.instrument
-                else "put_option" if "PUT" in ft.instrument
-                else "futures"
-            )
+            inst = instrument_label(ft.instrument)
             trade_list.append({
                 "ticker": ft.underlying,
                 "instrument": inst,
                 "side": ft.direction,
+                "position": (ft.details or {}).get("position", ""),
+                "simulated": bool((ft.details or {}).get("simulated", False)),
                 "entry_date": ft.entry_date.isoformat() if hasattr(ft.entry_date, "isoformat") else str(ft.entry_date),
                 "exit_date": ft.exit_date.isoformat() if hasattr(ft.exit_date, "isoformat") else str(ft.exit_date),
                 "entry_price": round(ft.entry_cost, 2),
