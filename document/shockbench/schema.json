@@ -1,0 +1,299 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/LEOATIS/AYVID/document/shockbench/schema.json",
+ "title": "ShockBench event (draft v0.1.0)",
+ "description": "One historical market shock: its day-0 center, the companies exposed to that center as knowable from SEC filings filed before the event date, and realized returns over fixed windows.",
+ "type": "object",
+ "required": [
+  "schema_version",
+  "event_id",
+  "name",
+  "event_date",
+  "sign",
+  "center",
+  "center_kind",
+  "graph_as_of",
+  "center_returns",
+  "exposures"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": "0.1.0"
+  },
+  "event_id": {
+   "type": "string"
+  },
+  "name": {
+   "type": "string"
+  },
+  "event_date": {
+   "type": "string",
+   "format": "date",
+   "description": "Day 0. Returns are measured from the close of the last trading day strictly before this date."
+  },
+  "sign": {
+   "enum": [
+    -1,
+    0,
+    1
+   ],
+   "description": "Direction of the shock as labelled in the source scenario: -1 bearish, +1 bullish, 0 mixed"
+  },
+  "center": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "Ticker(s) the shock lands on; empty for macro events"
+  },
+  "center_kind": {
+   "enum": [
+    "company",
+    "sector_proxy",
+    "macro"
+   ]
+  },
+  "center_rationale": {
+   "type": "string"
+  },
+  "graph_as_of": {
+   "type": "string",
+   "format": "date",
+   "description": "Cut-off for edges: only filings with filed_at < graph_as_of are used"
+  },
+  "center_returns": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "ticker"
+    ],
+    "properties": {
+     "ticker": {
+      "type": "string"
+     },
+     "ret_1d": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "Total return from the reference close to the close 1 trading day(s) later, split/dividend adjusted. Null until the price job runs."
+     },
+     "abn_ret_1d": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "ret_1d minus the benchmark's return over the same window (SPY for US listings, the home index otherwise). Null until filled."
+     },
+     "ret_5d": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "Total return from the reference close to the close 5 trading day(s) later, split/dividend adjusted. Null until the price job runs."
+     },
+     "abn_ret_5d": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "ret_5d minus the benchmark's return over the same window (SPY for US listings, the home index otherwise). Null until filled."
+     },
+     "ret_20d": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "Total return from the reference close to the close 20 trading day(s) later, split/dividend adjusted. Null until the price job runs."
+     },
+     "abn_ret_20d": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "ret_20d minus the benchmark's return over the same window (SPY for US listings, the home index otherwise). Null until filled."
+     },
+     "ret_60d": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "Total return from the reference close to the close 60 trading day(s) later, split/dividend adjusted. Null until the price job runs."
+     },
+     "abn_ret_60d": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "ret_60d minus the benchmark's return over the same window (SPY for US listings, the home index otherwise). Null until filled."
+     }
+    }
+   }
+  },
+  "exposures": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "ticker",
+     "hops",
+     "relation",
+     "score",
+     "via"
+    ],
+    "properties": {
+     "ticker": {
+      "type": "string"
+     },
+     "hops": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "relation": {
+      "enum": [
+       "supplier",
+       "customer",
+       "competitor"
+      ],
+      "description": "Relation of ticker to the center"
+     },
+     "score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "pit_graph scoring rule: product of edge strengths times 0.5 per extra hop"
+     },
+     "via": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "$ref": "#/$defs/edge"
+      }
+     },
+     "ret_1d": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "Total return from the reference close to the close 1 trading day(s) later, split/dividend adjusted. Null until the price job runs."
+     },
+     "abn_ret_1d": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "ret_1d minus the benchmark's return over the same window (SPY for US listings, the home index otherwise). Null until filled."
+     },
+     "ret_5d": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "Total return from the reference close to the close 5 trading day(s) later, split/dividend adjusted. Null until the price job runs."
+     },
+     "abn_ret_5d": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "ret_5d minus the benchmark's return over the same window (SPY for US listings, the home index otherwise). Null until filled."
+     },
+     "ret_20d": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "Total return from the reference close to the close 20 trading day(s) later, split/dividend adjusted. Null until the price job runs."
+     },
+     "abn_ret_20d": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "ret_20d minus the benchmark's return over the same window (SPY for US listings, the home index otherwise). Null until filled."
+     },
+     "ret_60d": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "Total return from the reference close to the close 60 trading day(s) later, split/dividend adjusted. Null until the price job runs."
+     },
+     "abn_ret_60d": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "ret_60d minus the benchmark's return over the same window (SPY for US listings, the home index otherwise). Null until filled."
+     }
+    }
+   }
+  }
+ },
+ "$defs": {
+  "edge": {
+   "type": "object",
+   "required": [
+    "src",
+    "dst",
+    "relation",
+    "weight",
+    "filed_at",
+    "source_url",
+    "accession",
+    "excerpt",
+    "form"
+   ],
+   "properties": {
+    "src": {
+     "type": "string"
+    },
+    "dst": {
+     "type": "string"
+    },
+    "relation": {
+     "enum": [
+      "supplier",
+      "customer",
+      "competitor"
+     ],
+     "description": "supplier: src supplies dst; customer: src sells to dst; competitor: src named dst as a competitor"
+    },
+    "weight": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0,
+     "maximum": 1,
+     "description": "Disclosed revenue share, else null"
+    },
+    "filed_at": {
+     "type": "string",
+     "format": "date",
+     "description": "EDGAR filing date of the disclosing document; always before event_date"
+    },
+    "source_url": {
+     "type": "string",
+     "format": "uri"
+    },
+    "accession": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^\\d{10}-\\d{2}-\\d{6}$"
+    },
+    "excerpt": {
+     "type": "string",
+     "maxLength": 300
+    },
+    "form": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": true
+  }
+ }
+}

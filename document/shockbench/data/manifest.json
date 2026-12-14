@@ -1,0 +1,18 @@
+{
+ "schema_version": "0.1.0",
+ "events": 20,
+ "events_with_center": 11,
+ "events_with_exposures": 0,
+ "exposure_rows": 0,
+ "edges_file": "data_store/supply_edges_pit.jsonl",
+ "edges_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "edges_count": 0,
+ "max_hops": 2,
+ "return_windows_trading_days": [
+  1,
+  5,
+  20,
+  60
+ ],
+ "returns_filled": false
+}

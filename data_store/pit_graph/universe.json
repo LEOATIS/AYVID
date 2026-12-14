@@ -1,0 +1,325 @@
+{
+ "_about": "Filers whose 10-K/20-F filings pit_extract reads. Shock centers and the tickers SHOCK_SCENARIOS / seed_supply_chain name, plus companies known to disclose customer concentration toward them. CIKs resolve at run time from SEC company_tickers.json; 'cik' overrides that for delisted filers.",
+ "tickers": [
+  {
+   "ticker": "AAPL",
+   "cik": null
+  },
+  {
+   "ticker": "MSFT",
+   "cik": null
+  },
+  {
+   "ticker": "AMZN",
+   "cik": null
+  },
+  {
+   "ticker": "NVDA",
+   "cik": null
+  },
+  {
+   "ticker": "GOOGL",
+   "cik": null
+  },
+  {
+   "ticker": "META",
+   "cik": null
+  },
+  {
+   "ticker": "NFLX",
+   "cik": null
+  },
+  {
+   "ticker": "AMD",
+   "cik": null
+  },
+  {
+   "ticker": "INTC",
+   "cik": null
+  },
+  {
+   "ticker": "TSM",
+   "cik": null
+  },
+  {
+   "ticker": "AVGO",
+   "cik": null
+  },
+  {
+   "ticker": "QCOM",
+   "cik": null
+  },
+  {
+   "ticker": "MU",
+   "cik": null
+  },
+  {
+   "ticker": "TXN",
+   "cik": null
+  },
+  {
+   "ticker": "LRCX",
+   "cik": null
+  },
+  {
+   "ticker": "AMAT",
+   "cik": null
+  },
+  {
+   "ticker": "KLAC",
+   "cik": null
+  },
+  {
+   "ticker": "MCHP",
+   "cik": null
+  },
+  {
+   "ticker": "ON",
+   "cik": null
+  },
+  {
+   "ticker": "NXPI",
+   "cik": null
+  },
+  {
+   "ticker": "ASML",
+   "cik": null
+  },
+  {
+   "ticker": "MRVL",
+   "cik": null
+  },
+  {
+   "ticker": "ENTG",
+   "cik": null
+  },
+  {
+   "ticker": "TER",
+   "cik": null
+  },
+  {
+   "ticker": "SWKS",
+   "cik": null
+  },
+  {
+   "ticker": "QRVO",
+   "cik": null
+  },
+  {
+   "ticker": "CRUS",
+   "cik": null
+  },
+  {
+   "ticker": "GLW",
+   "cik": null
+  },
+  {
+   "ticker": "JBL",
+   "cik": null
+  },
+  {
+   "ticker": "FLEX",
+   "cik": null
+  },
+  {
+   "ticker": "AMKR",
+   "cik": null
+  },
+  {
+   "ticker": "DELL",
+   "cik": null
+  },
+  {
+   "ticker": "HPQ",
+   "cik": null
+  },
+  {
+   "ticker": "SMCI",
+   "cik": null
+  },
+  {
+   "ticker": "WDC",
+   "cik": null
+  },
+  {
+   "ticker": "BA",
+   "cik": null
+  },
+  {
+   "ticker": "GE",
+   "cik": null
+  },
+  {
+   "ticker": "SPR",
+   "cik": null
+  },
+  {
+   "ticker": "HXL",
+   "cik": null
+  },
+  {
+   "ticker": "HWM",
+   "cik": null
+  },
+  {
+   "ticker": "RTX",
+   "cik": null
+  },
+  {
+   "ticker": "HON",
+   "cik": null
+  },
+  {
+   "ticker": "LMT",
+   "cik": null
+  },
+  {
+   "ticker": "NOC",
+   "cik": null
+  },
+  {
+   "ticker": "AAL",
+   "cik": null
+  },
+  {
+   "ticker": "DAL",
+   "cik": null
+  },
+  {
+   "ticker": "UAL",
+   "cik": null
+  },
+  {
+   "ticker": "LUV",
+   "cik": null
+  },
+  {
+   "ticker": "CAT",
+   "cik": null
+  },
+  {
+   "ticker": "DE",
+   "cik": null
+  },
+  {
+   "ticker": "FDX",
+   "cik": null
+  },
+  {
+   "ticker": "UPS",
+   "cik": null
+  },
+  {
+   "ticker": "XPO",
+   "cik": null
+  },
+  {
+   "ticker": "MATX",
+   "cik": null
+  },
+  {
+   "ticker": "ZIM",
+   "cik": null
+  },
+  {
+   "ticker": "COST",
+   "cik": null
+  },
+  {
+   "ticker": "WMT",
+   "cik": null
+  },
+  {
+   "ticker": "BABA",
+   "cik": null
+  },
+  {
+   "ticker": "JD",
+   "cik": null
+  },
+  {
+   "ticker": "BIDU",
+   "cik": null
+  },
+  {
+   "ticker": "TSLA",
+   "cik": null
+  },
+  {
+   "ticker": "GM",
+   "cik": null
+  },
+  {
+   "ticker": "F",
+   "cik": null
+  },
+  {
+   "ticker": "ALB",
+   "cik": null
+  },
+  {
+   "ticker": "RIVN",
+   "cik": null
+  },
+  {
+   "ticker": "AMGN",
+   "cik": null
+  },
+  {
+   "ticker": "JNJ",
+   "cik": null
+  },
+  {
+   "ticker": "PFE",
+   "cik": null
+  },
+  {
+   "ticker": "BNTX",
+   "cik": null
+  },
+  {
+   "ticker": "MRK",
+   "cik": null
+  },
+  {
+   "ticker": "JPM",
+   "cik": null
+  },
+  {
+   "ticker": "COIN",
+   "cik": null
+  },
+  {
+   "ticker": "SIVB",
+   "cik": null
+  },
+  {
+   "ticker": "XOM",
+   "cik": null
+  },
+  {
+   "ticker": "CVX",
+   "cik": null
+  },
+  {
+   "ticker": "ORCL",
+   "cik": null
+  },
+  {
+   "ticker": "CRM",
+   "cik": null
+  },
+  {
+   "ticker": "SNOW",
+   "cik": null
+  },
+  {
+   "ticker": "T",
+   "cik": null
+  },
+  {
+   "ticker": "VZ",
+   "cik": null
+  }
+ ]
+}
