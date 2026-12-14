@@ -104,7 +104,7 @@ export function StudioFooter() {
         <div className="mt-20 flex flex-col gap-5 border-t border-white/10 pt-7 md:mt-28 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap items-center gap-3">
             <img src="/brand/wordmark-horizontal-dark.svg" alt="AYVID" className="h-7 w-auto" />
-            <span className="font-mono text-[11px] text-white/40">© {year} AYVID. All rights reserved.</span>
+            <span className="font-mono text-[11px] text-white/40">© {year} AYVID · Asymmetric Yield via Intelligent Decision. All rights reserved.</span>
           </div>
           <p className="max-w-[68ch] font-mono text-[10.5px] leading-relaxed text-white/40 md:text-right">
             AYVID is a research tool and is not a registered investment adviser. Nothing on this site is investment

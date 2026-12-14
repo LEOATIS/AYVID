@@ -25,7 +25,8 @@ const display = Raleway({
 });
 
 const SITE_DESCRIPTION =
-  "AYVID is a financial research workspace. When a market event hits, it " +
+  "AYVID (Asymmetric Yield via Intelligent Decision) is a financial research " +
+  "workspace. When a market event hits, it " +
   "finds the companies exposed, cites every claim to a filing or a calculation " +
   "done in code, and keeps re-checking your thesis.";
 

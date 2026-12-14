@@ -17,6 +17,7 @@ Both tracks feed into a unified equity curve with proper P&L attribution.
 from __future__ import annotations
 
 import datetime as dt
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -2690,6 +2691,16 @@ async def run_backtest(
                     return False
                 _sim_open_until[key] = date + dt.timedelta(days=hold)
                 return True
+
+            # Tracks 4–8 below book a FIXED % move in the predicted direction
+            # (no market data), so they always win. They are off unless
+            # AYVID_BT_SIMULATED_TRACKS=1, and must never feed published results.
+            if os.getenv("AYVID_BT_SIMULATED_TRACKS", "0") != "1":
+                causal = {
+                    **causal,
+                    "fx_targets": [], "commodity_targets": [], "crypto_targets": [],
+                    "etf_targets": [], "rates_targets": [],
+                }
 
             # Track 4 — FX
             for pair in causal.get("fx_targets", []):

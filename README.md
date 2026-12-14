@@ -6,6 +6,8 @@
 
 **Evidence-first AI financial research.** [ayvid.ai](https://www.ayvid.ai)
 
+*AYVID stands for Asymmetric Yield via Intelligent Decision.*
+
 When a shock hits the market, general AI tools summarise the headline and guess
 at the arithmetic. AYVID traces who is exposed one, two and three steps away
 along the supply chain, computes every figure from SEC filings in code, and links
@@ -38,20 +40,18 @@ management statement, a model interpretation or an unverified hypothesis.
 
 ### Historical replay (Shock Lab)
 
-Post-cost walk-forward over 20 named historical shocks, 2018 to 2025, simulated
-with $1M of paper equity per scenario. This is a research replay, not a track
-record and not a forecast.
+The Shock Lab replays 20 named historical shocks, 2018 to 2025, on paper.
 
-| Mode | Compounded return | Win rate | Avg Sharpe | Worst drawdown | Cost drag |
-|---|---:|---:|---:|---:|---:|
-| Naive (every ticker, daily) | −99.98% | 34.2% | −2.15 | 98.1% | 7.40% |
-| Shock-driven (graph-filtered) | +33.43% | 63.7% | 0.08 | 7.14% | 0.55% |
+The first published run (+33.43% graph-filtered vs −99.98% naive) has been
+withdrawn. About half of its P&L came from FX, commodity, crypto, ETF and rates
+trades that booked a fixed move in the predicted direction instead of market
+prices, and the exposed companies in each scenario were chosen in hindsight.
+Those simulated tracks are now off by default (`AYVID_BT_SIMULATED_TRACKS`).
 
-The point of the comparison is the filter: the same engine, data and cost model
-lose almost everything when they trade every signal. Full numbers in
-[`document/backtests/shock_driven_option_c_full.json`](document/backtests/shock_driven_option_c_full.json),
-methodology in
-[`document/backtests/SHOCK_VS_NAIVE_COMPARISON.md`](document/backtests/SHOCK_VS_NAIVE_COMPARISON.md).
+The rerun is held to four rules: exposure read from the graph as of the shock
+date, every trade priced from market data, costs in the equity curve, and
+results shown with and without the best windows. The old outputs stay in
+[`document/backtests/`](document/backtests/) for reference only.
 
 ---
 

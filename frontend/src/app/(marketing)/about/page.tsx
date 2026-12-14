@@ -27,6 +27,9 @@ export default function AboutPage() {
             numbers calculated from SEC filings, a source link on every sentence, and a map of who else is exposed up to
             three steps along the supply chain.
           </p>
+          <p className="mt-6 font-mono text-[12px] uppercase tracking-[0.18em] text-muted">
+            AYVID · Asymmetric Yield via Intelligent Decision
+          </p>
         </div>
       </section>
 
@@ -45,7 +48,7 @@ export default function AboutPage() {
               </p>
               <p>
                 AYVID keeps language and arithmetic apart. Code calculates every ratio from the standardised accounting
-                data companies file with the SEC and from live daily prices. Gemini only puts verified facts into words,
+                data companies file with the SEC and from live daily prices. A language model only puts verified facts into words,
                 and an automatic check rejects any number that didn&apos;t come from the code.
               </p>
               <p>
@@ -69,7 +72,7 @@ export default function AboutPage() {
             <p className="prose-body max-w-prose">
               I build systems where a wrong number costs something real. Working on autonomous drones taught me to
               isolate faults and never trust a single component under stress. That&apos;s why AYVID keeps the AI away
-              from the numbers and runs its risk watchdog as a separate C++ process.
+              from the numbers and writes its risk watchdog as a separate C++ process.
             </p>
             <dl className="mt-8 divide-y divide-[hsl(var(--border))] border-y border-app">
               {FOUNDER_FACTS.map((f) => (
@@ -97,14 +100,14 @@ export default function AboutPage() {
             <div className="prose-body max-w-prose">
               <p>
                 The product is the research workspace: cited answers, company pages, monitored theses, a screener and
-                watchlists. It never places trades, predicts returns or tells anyone to buy or sell, and its code has no
-                path to the execution engine.
+                watchlists. It never places trades, predicts returns or tells anyone to buy or sell, and an import
+                contract keeps its code away from the execution engine.
               </p>
               <p>
                 The Shock Lab replays 20 historical shocks through the supply-chain graph to test whether it finds the
-                right companies. It runs on paper only (PAPER_TRADING=true, AUTO_EXECUTE=false). We publish the result
-                with its limits: the windows were chosen in hindsight, so it tests the graph and says nothing about
-                alpha.
+                right companies, on paper only. We took our first published result down because it mixed simulated
+                trades with real ones and picked companies in hindsight. The rerun is point-in-time and will show the
+                losses with the wins. It tests the graph and says nothing about alpha.
               </p>
               <p>
                 AYVID is not a registered investment adviser, and nothing on this site is investment advice.

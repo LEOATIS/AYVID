@@ -17,7 +17,7 @@ export const metadata = {
 const SHOCK_CARDS = [
   { n: "01", k: "Exposure", v: "Up to three steps away", d: "Suppliers, customers and competitors, ranked by how much each one depends on the company hit." },
   { n: "02", k: "Evidence", v: "Filing or calculation", d: "Each number links to a filing or to the code that computed it. Numbers without a source stay off the page." },
-  { n: "03", k: "Shock Lab", v: "Paper trading only", d: "Replays past shocks to test the graph. It never places orders." },
+  { n: "03", k: "Shock Lab", v: "Paper trading only", d: "Replays past shocks to test the graph, with paper money only. It never touches a real account." },
 ];
 
 /** The live case first, then two standing examples (skipping one that matches the live root). */
@@ -54,7 +54,7 @@ const LOOP = [
   { k: "Retrieve", v: "The income statement, balance sheet and cash flow come live from SEC EDGAR, daily prices from a live feed, and relationships from the supply-chain graph." },
   { k: "Verify", v: "Margins, growth, volatility and drawdown are computed in Python. A mismatch in period, currency or scale stops the calculation." },
   { k: "Analyse", v: "Shocks travel along supplier, customer and competitor links, ranked by how much each company depends on the other." },
-  { k: "Inspect", v: "Click any citation to see the filing with its accession number and timestamp, or the formula and inputs behind a number." },
+  { k: "Inspect", v: "Click any citation to see the filing it came from, with its accession number where EDGAR gives one, or the formula and inputs behind a number." },
   { k: "Monitor", v: 'Save a thesis with the conditions that would break it. Asking "What changed?" re-checks them, and missing data shows as unknown, never as zero.' },
 ];
 
@@ -66,18 +66,21 @@ const STATES = [
   { k: "Unverified hypothesis", m: "HYP" },
 ];
 
+// The rules the Shock Lab rerun is held to. No figures until the rerun
+// publishes: the first backtest mixed fixed-move simulated trades with real
+// ones and picked the exposed companies in hindsight.
 const PROOF = [
-  { v: "+33.43%", k: "Graph-filtered, compounded", tone: "text-[#16865a]" },
-  { v: "−99.98%", k: "Naive, every ticker daily", tone: "text-[#e0294a]" },
-  { v: "1,392", k: "Trades (vs 16,168 naive)", tone: "text-[#0a0a0a]" },
-  { v: "63.7%", k: "Win rate", tone: "text-[#0a0a0a]" },
+  { v: "Point-in-time", k: "Exposed companies come from the graph as it stood on the shock date, not from hindsight." },
+  { v: "Real prices", k: "Every trade is priced from market data, the losers included." },
+  { v: "Costs in the curve", k: "Commissions and slippage come off before any figure is shown." },
+  { v: "Downside case", k: "Results are shown with and without the best windows." },
 ];
 
 const STACK = [
-  { k: "Synthesis", v: "Google Gemini 4 models write the prose: Hydrogen for answer summaries, Argon for multi-step shock reasoning and Carbon for long 10-K filings. Without an API key the engine runs fully deterministically." },
+  { k: "Synthesis", v: "Gemini, Claude or GPT writes the prose, whichever is configured. With Gemini 4, Hydrogen handles answer summaries, Argon multi-step shock reasoning and Carbon long 10-K filings. Without an API key the engine runs fully deterministically." },
   { k: "Guardrails", v: "A sanitiser strips prompt injection, a boundary refuses trade execution and promised returns, and every sentence a model writes is checked for a citation and for its numbers." },
-  { k: "Cloud", v: "The API runs on Google Cloud Run and the execution VM on Compute Engine. Images live in Artifact Registry and keys in Secret Manager, and deploys are keyless through Workload Identity Federation." },
-  { k: "Isolation", v: "The research workspace has no import path to the execution engine, and CI enforces that. The Shock Lab trades on paper only." },
+  { k: "Cloud", v: "The API runs on Google Cloud Run and the execution VM on Compute Engine. Images live in Artifact Registry and keys in Secret Manager, and deploys sign in through Workload Identity Federation instead of stored keys." },
+  { k: "Isolation", v: "An import contract keeps the research workspace away from the execution engine, and the site can\u2019t reach any trading route. The Shock Lab trades on paper only." },
 ];
 
 function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -407,24 +410,22 @@ export default async function HomePage() {
                 [ Shock Lab · 20 historical shocks, 2018 to 2025 ]
               </Reveal>
               <Reveal as="h2" delay={0.1} className="studio-h3 mt-6 max-w-[26ch]">
-                We tested the supply-chain graph against eight years of shocks.
+                We&rsquo;re rerunning eight years of shocks, point-in-time.
               </Reveal>
               <ul className="mt-12 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
                 {PROOF.map((p, i) => (
                   <Reveal as="li" key={p.k} delay={i * 0.08}>
                     <Card className="h-full">
-                      <p className={`font-mono text-[30px] font-medium leading-none tracking-tight ${p.tone}`}>{p.v}</p>
-                      <p className="mt-3 text-[13px] font-medium text-neutral-500">{p.k}</p>
+                      <p className="text-[18px] font-semibold leading-tight tracking-tight text-[#0a0a0a]">{p.v}</p>
+                      <p className="mt-3 text-[13px] leading-relaxed text-neutral-500">{p.k}</p>
                     </Card>
                   </Reveal>
                 ))}
               </ul>
               <Reveal as="p" delay={0.1} className="studio-small mt-8 max-w-[72ch]">
-                Figures are net of modelled IBKR commissions and slippage. Trading only the companies the graph surfaced,
-                inside each shock window, returned +33.43%; the best window was +23.81%, in the 2023 SVB crisis. The same
-                engine trading every ticker every day, before risk limits, lost 99.98%, mostly to costs. We picked the
-                windows in hindsight, so this tests the graph and the cost model and says nothing about alpha. A blind
-                out-of-sample test is on the roadmap.
+                Our first backtest mixed real trades with simulated ones and picked the exposed companies in hindsight, so
+                we took its figures down. The rerun covers the same 20 shocks under these four rules, and we&rsquo;ll publish
+                the losses with the wins. It tests whether the graph finds the right companies; it says nothing about alpha.
               </Reveal>
               <Reveal delay={0.15} className="mt-8">
                 <Link href="/console/live-shock?demo=1" className="studio-pill studio-pill-solid group">

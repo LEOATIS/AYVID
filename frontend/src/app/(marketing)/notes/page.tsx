@@ -18,11 +18,11 @@ const NOTES: { date: string; tag: string; title: string; teaser: string; href: s
     cta: "Run it in the workspace",
   },
   {
-    date: "2026 · Nov",
+    date: "2026 · Dec",
     tag: "Validation",
-    title: "A naive backtest lost 99.98%. The graph-filtered one made 33%.",
+    title: "We took our first backtest down to rebuild it.",
     teaser:
-      "Trading every ticker every day on technicals lost 99.98% over eight years, mostly to costs. The same engine, trading only the companies the graph surfaced inside 20 named shock windows, returned +33.43% compounded with a 63.7% win rate. We chose the windows in hindsight, so this tests the graph and says nothing about alpha.",
+      "Our first Shock Lab run mixed real trades with simulated ones and picked the exposed companies in hindsight. We're rerunning all 20 shocks with the graph as it stood on each date, market prices for every trade and costs in the equity curve, and we'll publish the losses with the wins.",
     href: "/console/live-shock?demo=1",
     cta: "Inspect the Shock Lab",
   },
@@ -40,7 +40,7 @@ const NOTES: { date: string; tag: string; title: string; teaser: string; href: s
     tag: "Method",
     title: "Models never write the numbers.",
     teaser:
-      "Every figure in an AYVID answer is calculated in code from SEC filings and live prices. Gemini only puts verified facts into words, in a fixed JSON format, and an automatic check rejects any sentence that cites an unknown source or adds a number the code didn't produce.",
+      "Every figure in an AYVID answer is calculated in code from SEC filings and live prices. A language model only puts verified facts into words, in a fixed JSON format, and an automatic check rejects any sentence that cites an unknown source or adds a number the code didn't produce.",
     href: researchHref(MARGIN_QUERY),
     cta: "Run it in the workspace",
   },

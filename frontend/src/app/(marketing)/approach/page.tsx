@@ -19,11 +19,11 @@ export default function ApproachPage() {
         eyebrow="Part 1 · Accounting from the filing"
         title="Code does the maths. The model writes the sentences."
         body={[
-          "The income statement, balance sheet and cash flow come live from SEC EDGAR's standardised accounting data (XBRL), and each value is tied to its filing and accession number. Python calculates margins, growth, free cash flow, volatility and drawdown. If two inputs differ in period, currency or scale, the calculation stops instead of blending them.",
+          "The income statement, balance sheet and cash flow come live from SEC EDGAR's standardised accounting data (XBRL), and each value is tied to its filing, with the accession number where EDGAR gives one. Python calculates margins, growth, free cash flow, volatility and drawdown. If two inputs differ in period, currency or scale, the calculation stops instead of blending them.",
           "Every sentence in an answer carries a label: reported fact (RPT), calculation (CALC), management statement (MGMT), interpretation (INTERP) or hypothesis (HYP). Claims that can't be cited are removed before you see the answer.",
         ]}
-        rightTitle="Where Gemini fits"
-        rightBody="Gemini 4 writes the summary in a fixed JSON format, using only facts the code has already verified. Hydrogen handles most answers, Argon the multi-step shocks, and Carbon the long 10-K filings. If it adds a number of its own, the answer is rejected."
+        rightTitle="Where the language model fits"
+        rightBody="Gemini, Claude or GPT, whichever is configured, writes the summary in a fixed JSON format, using only facts the code has already verified. With Gemini 4, Hydrogen handles most answers, Argon the multi-step shocks and Carbon the long 10-K filings. If it adds a number of its own, the answer is rejected."
       />
 
       <SectionTwoCol
@@ -40,13 +40,13 @@ export default function ApproachPage() {
 
       <SectionTwoCol
         eyebrow="Part 3 · Historical validation"
-        title="20 shocks over eight years, with realistic costs."
+        title="20 shocks over eight years, rerun point-in-time."
         body={[
-          "The Shock Lab replays 20 named shocks from 2018 to 2025 with modelled IBKR commissions and slippage. Trading only the companies the graph surfaced, inside each shock window, returned +33.43% compounded over 1,392 trades, with a 63.7% win rate. The best window was +23.81%, in the 2023 SVB crisis.",
-          "The same engine trading every ticker every day on technicals, before risk limits, lost 99.98% over 16,168 trades, mostly to costs. With the risk limits on, it won't trade at all. We chose the windows in hindsight, so this tests the graph and the cost model and says nothing about alpha. A blind out-of-sample test is next on the roadmap.",
+          "The Shock Lab replays 20 named shocks from 2018 to 2025 on paper. Our first run mixed real trades with simulated ones and picked the exposed companies in hindsight, so we took its figures down.",
+          "The rerun reads exposure from the graph as it stood on each shock date, prices every trade from market data, takes commissions and slippage out of the equity curve, and reports results with and without the best windows. It tests whether the graph finds the right companies and says nothing about alpha.",
         ]}
         rightTitle="Fault isolation"
-        rightBody="The paper-trading engine's risk watchdog runs as a separate C++ process that can stop the book without asking Python. The research workspace has no import path to execution at all."
+        rightBody="The paper-trading engine's risk watchdog is written in C++ as a separate process, so it can stop the book without asking Python. An import contract keeps the research workspace away from execution, and the site proxy can't reach any trading route."
       />
 
       <section className="bg-[hsl(var(--bg-elev))]">
