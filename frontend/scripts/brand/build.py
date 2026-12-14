@@ -64,7 +64,7 @@ write("ayvid-logo-black.svg", wordmark_svg("#000000", "AYVID"))
 write("ayvid-logo-white.svg", wordmark_svg("#FFFFFF", "AYVID"))
 
 
-# ---------------- symbol (the A with its gold point) ----------------
+# ---------------- symbol (the A with its cobalt point) ----------------
 def symbol(s=S * 1.3, W=100, yt=0.64, fill=0.62):
     return glyph_A(0, W=W, s=s, yt=yt, fill=fill)
 
@@ -172,10 +172,10 @@ def og():
         (tx, 412),
         "Every claim cited to a filing or a deterministic calculation.",
         font=f2,
-        fill="#A89F92",
+        fill="#A0A7B8",
     )
     d.rectangle([tx, 520, tx + 56, 523], fill=GOLD)
-    d.text((tx, 540), "ayvid.ai", font=f2, fill="#A89F92")
+    d.text((tx, 540), "ayvid.ai", font=f2, fill="#A0A7B8")
     img.convert("RGB").save(os.path.join(OUT, "og-image.png"), optimize=True)
 
 

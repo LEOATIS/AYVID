@@ -7,11 +7,11 @@ from PIL import Image, ImageDraw
 
 H = 100.0
 S = 17.0  # stroke weight
-INK = "#0F0D0A"
-IVORY = "#F0E9DD"
-GOLD = "#C9A84C"
-CREAM = "#F4EFE6"
-INKTXT = "#261F18"
+INK = "#0A0A0A"
+IVORY = "#F5F7FB"
+GOLD = "#2F69FF"  # the point: cobalt (name kept for history)
+CREAM = "#F7FAFC"
+INKTXT = "#0A0A0A"
 
 
 def para(xt0, xt1, yt, xb0, xb1, yb):

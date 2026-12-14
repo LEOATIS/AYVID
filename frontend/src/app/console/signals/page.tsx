@@ -43,7 +43,7 @@ const ASSET_COLOR: Record<string, string> = {
   CRYPTO: "#A8413A",
   ETF: "#3D8B9B",
   OPTION: "#A55B7B",
-  COMMODITY: "#C9A84C",
+  COMMODITY: "#2BA5FF",
   BOND: "#5B9B8B",
 };
 
@@ -679,7 +679,7 @@ export default function SignalsPage() {
                     <span
                       style={{
                         fontFamily:
-                          'var(--font-display), "Fraunces", Georgia, serif',
+                          'var(--font-display), "Raleway", ui-sans-serif, sans-serif',
                         fontSize: 24,
                         fontWeight: 600,
                         letterSpacing: "-0.02em",

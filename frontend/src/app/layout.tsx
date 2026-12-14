@@ -1,8 +1,9 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Inter, JetBrains_Mono, Fraunces } from "next/font/google";
+import { Inter, JetBrains_Mono, Raleway } from "next/font/google";
 import { ThemeBootScript } from "@/components/ui/ThemeBoot";
+import { ThemeRouteSync } from "@/components/ui/ThemeRouteSync";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -16,11 +17,11 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 
-const display = Fraunces({
+// Raleway carries every headline (the studio register in DESIGN.md).
+const display = Raleway({
   subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
-  axes: ["opsz"],
 });
 
 const SITE_DESCRIPTION =
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   metadataBase: new URL("https://www.ayvid.ai"),
   icons: {
-    // The A with its single gold point, on a graphite tile. Built from
+    // The A with its single cobalt point, on an ink tile. Built from
     // scripts/brand/build.py; the PNGs cover browsers and iOS, which
     // don't use SVG icons.
     icon: [
@@ -66,8 +67,8 @@ export const metadata: Metadata = {
 // chrome around the page never looks "off-register".
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F4EFE6" },
-    { media: "(prefers-color-scheme: dark)", color: "#0F0D0A" },
+    { media: "(prefers-color-scheme: light)", color: "#F7FAFC" },
+    { media: "(prefers-color-scheme: dark)", color: "#0A0A0A" },
   ],
 };
 
@@ -81,7 +82,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <ThemeBootScript />
       </head>
-      <body className="min-h-screen bg-app text-fg antialiased">{children}</body>
+      <body className="min-h-screen bg-app text-fg antialiased">
+        <ThemeRouteSync />
+        {children}
+      </body>
     </html>
   );
 }

@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Evidence-first AI financial research.",
     start_url: "/",
     display: "standalone",
-    background_color: "#0F0D0A",
-    theme_color: "#0F0D0A",
+    background_color: "#0A0A0A",
+    theme_color: "#0A0A0A",
     icons: [
       { src: "/brand/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/brand/icon-512.png", sizes: "512x512", type: "image/png" },

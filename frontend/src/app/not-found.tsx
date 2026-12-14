@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { MarketingNav } from "@/components/marketing/MarketingNav";
-import { MarketingFooter } from "@/components/marketing/MarketingFooter";
+import { StudioNav } from "@/components/marketing/studio/StudioNav";
+import { StudioFooter } from "@/components/marketing/studio/StudioFooter";
 
 export const metadata = {
   title: "Page not found",
@@ -9,26 +9,33 @@ export const metadata = {
 
 export default function NotFound() {
   return (
-    <div className="marketing-shell flex min-h-screen flex-col" data-theme="dark">
-      <MarketingNav />
-      <main className="flex-1 pt-[88px] sm:pt-[100px]">
-        <section className="container-page section-y">
-          <p className="eyebrow">404</p>
-          <h1 className="font-display display-1 mt-6 max-w-[16ch] text-fg">No evidence for this page.</h1>
-          <p className="lede mt-7 max-w-[52ch]">
+    <div className="marketing-shell studio flex min-h-screen flex-col" data-theme="light">
+      <div className="studio-bg studio-bg-quiet" aria-hidden />
+      <StudioNav />
+      <main className="flex flex-1 items-end px-6 pb-24 pt-40 md:px-12 md:pb-32">
+        <section>
+          <p className="studio-label">[ 404 ]</p>
+          <h1 className="studio-h1 mt-6 max-w-[16ch]">No evidence for this page.</h1>
+          <p className="studio-body mt-7 max-w-[52ch]">
             The address may be mistyped, or the page has moved. Everything else is cited to a source.
           </p>
-          <div className="mt-10 flex flex-wrap gap-2">
-            <Link href="/" className="btn-primary">
-              Back to the home page <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          <div className="mt-10 flex flex-wrap gap-2.5">
+            <Link href="/" className="studio-pill studio-pill-solid group">
+              Back to the home page
+              <span className="studio-orb">
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </span>
             </Link>
-            <Link href="/contact" className="btn-ghost">
+            <Link href="/contact" className="studio-pill group">
               Contact the founder
+              <span className="studio-orb">
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </span>
             </Link>
           </div>
         </section>
       </main>
-      <MarketingFooter />
+      <StudioFooter />
     </div>
   );
 }

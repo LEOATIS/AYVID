@@ -17,53 +17,53 @@
        The brief's discipline: pure white is what student projects use;
        fine private-bank reporting suites are set on a slight cream so the
        page reads as printed-on-paper rather than rendered-on-screen. */
-    --bg:          36 41% 93%;        /* #F4EFE6 — warm cream paper */
-    --bg-elev:     36 38% 95%;        /* a half-shade lighter for elevation */
-    --bg-sunken:   36 35% 90%;        /* a half-shade darker for inset/sunken */
-    --panel:       36 50% 96%;        /* cards on paper, very subtle warmth */
-    --panel-2:     36 44% 94%;
-    --paper:       36 41% 93%;        /* explicit alias, matches brief */
+    --bg:          204 45% 98%;   /* #F7FAFC */
+    --bg-elev:     0 0% 100%;   /* #FFFFFF */
+    --bg-sunken:   216 42% 95%;   /* #EEF2F8 */
+    --panel:       0 0% 100%;   /* #FFFFFF */
+    --panel-2:     217 50% 97%;   /* #F3F6FB */
+    --paper:       204 45% 98%;   /* #F7FAFC */
 
     /* Text — warm graphite ink, not 100% black.  100% black on paper
        reads as printed ink; #111 is too plastic. */
-    --fg:          36 25% 12%;        /* deep ink, ≈ #261F18 */
-    --fg-muted:    38 21% 35%;        /* warm muted, brief --fg-3 → in dark */
-    --fg-subtle:   36 18% 50%;
+    --fg:          0 0% 4%;   /* #0A0A0A */
+    --fg-muted:    222 14% 34%;   /* #4B5263 */
+    --fg-subtle:   223 11% 54%;   /* #7D8496 */
 
     /* Hairlines — ink rules on paper, not slate edges. */
-    --border:        36 25% 80%;
-    --border-strong: 36 25% 68%;
+    --border:        219 33% 90%;   /* #DDE3EE */
+    --border-strong: 220 25% 81%;   /* #C3CBDB */
     /* Etched-glass tokens (apply alpha at the call-site) */
-    --glass-line:        36 25% 12%;  /* ink tint on paper */
-    --glass-line-strong: 36 25% 12%;
+    --glass-line:        0 0% 4%;   /* #0A0A0A */
+    --glass-line-strong: 0 0% 4%;   /* #0A0A0A */
 
     /* Rules tokens (new, matches brief).  Use directly without hsl(). */
-    --rule:       rgba(38, 31, 24, 0.08);
-    --rule-bold:  rgba(38, 31, 24, 0.16);
-    --rule-brand: rgba(201, 168, 76, 0.28);
+    --rule:       rgba(10, 10, 10, 0.08);
+    --rule-bold:  rgba(10, 10, 10, 0.16);
+    --rule-brand: rgba(14, 42, 197, 0.24);
 
     /* ── Brand — gold (#C9A84C and family).  The brief is explicit:
        this is "watermark on currency" gold, not neon, never a gradient. */
-    --brand:        45 53% 54%;       /* #C9A84C — base gold */
-    --brand-2:      46 75% 67%;       /* #E8C96B — bright gold (hover/focus) */
-    --brand-fg:     36 25% 12%;       /* deep ink on gold buttons */
-    --brand-bright: 46 75% 67%;       /* alias matching brief */
-    --brand-dim:    43 74% 31%;       /* #8B6914 — for muted borders */
-    --brand-ink:    40 47% 20%;       /* #4A3A1A — deepest gold for ink rules */
+    --brand:        231 87% 41%;   /* #0E2AC5 */
+    --brand-2:      223 100% 59%;   /* #2F69FF */
+    --brand-fg:     0 0% 100%;   /* #FFFFFF */
+    --brand-bright: 228 100% 66%;   /* #5175FF */
+    --brand-dim:    226 90% 39%;   /* #0A33BF */
+    --brand-ink:    231 94% 13%;   /* #020B40 */
 
     /* Ambient glow channel (legacy — many call sites use this; kept
        as a token but should not be rendered with a blur radius. */
-    --glow-color: 45 53% 54%;
+    --glow-color: 223 100% 59%;   /* #2F69FF */
 
     /* Semantic — warm, restrained.  Forest / terracotta / amber.
        Not Slack-green, not error-red, not warning-orange. */
-    --pos:  122 22% 45%;              /* #5B8B5B muted forest */
-    --neg:    4 49% 44%;              /* #A8413A terracotta */
-    --warn:  41 64% 45%;              /* #B8862B amber, harmonised with gold */
-    --info: 199 70% 38%;              /* kept for legacy info pills */
+    --pos:  156 72% 31%;   /* #16865A */
+    --neg:    349 75% 52%;   /* #E0294A */
+    --warn:  37 94% 39%;   /* #C07A06 */
+    --info: 201 89% 41%;   /* #0B84C6 */
 
-    --ring:   45 53% 54%;             /* focus ring uses brand */
-    --shadow: 36 25% 8%;              /* warm-ink shadow base */
+    --ring:   223 100% 59%;   /* #2F69FF */
+    --shadow: 229 63% 12%;   /* #0B1230 */
 
     /* ── Fibonacci spacing system (px) — the ONLY spacing values
        allowed for marketing-shell layouts.  Map any margin / padding
@@ -139,21 +139,21 @@
      painted before the shell mounts and we never see a flash. */
   html:has(.console-shell),
   body:has(.console-shell) {
-    background: hsl(36 41% 93%);          /* light paper #F4EFE6 */
+    background: hsl(204 45% 98%);          /* studio slate-white #F7FAFC */
   }
   html.dark:has(.console-shell),
   html.dark body:has(.console-shell) {
-    background: hsl(36 20% 5%);           /* warm graphite #0F0D0A */
-    color: hsl(36 44% 90%);
+    background: hsl(0 0% 4%);           /* neutral-950 #0A0A0A */
+    color: hsl(220 43% 97%);
   }
   html:has(.marketing-shell),
   body:has(.marketing-shell) {
-    background: hsl(36 41% 93%);          /* light paper #F4EFE6 */
+    background: hsl(204 45% 98%);          /* studio slate-white #F7FAFC */
   }
-  html.dark:has(.marketing-shell),
-  html.dark body:has(.marketing-shell) {
-    background: hsl(36 20% 5%);           /* warm graphite #0F0D0A */
-    color: hsl(36 44% 90%);
+  html.dark:has(.marketing-shell:not([data-theme="light"])),
+  html.dark body:has(.marketing-shell:not([data-theme="light"])) {
+    background: hsl(0 0% 4%);           /* neutral-950 #0A0A0A */
+    color: hsl(220 43% 97%);
   }
 
   /* ── Marketing-site palette — STRICT spec.
@@ -161,7 +161,7 @@
      gold #D4AF37 ambient glow at 5% opacity behind the hero.
      Light: #FAFAFA / soft pearl, #111 text, #666 muted, slate-blue
      #E2E8F0 glow at 40% opacity. */
-  html.dark .marketing-shell,
+  html.dark .marketing-shell:not([data-theme="light"]),
   .marketing-shell.dark,
   .marketing-shell[data-theme="dark"] {
     color-scheme: dark;
@@ -170,56 +170,56 @@
        The brief's specific values: #0F0D0A base, layered through #14110D,
        #1A1610, #221C14.  No gradients.  No glow.  The page should read as
        deeply considered ink on paper, not "look at our cool atmosphere." */
-    --bg:        36 20% 5%;       /* #0F0D0A — warm graphite base */
-    --bg-elev:   35 21% 6%;       /* #14110D — card layer */
-    --bg-sunken: 36 24% 8%;       /* #1A1610 — elevated/raised */
-    --panel:     35 21% 6%;       /* alias for card surfaces (matches bg-elev) */
-    --panel-2:   36 24% 8%;       /* alias for hover/secondary surfaces */
-    --paper:     36 41% 93%;      /* light-side paper, kept for inverse */
+    --bg:        0 0% 4%;   /* #0A0A0A */
+    --bg-elev:   228 12% 8%;   /* #121317 */
+    --bg-sunken: 223 13% 10%;   /* #17191E */
+    --panel:     228 12% 8%;   /* #121317 */
+    --panel-2:   223 13% 10%;   /* #17191E */
+    --paper:     204 45% 98%;   /* #F7FAFC */
 
     /* Text — warm ivory ink, dimmed warm gray-gold, tertiary warm muted */
-    --fg:        36 44% 90%;      /* #F0E9DD — warm ivory */
-    --fg-muted:  35 18% 59%;      /* #A89A82 — dimmed warm gray-gold */
-    --fg-subtle: 38 21% 35%;      /* #6B6048 — tertiary warm muted */
+    --fg:        220 43% 97%;   /* #F5F7FB */
+    --fg-muted:  222 14% 67%;   /* #A0A7B8 */
+    --fg-subtle: 222 11% 44%;   /* #646B7C */
 
     /* Hairlines — solid form for legacy consumers using hsl(var(--border)) */
-    --border:        36 30% 16%;
-    --border-strong: 36 30% 24%;
+    --border:        224 14% 16%;   /* #23262E */
+    --border-strong: 223 15% 24%;   /* #343946 */
     /* Etched-glass tokens (apply alpha at the call-site) */
-    --glass-line:        36 44% 90%; /* warm ivory tint, use as ... / 0.06 */
-    --glass-line-strong: 36 44% 90%; /* use as ... / 0.12 */
+    --glass-line:        220 43% 97%;   /* #F5F7FB */
+    --glass-line-strong: 220 43% 97%;   /* #F5F7FB */
 
     /* Rules tokens (new, matches brief).  Use directly. */
-    --rule:       rgba(244, 239, 230, 0.08);
-    --rule-bold:  rgba(244, 239, 230, 0.16);
-    --rule-brand: rgba(201, 168, 76, 0.22);
+    --rule:       rgba(255, 255, 255, 0.08);
+    --rule-bold:  rgba(255, 255, 255, 0.16);
+    --rule-brand: rgba(81, 117, 255, 0.32);
 
     /* Brand — gold #C9A84C and family.  Same hues in both modes;
        only the surrounding surfaces change. */
-    --brand:        45 53% 54%;
-    --brand-2:      46 75% 67%;
-    --brand-fg:     36 20% 5%;     /* warm graphite on gold buttons */
-    --brand-bright: 46 75% 67%;
-    --brand-dim:    43 74% 31%;
-    --brand-ink:    40 47% 20%;
+    --brand:        228 100% 66%;   /* #5175FF */
+    --brand-2:      227 100% 77%;   /* #8AA4FF */
+    --brand-fg:     0 0% 100%;   /* #FFFFFF */
+    --brand-bright: 227 100% 77%;   /* #8AA4FF */
+    --brand-dim:    231 87% 41%;   /* #0E2AC5 */
+    --brand-ink:    231 94% 13%;   /* #020B40 */
 
     /* Ambient glow channel — used by .hero-glow.  Gold + deep umber give
        the warm "moon hidden in a dusty room" effect from the original
        Polo direction.  Strictly this is the one gradient that survives
        the brief's "no gradient" pass — it's a static decorative ambient
        on the hero only, NOT on every section. */
-    --glow-color:   45 53% 54%;   /* warm gold */
-    --glow-color-2: 18 60% 30%;   /* deep umber, secondary orb anchor */
+    --glow-color:   223 100% 59%;   /* #2F69FF */
+    --glow-color-2: 351 100% 83%;   /* #FFA6B3 */
 
     /* Semantic — same family as light mode for tonal consistency.
        Slight lift in lightness so they remain readable on dark. */
-    --pos:  122 24% 50%;
-    --neg:    4 52% 50%;
-    --warn:  41 60% 52%;
-    --info: 199 89% 56%;          /* kept for legacy info pills */
+    --pos:  153 61% 47%;   /* #2FBF7F */
+    --neg:    349 100% 65%;   /* #FF4D6D */
+    --warn:  36 88% 59%;   /* #F2A93B */
+    --info: 202 100% 61%;   /* #38B6FF */
 
-    --ring:   45 53% 60%;
-    --shadow: 36 25% 4%;          /* warm-ink, used only for legacy */
+    --ring:   228 100% 66%;   /* #5175FF */
+    --shadow: 0 0% 0%;   /* #000000 */
   }
 
   /* Console DARK palette — unified with marketing-shell so the whole
@@ -233,40 +233,40 @@
   .console-shell[data-theme="dark"] {
     color-scheme: dark;
 
-    --bg:        36 20% 5%;       /* #0F0D0A — warm graphite */
-    --bg-elev:   35 21% 6%;
-    --bg-sunken: 35 25% 4%;       /* slightly darker for inset/sunken */
-    --panel:     35 21% 6%;
-    --panel-2:   36 24% 8%;
-    --paper:     36 41% 93%;
+    --bg:        0 0% 4%;   /* #0A0A0A */
+    --bg-elev:   228 12% 8%;   /* #121317 */
+    --bg-sunken: 223 13% 10%;   /* #17191E */
+    --panel:     228 12% 8%;   /* #121317 */
+    --panel-2:   223 13% 10%;   /* #17191E */
+    --paper:     204 45% 98%;   /* #F7FAFC */
 
-    --fg:        36 44% 90%;      /* warm ivory */
-    --fg-muted:  35 18% 59%;
-    --fg-subtle: 38 21% 35%;
+    --fg:        220 43% 97%;   /* #F5F7FB */
+    --fg-muted:  222 14% 67%;   /* #A0A7B8 */
+    --fg-subtle: 222 11% 44%;   /* #646B7C */
 
-    --border:        36 30% 16%;
-    --border-strong: 36 30% 24%;
+    --border:        224 14% 16%;   /* #23262E */
+    --border-strong: 223 15% 24%;   /* #343946 */
 
-    --rule:       rgba(244, 239, 230, 0.08);
-    --rule-bold:  rgba(244, 239, 230, 0.16);
-    --rule-brand: rgba(201, 168, 76, 0.22);
+    --rule:       rgba(255, 255, 255, 0.08);
+    --rule-bold:  rgba(255, 255, 255, 0.16);
+    --rule-brand: rgba(81, 117, 255, 0.32);
 
-    --brand:        45 53% 54%;
-    --brand-2:      46 75% 67%;
-    --brand-fg:     36 20% 5%;
-    --brand-bright: 46 75% 67%;
-    --brand-dim:    43 74% 31%;
-    --brand-ink:    40 47% 20%;
+    --brand:        228 100% 66%;   /* #5175FF */
+    --brand-2:      227 100% 77%;   /* #8AA4FF */
+    --brand-fg:     0 0% 100%;   /* #FFFFFF */
+    --brand-bright: 227 100% 77%;   /* #8AA4FF */
+    --brand-dim:    231 87% 41%;   /* #0E2AC5 */
+    --brand-ink:    231 94% 13%;   /* #020B40 */
 
-    --glow-color: 45 53% 54%;
+    --glow-color: 223 100% 59%;   /* #2F69FF */
 
-    --pos:  122 24% 50%;
-    --neg:    4 52% 50%;
-    --warn:  41 60% 52%;
-    --info: 199 89% 56%;
+    --pos:  153 61% 47%;   /* #2FBF7F */
+    --neg:    349 100% 65%;   /* #FF4D6D */
+    --warn:  36 88% 59%;   /* #F2A93B */
+    --info: 202 100% 61%;   /* #38B6FF */
 
-    --ring:   45 53% 60%;
-    --shadow: 36 25% 4%;
+    --ring:   228 100% 66%;   /* #5175FF */
+    --shadow: 0 0% 0%;   /* #000000 */
   }
 
   html, body {
@@ -337,27 +337,23 @@
      token references) until per-page rebuilds adopt these directly. */
 
   .display-hero {
-    font-family: var(--font-display), "Fraunces", Georgia, serif;
-    font-weight: 900;
+    font-family: var(--font-display), "Raleway", ui-sans-serif, system-ui, sans-serif;
+    font-weight: 500;
     font-size: clamp(56px, 8.5vw, 112px);
     line-height: 0.95;
     letter-spacing: -0.045em;
-    /* Fraunces variable-axis settings — tighter optical size + softer
-       terminals on hero-display weights for a printed-book feel. */
-    font-variation-settings: "opsz" 144, "SOFT" 50;
   }
 
   .display-section {
-    font-family: var(--font-display), "Fraunces", Georgia, serif;
-    font-weight: 700;
+    font-family: var(--font-display), "Raleway", ui-sans-serif, system-ui, sans-serif;
+    font-weight: 500;
     font-size: clamp(32px, 4vw, 56px);
     line-height: 1.02;
     letter-spacing: -0.032em;
-    font-variation-settings: "opsz" 96, "SOFT" 30;
   }
 
   .display-callout {
-    font-family: var(--font-display), "Fraunces", Georgia, serif;
+    font-family: var(--font-display), "Raleway", ui-sans-serif, system-ui, sans-serif;
     font-weight: 500;
     font-style: italic;
     font-size: clamp(20px, 2.4vw, 28px);
@@ -498,8 +494,7 @@
   }
 
   .font-display {
-    font-family: var(--font-display), "Fraunces", "Source Serif 4",
-      Georgia, "Times New Roman", serif;
+    font-family: var(--font-display), "Raleway", ui-sans-serif, system-ui, sans-serif;
     font-feature-settings: "ss01", "ss02", "ss03", "ss04", "kern";
     font-optical-sizing: auto;
     letter-spacing: var(--display-tracking);
@@ -535,7 +530,7 @@
   .prose-body strong { color: hsl(var(--fg)); font-weight: 600; }
 
   .pull-quote {
-    font-family: var(--font-display), serif;
+    font-family: var(--font-display), ui-sans-serif, sans-serif;
     font-size: clamp(1.5rem, 2.4vw, 2.125rem);
     line-height: 1.3;
     letter-spacing: -0.012em;
@@ -692,7 +687,7 @@
      dense optical-size axis.
      ───────────────────────────────────────────────────────────────── */
   .wordmark-1 {
-    font-family: var(--font-display), "Fraunces", serif;
+    font-family: var(--font-display), "Raleway", ui-sans-serif, sans-serif;
     font-weight: 400;
     font-size: clamp(4.5rem, 14vw, 12rem);
     line-height: 0.85;
@@ -701,7 +696,7 @@
     font-optical-sizing: auto;
   }
   .wordmark-2 {
-    font-family: var(--font-display), "Fraunces", serif;
+    font-family: var(--font-display), "Raleway", ui-sans-serif, sans-serif;
     font-weight: 500;
     font-size: clamp(1.75rem, 2.6vw, 2.5rem);
     line-height: 1;
@@ -999,7 +994,7 @@
     border-radius: 9999px;
     background: hsl(var(--bg-sunken));
     color: hsl(var(--fg));
-    font-family: var(--font-display), serif;
+    font-family: var(--font-display), ui-sans-serif, sans-serif;
     font-size: 1.05rem; font-weight: 500;
     border: 1px solid hsl(var(--border));
   }
@@ -1040,7 +1035,7 @@
   /* Stat block — huge number, label, sub */
   .stat-block { display: flex; flex-direction: column; gap: .35rem; }
   .stat-number {
-    font-family: var(--font-display), serif;
+    font-family: var(--font-display), ui-sans-serif, sans-serif;
     font-weight: 400;
     font-size: clamp(3rem, 7vw, 5rem);
     line-height: 0.95;
@@ -1089,7 +1084,7 @@
     width: 100%; gap: 1rem;
     padding: 1.25rem 0;
     text-align: left;
-    font-family: var(--font-display), serif;
+    font-family: var(--font-display), ui-sans-serif, sans-serif;
     font-size: clamp(1.05rem, 1.4vw, 1.25rem);
     font-weight: 500;
     letter-spacing: -0.01em;
@@ -1669,3 +1664,405 @@ html.dark .wordmark-on-light,
 [data-theme="dark"] .wordmark-on-light { display: none; }
 html.dark .wordmark-on-dark,
 [data-theme="dark"] .wordmark-on-dark { display: block; }
+
+/* ─────────────────────────────────────────────────────────────────
+   STUDIO REGISTER — the public site (see DESIGN.md, "Studio register")
+   White-slate studio, glass chrome, Raleway display, mono labels.
+   Cobalt #0E2AC5 / #2F69FF leads; volt-lime #E1FC03 and rose-pink
+   #FFA6B3 arrive with the scroll story on the home page.
+   ───────────────────────────────────────────────────────────────── */
+@layer components {
+  .studio {
+    --studio-ink: #0a0a0a;
+    --studio-blue: #0e2ac5;
+    --studio-blue-2: #2f69ff;
+    --studio-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --studio-orb: radial-gradient(circle at 50% 30%, #5175ff 0%, #0e2ac5 55%, #020b40 100%);
+    font-family: var(--font-display), "Raleway", ui-sans-serif, system-ui, sans-serif;
+    color: var(--studio-ink);
+    background: transparent;
+  }
+  .studio ::-webkit-scrollbar { width: 8px; }
+
+  /* Fixed background gradient; the home page swaps its stage as you scroll. */
+  .studio-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -10;
+    pointer-events: none;
+    background: radial-gradient(circle at center, #ffffff 0%, #ecefff 35%, #c2d1ff 100%);
+    transition: background 1.2s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .studio-bg[data-stage="1"] { background: radial-gradient(circle at center, #ffffff 0%, #fbffe5 38%, #e8ff9c 100%); }
+  .studio-bg[data-stage="2"] { background: radial-gradient(circle at center, #ffffff 0%, #fff0f1 38%, #ffd1d5 100%); }
+  .studio-bg[data-stage="3"] { background: radial-gradient(circle at 50% 20%, #ffffff 0%, #f3f6ff 45%, #dfe7ff 100%); }
+  .studio-bg-quiet { background: radial-gradient(circle at 50% 0%, #ffffff 0%, #f3f6ff 40%, #dbe4ff 100%); }
+
+  .studio-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .studio-canvas canvas { display: block; width: 100%; height: 100%; }
+
+  /* Type */
+  .studio-label {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgb(14 42 197 / 0.8);
+  }
+  .studio-label-muted {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #737373;
+  }
+  .studio-h1 {
+    font-weight: 500;
+    font-size: 2.6rem;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    color: var(--studio-ink);
+  }
+  @media (min-width: 640px) { .studio-h1 { font-size: 3.75rem; } }
+  @media (min-width: 768px) { .studio-h1 { font-size: clamp(64px, 7.2vw, 104px); line-height: 0.95; } }
+  .studio-h2 {
+    font-weight: 500;
+    font-size: 2.6rem;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: var(--studio-ink);
+  }
+  @media (min-width: 640px) { .studio-h2 { font-size: 3.75rem; } }
+  @media (min-width: 768px) { .studio-h2 { font-size: clamp(56px, 5.8vw, 80px); line-height: 0.92; } }
+  .studio-h3 {
+    font-weight: 500;
+    font-size: clamp(30px, 3.4vw, 48px);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: var(--studio-ink);
+  }
+  .studio-body {
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 1.55;
+    color: #404040;
+  }
+  @media (min-width: 768px) { .studio-body { font-size: 19px; } }
+  .studio-small { font-weight: 500; font-size: 15px; line-height: 1.45; color: #525252; }
+
+  /* Glass chrome */
+  .studio-glass-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    border: 1px solid rgb(255 255 255 / 0.4);
+    background: rgb(255 255 255 / 0.2);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+    box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.7), 0 8px 30px rgba(0, 0, 0, 0.04);
+    color: var(--studio-ink);
+    transition: background-color 0.3s;
+  }
+  .studio-glass-btn:hover { background: rgb(255 255 255 / 0.3); }
+  @media (min-width: 768px) { .studio-glass-btn { width: 2.75rem; height: 2.75rem; } }
+
+  .studio-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.375rem 0.375rem 0.375rem 1.25rem;
+    border-radius: 9999px;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-top-color: rgb(255 255 255 / 0.9);
+    border-bottom-color: rgb(255 255 255 / 0.85);
+    background: rgb(255 255 255 / 0.12);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+    box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.7), 0 8px 30px rgba(0, 0, 0, 0.04);
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--studio-ink);
+    white-space: nowrap;
+  }
+  @media (min-width: 768px) { .studio-pill { padding-left: 1.5rem; font-size: 14px; } }
+  .studio-pill-solid { background: rgb(255 255 255 / 0.55); }
+  .studio-orb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9999px;
+    background: var(--studio-orb);
+    color: #fff;
+    transition: transform 0.4s var(--studio-ease);
+  }
+  .group:hover .studio-orb { transform: scale(1.05); }
+  .studio-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 35% 30%, #5175ff, #0e2ac5);
+    box-shadow: 0 0 8px rgba(47, 105, 255, 0.6);
+  }
+
+  .studio-card {
+    position: relative;
+    border-radius: 1.4rem;
+    padding: 1px;
+    background: linear-gradient(to bottom, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.1));
+    box-shadow: 0 14px 40px -12px rgba(14, 42, 197, 0.18);
+    transition: transform 0.5s var(--studio-ease);
+  }
+  .studio-card:hover { transform: translateY(-2px); }
+  .studio-card-inner {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 1.35rem;
+    background: rgb(255 255 255 / 0.25);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+    padding: 1.25rem 1.5rem;
+  }
+  .studio-card-inner::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgb(255 255 255 / 0.9), transparent);
+  }
+  a.studio-card { display: block; }
+  .studio-card-solid .studio-card-inner { background: rgb(255 255 255 / 0.55); }
+
+  /* Header */
+  .studio-header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 30;
+    height: 5rem;
+    padding-inline: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    transition: background-color 0.5s var(--studio-ease), box-shadow 0.5s var(--studio-ease),
+      opacity 0.8s var(--studio-ease), transform 0.8s var(--studio-ease);
+  }
+  .studio-header > * { pointer-events: auto; }
+  @media (min-width: 768px) { .studio-header { height: 6rem; padding-inline: 3rem; } }
+  .studio-header.is-scrolled {
+    background: rgb(247 250 252 / 0.55);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    backdrop-filter: blur(20px) saturate(1.4);
+    box-shadow: 0 1px 0 rgb(10 10 10 / 0.06);
+  }
+  .studio-navlink { font-weight: 500; font-size: 14px; color: var(--studio-ink); transition: opacity 0.3s; }
+  .studio-navlink:hover, .studio-navlink[aria-current="page"] { opacity: 0.6; }
+
+  /* Mobile sheet */
+  .studio-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    padding: 6rem 1.5rem 2rem;
+    background: rgb(247 250 252 / 0.92);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+  }
+  .studio-sheet a.studio-sheet-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 0;
+    border-bottom: 1px solid rgb(10 10 10 / 0.08);
+    font-weight: 500;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+  }
+
+  /* Loader */
+  .studio-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+    background: radial-gradient(circle at 50% 42%, #ffffff 0%, #eef2ff 45%, #dbe4ff 100%);
+    transition: opacity 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  html[data-intro="pending"] .studio-loader,
+  .studio-loader.is-leaving { display: flex; }
+  .studio-loader.is-leaving { opacity: 0; pointer-events: none; }
+  .studio-loader > * { animation: studio-spring-in 0.9s var(--studio-ease) both; }
+  .studio-loader > :nth-child(1) { animation-delay: 0.1s; }
+  .studio-loader > :nth-child(2) { animation-delay: 0.26s; }
+  .studio-loader > :nth-child(3) { animation-delay: 0.42s; }
+  .studio-loader-status {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #6b7bb5;
+  }
+  .studio-loader-track {
+    width: clamp(180px, 32vw, 280px);
+    height: 2px;
+    border-radius: 99px;
+    background: rgba(14, 42, 197, 0.14);
+    overflow: hidden;
+  }
+  .studio-loader-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #5175ff 0%, #0e2ac5 100%);
+    box-shadow: 0 0 14px rgba(47, 105, 255, 0.55);
+    transition: width 0.45s var(--studio-ease);
+  }
+  .studio-loader-count {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #0e2ac5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Intro (after the loader) and scroll reveals */
+  .intro {
+    transition: opacity 1s var(--studio-ease), transform 1s var(--studio-ease);
+    transition-delay: var(--d, 0s);
+  }
+  html[data-intro="pending"] .intro { opacity: 0; transform: translateY(var(--y, 18px)); }
+  html[data-intro="pending"] .studio-header { opacity: 0; transform: translateY(-16px); }
+
+  .reveal-in {
+    transition: opacity 1.5s var(--studio-ease), transform 1.5s var(--studio-ease), filter 1.5s var(--studio-ease);
+    transition-delay: var(--d, 0s);
+  }
+  html[data-reveal="on"] .reveal-in:not(.is-in) { opacity: 0; transform: translateY(42px); filter: blur(8px); }
+
+  /* Footer */
+  .studio-footer {
+    position: relative;
+    z-index: 10;
+    overflow: hidden;
+    border-radius: 2.5rem 2.5rem 0 0;
+    background: #0a0a0a;
+    color: #fff;
+  }
+  @media (min-width: 768px) { .studio-footer { border-radius: 4rem 4rem 0 0; } }
+  .studio-marquee-track {
+    display: inline-flex;
+    white-space: nowrap;
+    animation: studio-marquee 26s linear infinite;
+  }
+  .studio-marquee-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4rem;
+    padding-inline: 2rem;
+    font-weight: 500;
+    font-size: clamp(28px, 6vw, 64px);
+    letter-spacing: -0.02em;
+    color: rgb(255 255 255 / 0.9);
+  }
+  .studio-marquee-item::after {
+    content: "";
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 9999px;
+    background: #2f69ff;
+    flex: none;
+  }
+  .studio-flink { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 15px; color: rgb(255 255 255 / 0.75); transition: color 0.3s; }
+  .studio-flink:hover { color: #fff; }
+  .studio-flink svg { opacity: 0; transform: translate(-4px, 4px); transition: all 0.35s var(--studio-ease); }
+  .studio-flink:hover svg { opacity: 1; transform: none; }
+
+  /* Grid lines borrowed from the editorial brief: barely there, for structure. */
+  .studio-grid-lines {
+    background-image: linear-gradient(to right, rgb(10 10 10 / 0.05) 1px, transparent 1px);
+    background-size: calc(100% / 4) 100%;
+  }
+
+  /* Pill-shaped clip reveal for cards (from the editorial brief). */
+  .clip-pill { clip-path: inset(0 round 1.4rem); transition: clip-path 1.2s var(--studio-ease); }
+  html[data-reveal="on"] .reveal-in:not(.is-in).clip-pill { clip-path: inset(20% 30% round 999px); }
+
+  @keyframes studio-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes studio-spring-in {
+    from { opacity: 0; transform: translateY(18px); filter: blur(6px); }
+    to { opacity: 1; transform: none; filter: none; }
+  }
+  @keyframes studio-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+  .studio-pulse { animation: studio-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .studio-marquee-track, .studio-pulse, .studio-loader > * { animation: none; }
+    .intro, .reveal-in, .studio-bg, .clip-pill { transition: none; }
+  }
+}
+
+/* Studio skin for the shared page vocabulary (approach, about, notes,
+   contact), so every public page speaks the same register as the home page. */
+@layer components {
+  .studio .eyebrow,
+  .studio .section-label,
+  .studio .label-mono {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgb(14 42 197 / 0.8);
+  }
+  .studio .section-label::before { background: rgb(14 42 197 / 0.5); }
+  .studio .display-1,
+  .studio .display-2,
+  .studio .display-3,
+  .studio .display-section {
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    color: #0a0a0a;
+  }
+  .studio .display-1 { line-height: 0.98; }
+  .studio .lede,
+  .studio .prose-body { color: #404040; font-weight: 500; }
+  .studio .btn-primary,
+  .studio .btn-ghost {
+    border-radius: 9999px;
+    padding: 0.7rem 1.3rem;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+  }
+  .studio .btn-primary { background: #0a0a0a; color: #fff; }
+  .studio .btn-primary:hover { background: #0e2ac5; }
+  .studio .btn-ghost {
+    border: 1px solid rgb(255 255 255 / 0.85);
+    background: rgb(255 255 255 / 0.4);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.7), 0 8px 30px rgba(0, 0, 0, 0.04);
+    color: #0a0a0a;
+  }
+  .studio .btn-ghost:hover { background: rgb(255 255 255 / 0.65); border-color: rgb(255 255 255 / 0.95); }
+}
