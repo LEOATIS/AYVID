@@ -309,6 +309,9 @@ app.include_router(system_router, prefix="/api/v1/system", tags=["system"])
 # Research workspace (isolated from trade execution; SQLite-backed).
 app.include_router(research_router, prefix="/api/v1", tags=["research"])
 app.include_router(connector_router, prefix="/api/v1/connector", tags=["connector"])
+from backend.api.v1.endpoints.claim_ledger_routes import router as claim_ledger_router
+
+app.include_router(claim_ledger_router, prefix="/api/v1", tags=["research"])
 # Build-identity endpoints (no API key required — these are
 # publicly-verifiable observability surfaces consumed by the CI
 # smoke test and the frontend nav badge).

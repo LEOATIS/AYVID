@@ -16,6 +16,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
+from backend.services.claim_ledger import record_ledger
 from backend.services.research_calc import staleness
 from backend.services.research_resolver import (
     REFUSALS,
@@ -260,6 +261,10 @@ class ResearchOrchestrator:
              "status": payload["status"], "data_mode": data_mode, "title": payload.get("title")},
             artifact,
         )
+        try:
+            record_ledger(self.store, actor.workspace_id, artifact)
+        except Exception:  # an audit view must never lose the answer; GET .../ledger rebuilds it on read
+            log.exception("claim ledger not recorded for %s", session_id)
         return artifact
 
     @staticmethod
@@ -449,9 +454,12 @@ class ResearchOrchestrator:
         uncertainty: list[dict[str, Any]] = []
         monitor: list[dict[str, Any]] = []
 
-        def claim(text: str, epistemic: str, refs: list[str | None], bucket: list[dict[str, Any]] = claims) -> None:
+        def claim(text: str, epistemic: str, refs: list[str | None], bucket: list[dict[str, Any]] = claims,
+                  obs: list[dict[str, Any]] | None = None) -> None:
             refs_clean = [r for r in refs if r]
-            bucket.append({"claim_id": new_id("c"), "text": text, "epistemic": epistemic, "refs": refs_clean})
+            bucket.append({"claim_id": new_id("c"), "text": text, "epistemic": epistemic, "refs": refs_clean,
+                           # Which observations the sentence states — read by the claim ledger.
+                           "observation_ids": [o["observation_id"] for o in obs or []]})
 
         for inst in instruments:
             iid, sym = inst["instrument_id"], inst["symbol"]
@@ -461,24 +469,26 @@ class ResearchOrchestrator:
             rev, gm = lat.get("REVENUE"), lat.get("GROSS_MARGIN_PCT")
             if rev:
                 claim(f"{sym} reported revenue of {_fmt(rev['value'], rev['scale'], rev['currency'])} for "
-                      f"{rev['fiscal_period']} [{refs['REVENUE']}].", "REPORTED", [refs["REVENUE"]])
+                      f"{rev['fiscal_period']} [{refs['REVENUE']}].", "REPORTED", [refs["REVENUE"]], obs=[rev])
             growth = lat.get("REVENUE_GROWTH_PCT")
             if growth:
                 claim(f"Annual revenue growth was {_fmt(growth['value'], 'PERCENT')} in {growth['fiscal_period']} "
-                      f"[{refs['REVENUE_GROWTH_PCT']}].", "CALCULATED", [refs["REVENUE_GROWTH_PCT"]])
+                      f"[{refs['REVENUE_GROWTH_PCT']}].", "CALCULATED", [refs["REVENUE_GROWTH_PCT"]], obs=[growth])
                 if float(growth["value"]) > 15:
                     claim(f"{sym}'s reported growth of {_fmt(growth['value'], 'PERCENT')} supports a demand-led thesis "
-                          f"[{refs['REVENUE_GROWTH_PCT']}].", "CALCULATED", [refs["REVENUE_GROWTH_PCT"]], bull)
+                          f"[{refs['REVENUE_GROWTH_PCT']}].", "CALCULATED", [refs["REVENUE_GROWTH_PCT"]], bull,
+                          obs=[growth])
             if gm:
                 claim(f"Most recent gross margin: {_fmt(gm['value'], 'PERCENT')} ({gm['fiscal_period']}) "
                       f"[{refs['GROSS_MARGIN_PCT']}].", "REPORTED" if gm["status"] == "REPORTED" else "CALCULATED",
-                      [refs["GROSS_MARGIN_PCT"]])
+                      [refs["GROSS_MARGIN_PCT"]], obs=[gm])
                 gm_series = self.store.observations(iid, "GROSS_MARGIN_PCT")
                 low = min(gm_series, key=lambda o: float(o["value"]))
                 if float(low["value"]) < float(gm["value"]) - 5:
                     low_ref = run.cite(self.store.get_source(low["source_id"]))
                     claim(f"Margins are not stable: gross margin fell to {_fmt(low['value'], 'PERCENT')} in "
-                          f"{low['fiscal_period']} [{low_ref}] before recovering.", "REPORTED", [low_ref], bear)
+                          f"{low['fiscal_period']} [{low_ref}] before recovering.", "REPORTED", [low_ref], bear,
+                          obs=[low])
                 monitor.append({
                     "metric_code": "GROSS_MARGIN_PCT", "instrument_id": iid, "operator": "<",
                     "threshold_value": round(float(gm["value"]) - 3, 1),
@@ -488,7 +498,8 @@ class ResearchOrchestrator:
             if vol:
                 regime = "a high" if float(vol["value"]) > 50 else ("an elevated" if float(vol["value"]) > 30 else "a low")
                 claim(f"90-day realised volatility is {_fmt(vol['value'], 'PERCENT')} annualised — {regime}-volatility "
-                      f"regime as of {vol['as_of']} [{refs['REALIZED_VOL_ANN']}].", "CALCULATED", [refs["REALIZED_VOL_ANN"]])
+                      f"regime as of {vol['as_of']} [{refs['REALIZED_VOL_ANN']}].", "CALCULATED", [refs["REALIZED_VOL_ANN"]],
+                      obs=[vol])
                 monitor.append({
                     "metric_code": "REALIZED_VOL_ANN", "instrument_id": iid, "operator": ">", "threshold_value": 65.0,
                     "description": f"{sym} 90-day realised volatility > 65%",
@@ -497,7 +508,8 @@ class ResearchOrchestrator:
             if ret:
                 bucket = bull if float(ret["value"]) > 0 else bear
                 claim(f"{sym} price moved {_fmt(ret['value'], 'PERCENT')} over the last 90 trading days to "
-                      f"{ret['as_of']} [{refs['RETURN_90D_PCT']}].", "CALCULATED", [refs["RETURN_90D_PCT"]], bucket)
+                      f"{ret['as_of']} [{refs['RETURN_90D_PCT']}].", "CALCULATED", [refs["RETURN_90D_PCT"]], bucket,
+                      obs=[ret])
                 monitor.append({
                     "metric_code": "RETURN_90D_PCT", "instrument_id": iid, "operator": "<", "threshold_value": -20.0,
                     "description": f"{sym} 90-day return < −20%",

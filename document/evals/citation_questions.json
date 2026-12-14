@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "description": "Fixed question set for scripts/eval_citations.py. Each answer is produced by the research orchestrator in deterministic mode (no LLM), turned into a claim ledger and re-checked against SEC EDGAR XBRL companyfacts. category is the question's focus: ratio, growth or margin.",
+  "questions": [
+    {"id": "nvda-gross-margin", "tickers": ["NVDA"], "category": "margin", "question": "What is NVDA's most recent gross margin and how has it moved?"},
+    {"id": "nvda-revenue-growth", "tickers": ["NVDA"], "category": "growth", "question": "How fast has NVDA revenue grown year over year?"},
+    {"id": "nvda-fcf-margin", "tickers": ["NVDA"], "category": "ratio", "question": "What share of NVDA revenue converts to free cash flow?"},
+    {"id": "aapl-gross-margin", "tickers": ["AAPL"], "category": "margin", "question": "What is AAPL's gross margin in the latest reported period?"},
+    {"id": "aapl-revenue-growth", "tickers": ["AAPL"], "category": "growth", "question": "Is AAPL revenue still growing year over year?"},
+    {"id": "msft-operating-margin", "tickers": ["MSFT"], "category": "margin", "question": "What are MSFT's operating and gross margins?"},
+    {"id": "msft-revenue-growth", "tickers": ["MSFT"], "category": "growth", "question": "How quickly is MSFT revenue growing?"},
+    {"id": "amzn-net-margin", "tickers": ["AMZN"], "category": "margin", "question": "What is AMZN's net margin on its reported revenue?"},
+    {"id": "amzn-revenue-growth", "tickers": ["AMZN"], "category": "growth", "question": "What was AMZN's annual revenue growth?"},
+    {"id": "meta-operating-margin", "tickers": ["META"], "category": "margin", "question": "What operating margin does META report?"},
+    {"id": "meta-fcf-ratio", "tickers": ["META"], "category": "ratio", "question": "How does META free cash flow compare with its revenue?"},
+    {"id": "googl-revenue-growth", "tickers": ["GOOGL"], "category": "growth", "question": "How fast is GOOGL revenue growing year over year?"},
+    {"id": "googl-gross-margin", "tickers": ["GOOGL"], "category": "margin", "question": "What is GOOGL's gross margin?"},
+    {"id": "amd-gross-margin", "tickers": ["AMD"], "category": "margin", "question": "What gross margin does AMD report?"},
+    {"id": "amd-revenue-growth", "tickers": ["AMD"], "category": "growth", "question": "How has AMD revenue grown year over year?"},
+    {"id": "amat-gross-margin", "tickers": ["AMAT"], "category": "margin", "question": "What is AMAT's gross margin in its latest filing?"},
+    {"id": "amat-fcf-ratio", "tickers": ["AMAT"], "category": "ratio", "question": "What is AMAT's free cash flow as a share of revenue?"},
+    {"id": "jpm-net-margin", "tickers": ["JPM"], "category": "margin", "question": "What net margin does JPM report on its revenue?"},
+    {"id": "jpm-revenue-growth", "tickers": ["JPM"], "category": "growth", "question": "How did JPM revenue change year over year?"},
+    {"id": "tsm-gross-margin", "tickers": ["TSM"], "category": "margin", "question": "What gross margin does TSM report in its annual filing?"},
+    {"id": "nvda-amd-margins", "tickers": ["NVDA", "AMD"], "category": "margin", "question": "Compare NVDA and AMD gross margins."},
+    {"id": "msft-googl-growth", "tickers": ["MSFT", "GOOGL"], "category": "growth", "question": "Compare MSFT and GOOGL revenue growth."},
+    {"id": "aapl-msft-ratio", "tickers": ["AAPL", "MSFT"], "category": "ratio", "question": "Compare free cash flow to revenue for AAPL and MSFT."},
+    {"id": "amzn-meta-margins", "tickers": ["AMZN", "META"], "category": "margin", "question": "Compare AMZN and META operating margins."},
+    {"id": "amat-amd-growth", "tickers": ["AMAT", "AMD"], "category": "growth", "question": "Compare revenue growth at AMAT and AMD."}
+  ]
+}

@@ -77,6 +77,8 @@ document/*
 !document/backtests/**
 !document/shockbench/
 !document/shockbench/**
+!document/evals/
+!document/evals/**
 *.pdf
 
 # C++ compiled binaries
