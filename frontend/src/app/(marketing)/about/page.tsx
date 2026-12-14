@@ -106,8 +106,8 @@ export default function AboutPage() {
               <p>
                 The Shock Lab replays 20 historical shocks through the supply-chain graph to test whether it finds the
                 right companies, on paper only. We took our first published result down because it mixed simulated
-                trades with real ones and picked companies in hindsight. The rerun is point-in-time and will show the
-                losses with the wins. It tests the graph and says nothing about alpha.
+                trades with real ones and picked companies in hindsight. The point-in-time rerun comes out about even,
+                and we publish it with the losses. It tests the graph and says nothing about alpha.
               </p>
               <p>
                 AYVID is not a registered investment adviser, and nothing on this site is investment advice.

@@ -48,10 +48,35 @@ trades that booked a fixed move in the predicted direction instead of market
 prices, and the exposed companies in each scenario were chosen in hindsight.
 Those simulated tracks are now off by default (`AYVID_BT_SIMULATED_TRACKS`).
 
-The rerun is held to four rules: exposure read from the graph as of the shock
-date, every trade priced from market data, costs in the equity curve, and
-results shown with and without the best windows. The old outputs stay in
+The point-in-time rerun ([`document/backtests/pit_rerun.json`](document/backtests/pit_rerun.json))
+reads exposure only from links filed with the SEC before each shock date
+([`data_store/supply_edges_pit.jsonl`](data_store/supply_edges_pit.jsonl): 2,385
+supplier, customer and competitor links from 10-K and 20-F filings, each with
+its filing date and accession number), prices every trade from adjusted market
+data and takes costs out of the equity curve.
+
+| | All 20 shocks | Without the best two |
+|---|---|---|
+| Paper trades | 120 | 93 |
+| Total P&L on $1M per shock | +$7,444 | −$5,701 |
+| Mean / median per shock | +0.04% / 0.00% | −0.03% / 0.00% |
+| Shocks that ended up | 9 of 20 | 7 of 18 |
+| Costs paid | $2,976 | $2,274 |
+
+Seven shocks had filing links to trade. The macro shocks traded only their
+center and the index, and SVB, Didi and RSX had no price history. Options are
+still priced with Black-Scholes on realized volatility. The result is about
+even, which is the point: the Shock Lab tests whether the graph finds the
+right companies, not whether it makes money. The old outputs stay in
 [`document/backtests/`](document/backtests/) for reference only.
+
+### Citation accuracy
+
+[`document/evals/citation_accuracy.json`](document/evals/citation_accuracy.json)
+runs 25 questions on 10 large caps with no language model, builds a claim
+ledger for every answer and re-checks each reported or calculated sentence
+against SEC EDGAR. Of 175 checked sentences, 115 matched the filing exactly, 0
+disagreed and 60 were price-bar calculations with no filing to check.
 
 ---
 

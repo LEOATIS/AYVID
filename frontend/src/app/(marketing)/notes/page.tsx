@@ -20,9 +20,9 @@ const NOTES: { date: string; tag: string; title: string; teaser: string; href: s
   {
     date: "2026 · Dec",
     tag: "Validation",
-    title: "We took our first backtest down to rebuild it.",
+    title: "We reran our backtest honestly. It comes out about even.",
     teaser:
-      "Our first Shock Lab run mixed real trades with simulated ones and picked the exposed companies in hindsight. We're rerunning all 20 shocks with the graph as it stood on each date, market prices for every trade and costs in the equity curve, and we'll publish the losses with the wins.",
+      "Our first Shock Lab run mixed real trades with simulated ones and picked the exposed companies in hindsight, so we took it down. The rerun uses only links filed with the SEC before each shock, real adjusted prices and full costs. Across 20 shocks it averaged +0.04% and lost $5,701 once the two best were removed. In the same pass, 115 of the answer sentences we checked matched EDGAR exactly and none disagreed.",
     href: "/console/live-shock?demo=1",
     cta: "Inspect the Shock Lab",
   },

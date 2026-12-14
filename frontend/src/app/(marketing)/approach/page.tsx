@@ -40,10 +40,11 @@ export default function ApproachPage() {
 
       <SectionTwoCol
         eyebrow="Part 3 · Historical validation"
-        title="20 shocks over eight years, rerun point-in-time."
+        title="20 shocks over eight years, rerun point-in-time: about even."
         body={[
           "The Shock Lab replays 20 named shocks from 2018 to 2025 on paper. Our first run mixed real trades with simulated ones and picked the exposed companies in hindsight, so we took its figures down.",
-          "The rerun reads exposure from the graph as it stood on each shock date, prices every trade from market data, takes commissions and slippage out of the equity curve, and reports results with and without the best windows. It tests whether the graph finds the right companies and says nothing about alpha.",
+          "The rerun reads exposure only from supplier, customer and competitor links filed with the SEC before each shock date, prices every trade from adjusted market data and takes commissions and slippage out of the equity curve. Across 120 paper trades it made $7,444 on $1M per shock, about 0.04% a shock, and nine of the 20 shocks ended up. Without the two best shocks it lost $5,701.",
+          "That is the honest result, and it is why AYVID is a research tool. The rerun tests whether the graph finds the right companies; it says nothing about alpha.",
         ]}
         rightTitle="Fault isolation"
         rightBody="The paper-trading engine's risk watchdog is written in C++ as a separate process, so it can stop the book without asking Python. An import contract keeps the research workspace away from execution, and the site proxy can't reach any trading route."
