@@ -585,7 +585,21 @@ async def run_scenario_backtest(
     initial_equity: float = 1_000_000.0,
     **kwargs,
 ) -> BacktestResult:
-    """Run a backtest targeting a named historical shock scenario."""
+    """Run a backtest targeting a named historical shock scenario.
+
+    This is the legacy, hindsight mode: it feeds the hand-written
+    ``causal_intel`` (beneficiaries, victims, index_bias,
+    expected_direction) into the engine. For an honest rerun use
+    ``backtesting.point_in_time.run_pit_scenario`` (or the
+    ``backtesting.pit_rerun`` CLI), which keeps only what was knowable on
+    the shock date.
+    """
+    if kwargs.get("point_in_time"):
+        raise ValueError(
+            "run_scenario_backtest uses hand-written SHOCK_SCENARIOS intel and "
+            "cannot run in point-in-time mode; use "
+            "backtesting.point_in_time.run_pit_scenario instead"
+        )
     if scenario_name not in SHOCK_SCENARIOS:
         available = ", ".join(SHOCK_SCENARIOS.keys())
         raise ValueError(f"Unknown scenario '{scenario_name}'. Available: {available}")
@@ -611,24 +625,18 @@ async def run_scenario_backtest(
         "index_bias": causal.get("index_bias", {}),
     }
 
-    from graph_intelligence.agents.strategy_orchestrator import TRADEABLE_INDEX_SYMBOLS
-
-    original_indices = list(TRADEABLE_INDEX_SYMBOLS)
-    try:
-        TRADEABLE_INDEX_SYMBOLS.clear()
-        TRADEABLE_INDEX_SYMBOLS.extend(indices_for_scenario)
-
-        result = await run_backtest(
-            tickers=combined_tickers,
-            initial_equity=initial_equity,
-            start_date=scenario["start_date"],
-            end_date=scenario["end_date"],
-            shock_context=shock_ctx,
-            **kwargs,
-        )
-    finally:
-        TRADEABLE_INDEX_SYMBOLS.clear()
-        TRADEABLE_INDEX_SYMBOLS.extend(original_indices)
+    # Pass the scenario's indices explicitly. This used to clear and refill
+    # the module-global TRADEABLE_INDEX_SYMBOLS, which leaked between runs
+    # (and between concurrent callers) whenever an exception escaped.
+    result = await run_backtest(
+        tickers=combined_tickers,
+        initial_equity=initial_equity,
+        start_date=scenario["start_date"],
+        end_date=scenario["end_date"],
+        shock_context=shock_ctx,
+        index_symbols=list(indices_for_scenario),
+        **kwargs,
+    )
 
     result.metadata = result.metadata or {}
     result.metadata["scenario"] = scenario_name
@@ -738,13 +746,157 @@ def _compute_lots_from_risk(
 ) -> int:
     """Institutional lot sizing: risk 2% of available capital per trade.
 
-    lots = risk_amount / (stop_loss_distance_pts * multiplier * usd_rate)
+    lots = floor(risk_amount / (stop_loss_distance_pts * multiplier * usd_rate))
+
+    Returns 0 when one lot already risks more than the budget, or when the
+    per-lot risk cannot be computed. Callers must skip the trade on 0: the
+    old ``max(1, ...)`` floor bought a lot the risk budget had refused.
     """
     risk_amount = available_capital * risk_pct
     risk_per_lot = stop_loss_pts * multiplier * usd_rate
-    if risk_per_lot <= 0:
-        return 1
-    return max(1, int(risk_amount / risk_per_lot))
+    if risk_per_lot <= 0 or risk_amount <= 0:
+        return 0
+    return max(0, int(risk_amount / risk_per_lot))
+
+
+def _cap_lots_by_budget(lots: int, cost_per_lot: float, budget: float) -> int:
+    """Reduce ``lots`` so that ``lots * cost_per_lot`` fits in ``budget``.
+
+    Never raises the count, and returns 0 (skip) when a single lot does
+    not fit. ``cost_per_lot`` is margin for futures, premium for options.
+    """
+    if lots <= 0 or cost_per_lot <= 0:
+        return 0
+    if lots * cost_per_lot <= budget:
+        return lots
+    return max(0, int(budget / cost_per_lot))
+
+
+def _option_lots(
+    available_capital: float,
+    stop_dist_pts: float,
+    cost_per_lot_usd: float,
+    multiplier: int,
+    usd_rate: float,
+    days_to_expiry: int,
+) -> int:
+    """Lots for a single option or spread. 0 means skip the trade.
+
+    Risk sizing (2% of capital over the stop distance), scaled down for
+    very short-dated contracts, then capped so total premium stays within
+    MAX_PORTFOLIO_RISK_PCT of capital. No step rounds up to 1: if the
+    budget cannot afford one lot, no lot is bought.
+    """
+    lots = _compute_lots_from_risk(available_capital, stop_dist_pts, multiplier, usd_rate)
+    dte_scale = min(1.0, days_to_expiry / 5.0)
+    lots = int(lots * dte_scale)
+    return _cap_lots_by_budget(
+        lots, cost_per_lot_usd, available_capital * MAX_PORTFOLIO_RISK_PCT
+    )
+
+
+def _realized_r(pnl_usd: float, risk_usd: float) -> float:
+    """Realised R-multiple. Deliberately unclipped.
+
+    The engine used to clamp anything below -1R back to -1R and rewrite
+    ``pnl_usd`` to ``-risk_usd``. A gap through the stop is a real loss,
+    so the booked P&L and the R figure must both show it.
+    """
+    return pnl_usd / max(risk_usd, 0.01)
+
+
+# ── Option spreads ──────────────────────────────────────────────
+# A spread is a list of legs (strike, "CALL"|"PUT", qty) with qty +1 for a
+# bought leg and -1 for a sold leg. Its signed value is the sum of the legs:
+# positive for a net debit, negative for a net credit. P&L in points is
+# always value_now - value_at_entry. The engine used to read every spread
+# as "long decision.strike, short second_leg.strike", which booked credit
+# spreads and iron condors (direction "SHORT") as the debit spread they
+# are the mirror image of, i.e. with the wrong P&L sign.
+SpreadLeg = tuple[float, str, int]
+
+
+def _spread_legs(
+    direction: str, strike: float | None, second_leg: dict[str, Any] | None
+) -> list[SpreadLeg] | None:
+    """Translate an orchestrator spread decision into explicit legs.
+
+    Returns None when the decision does not describe a structure we can
+    price; the caller skips the trade rather than inventing a strike.
+    """
+    leg = second_leg or {}
+    if strike is None:
+        return None
+    if {"put_short", "put_long", "call_long"} <= set(leg):
+        # Iron condor: decision.strike is the short call.
+        return [
+            (float(strike), "CALL", -1),
+            (float(leg["call_long"]), "CALL", +1),
+            (float(leg["put_short"]), "PUT", -1),
+            (float(leg["put_long"]), "PUT", +1),
+        ]
+    if "strike" not in leg:
+        return None
+    primary = +1 if direction == "LONG" else -1
+    leg_dir = str(leg.get("direction", "")).upper()
+    second = +1 if leg_dir == "LONG" else -1 if leg_dir == "SHORT" else -primary
+    opt_type = str(leg.get("type", "CALL")).upper()
+    return [(float(strike), opt_type, primary), (float(leg["strike"]), opt_type, second)]
+
+
+def _spread_value(legs: list[SpreadLeg], S: float, T: float, r: float, sigma: float) -> float:
+    from execution_engine.math.options_pricing import black_scholes
+
+    return float(sum(q * black_scholes(S, K, T, r, sigma, t) for K, t, q in legs))
+
+
+def _spread_payoff(legs: list[SpreadLeg], S: float) -> float:
+    return float(
+        sum(q * (max(S - K, 0.0) if t == "CALL" else max(K - S, 0.0)) for K, t, q in legs)
+    )
+
+
+def _spread_bounds(legs: list[SpreadLeg], entry_value: float) -> tuple[float, float]:
+    """(max_loss_pts, max_profit_pts) at expiry, both >= 0.
+
+    The payoff is piecewise linear with kinks at the strikes, so checking
+    every strike plus both far wings is exact for defined-risk structures.
+    """
+    strikes = sorted({K for K, _, _ in legs})
+    probes = [0.0, *strikes, strikes[-1] * 10.0]
+    pnls = [_spread_payoff(legs, s) - entry_value for s in probes]
+    return max(0.0, -min(pnls)), max(0.0, max(pnls))
+
+
+def _equity_open_cash(shares: int, entry_price: float) -> float:
+    """Cash set aside when an equity position opens, LONG or SHORT.
+
+    LONG pays for the shares; SHORT posts the same notional as collateral.
+    Keeping both as ``shares * entry`` lets one formula mark and close both
+    sides (see ``_equity_mark_value``).
+    """
+    return shares * entry_price
+
+
+def _equity_mark_value(pos: BacktestTrade, price: float) -> float:
+    """Mark-to-market value of an open equity position.
+
+    Collateral plus signed unrealised P&L: for a LONG this is
+    ``shares * price``; for a SHORT it rises as the price falls. The old
+    code marked every position at ``shares * price``, so a short gained
+    when the stock went up.
+    """
+    sign = 1.0 if pos.signal.action == TradeAction.LONG else -1.0
+    return pos.shares * pos.entry_price + sign * (price - pos.entry_price) * pos.shares
+
+
+def _equity_close_cash(pos: BacktestTrade) -> float:
+    """Cash returned when a closed equity position settles.
+
+    Collateral back plus net P&L (``pos.pnl`` already has commissions and
+    slippage taken off), so costs reach the equity curve.
+    """
+    return pos.shares * pos.entry_price + pos.pnl
 
 
 @dataclass
@@ -778,6 +930,11 @@ class BacktestTrade:
     # once it has moved through entry.
     initial_risk_per_share: float = 0.0
     # Partial profit and breakeven stop tracking (Part 6 win-rate optimization)
+    # Round-trip transaction costs booked at close (already subtracted
+    # from ``pnl``). Kept per trade so reports can show them.
+    costs_usd: float = 0.0
+    commission_usd: float = 0.0
+    slippage_usd: float = 0.0
     partial_1r_closed: bool = False  # True after 40% closed at +1R
     partial_2r_closed: bool = False  # True after 30% closed at +2R
     stop_moved_to_be: bool = False  # True after stop moved to breakeven
@@ -1208,7 +1365,11 @@ def _close_position(pos: BacktestTrade, price: float, date: dt.date) -> None:
         entry_price=pos.entry_price,
         exit_price=price,
         shares=pos.shares,
+        as_of=pos.entry_date.date(),
     )
+    pos.costs_usd = costs.total
+    pos.commission_usd = costs.commission
+    pos.slippage_usd = costs.slippage_entry + costs.slippage_exit
     pos.pnl = gross - costs.total
     notional = pos.entry_price * max(pos.shares, 1)
     pos.pnl_pct = (pos.pnl / notional) * 100 if notional > 0 else 0.0
@@ -1234,6 +1395,9 @@ async def run_backtest(
     strategy_parameters: dict[str, float] | None = None,
     risk_multiplier: float = 1.0,
     require_point_in_time_universe: bool = False,
+    price_data: dict[str, list[OHLCVBar]] | None = None,
+    index_symbols: list[str] | None = None,
+    point_in_time: bool = False,
 ) -> BacktestResult:
     """Multi-asset institutional backtest engine (6 asset classes).
 
@@ -1268,6 +1432,22 @@ async def run_backtest(
     and the supervisor's conviction merge). The engine only enforces
     capital limits, per-index cooldowns, and execution physics
     (minimum lots, minimum option premium, minimum DTE).
+
+    **Injected prices** — ``price_data`` maps symbol to bars and replaces
+    every load and fetch (local cache, OpenBB). Equities are taken for
+    ``tickers`` and indices for ``index_symbols``; a symbol absent from
+    ``price_data`` is simply not traded. The point-in-time rerun uses this
+    to pass split/dividend-adjusted bars, and tests use it to stay offline.
+
+    **index_symbols** — indices for Track 1. Defaults to the module-wide
+    ``TRADEABLE_INDEX_SYMBOLS``, which is no longer mutated by callers.
+
+    **Point-in-time mode** — ``point_in_time=True`` requires a
+    ``shock_context`` built by
+    ``backtesting.point_in_time.build_pit_shock_context`` and refuses any
+    hand-written beneficiary/victim list, ``index_bias``,
+    ``expected_direction`` or ``causal_intel``. It also refuses
+    ``news_feed`` and never runs the simulated (fixed-move) tracks.
     """
     from execution_engine.math.decision_context import build_decision_context
     from execution_engine.math.kelly import (
@@ -1286,6 +1466,18 @@ async def run_backtest(
     )
 
     orchestrate_fn = naive_baseline_orchestrate if use_baseline else rule_based_orchestrate
+
+    if point_in_time:
+        # Refuse anything written with hindsight before a single bar is
+        # read. Raises PointInTimeViolation (a ValueError).
+        from backtesting.point_in_time import assert_point_in_time_context
+
+        if news_feed:
+            raise ValueError(
+                "point_in_time=True does not accept news_feed: the NER detector "
+                "would replace the point-in-time shock context"
+            )
+        assert_point_in_time_context(shock_context)
 
     # Local alias for the regime-key composer used downstream. Imported
     # inside `run_backtest` so the module's import graph stays shallow
@@ -1315,7 +1507,7 @@ async def run_backtest(
         _fetch_end = None
 
     # ── REFRESH: run full data pipeline if requested ──────────────
-    if refresh:
+    if refresh and price_data is None:
         log.info("Running full data refresh pipeline...")
         refresh_stats = await refresh_all_data(days=max(days + 30, 120))
         log.info(
@@ -1340,138 +1532,156 @@ async def run_backtest(
     # fallback to `GLOBAL_EQUITY_SCREENS` is also survivorship-
     # biased (curated US mega caps) — it is a dev convenience, not
     # a validation-ready universe.
-    if tickers is None:
-        # Prefer point-in-time S&P 500 constituents for the simulation
-        # start date when available. ``require_point_in_time_universe``
-        # turns "no PIT data" into a hard error so the audit's worst
-        # case (silently using today's S&P 500 list for a 2018 backtest)
-        # cannot happen.
-        pit_tickers: list[str] | None = None
-        if _start_dt is not None:
-            try:
-                from data_primitives.extractors.universe_builder import (
-                    discover_sp500_constituents,
-                )
-                pit_tickers = await discover_sp500_constituents(
-                    as_of=_start_dt,
-                    require_point_in_time=require_point_in_time_universe,
-                )
-                if pit_tickers:
-                    log.info(
-                        "Backtest universe loaded as-of %s "
-                        "(N=%d, PIT constituents — survivorship-bias-corrected)",
-                        _start_dt,
-                        len(pit_tickers),
-                    )
-            except Exception as exc:
-                if require_point_in_time_universe:
-                    raise
-                log.warning(
-                    f"PIT universe load failed ({exc}); falling back to "
-                    f"local cache. Survivorship bias applies."
-                )
-
-        if pit_tickers:
-            # Filter to symbols we actually have local data for.
-            cached = {p.stem for p in _DATA_DIR.glob("*.jsonl") if p.stat().st_size > 0}
-            tickers = sorted(set(pit_tickers) & cached) or sorted(pit_tickers)
-        else:
-            available = sorted(p.stem for p in _DATA_DIR.glob("*.jsonl") if p.stat().st_size > 0)
-            if available:
-                tickers = available
-                log.warning(
-                    "Backtest universe auto-discovered from local cache "
-                    "(N=%d) — SURVIVORSHIP BIAS: delisted/merged names "
-                    "are absent. Pass `tickers=<historical constituents>` "
-                    "for validation-quality results.",
-                    len(available),
-                )
-            else:
-                from data_primitives.extractors.universe_builder import GLOBAL_EQUITY_SCREENS
-
-                tickers = (
-                    GLOBAL_EQUITY_SCREENS.get("US_MEGA_CAP", [])
-                    + GLOBAL_EQUITY_SCREENS.get("MAJOR_ETFS", [])[:15]
-                    + GLOBAL_EQUITY_SCREENS.get("SUPPLY_CHAIN_CRITICAL", [])[:10]
-                )
-                tickers = sorted(set(tickers))
-                log.warning(
-                    "Backtest universe fell back to GLOBAL_EQUITY_SCREENS "
-                    "(curated survivors) — SURVIVORSHIP BIAS applies."
-                )
-
-    equity_data: dict[str, list[OHLCVBar]] = {}
-    _needs_fetch: list[str] = []
-    for ticker in tickers:
-        bars = _load_local_bars(ticker)
-        if bars:
-            if _start_dt:
-                overlap = [b for b in bars if _start_dt <= b.timestamp.date() <= _end_dt]
-                if overlap:
-                    equity_data[ticker] = bars
-                else:
-                    _needs_fetch.append(ticker)
-            else:
-                equity_data[ticker] = bars
-        else:
-            _needs_fetch.append(ticker)
-
-    if _needs_fetch:
-        log.info(f"Auto-fetching {len(_needs_fetch)} equity tickers...")
-        try:
-            from data_primitives.extractors.openbb_client import fetch_multi_ohlcv
-
-            fetched = await fetch_multi_ohlcv(
-                _needs_fetch[:50],
-                days=max(days + 30, 120),
-                start_date=_fetch_start,
-                end_date=_fetch_end,
-            )
-            for sym, bars in fetched.items():
-                if bars:
-                    equity_data[sym] = bars
-        except Exception as exc:
-            log.warning(f"Equity auto-fetch failed: {exc}")
-
-    # ── Load INDEX data ───────────────────────────────────────────
-    index_data: dict[str, list[OHLCVBar]] = {}
-    missing_indices: list[str] = []
-    for idx_sym in TRADEABLE_INDEX_SYMBOLS:
-        bars = _load_index_bars(idx_sym)
-        if bars and len(bars) >= 30:
-            if _start_dt:
-                overlap = [b for b in bars if _start_dt <= b.timestamp.date() <= _end_dt]
-                if len(overlap) >= 10:
-                    index_data[idx_sym] = bars
-                else:
-                    missing_indices.append(idx_sym)
-            else:
-                index_data[idx_sym] = bars
-        else:
-            missing_indices.append(idx_sym)
-
-    if missing_indices:
-        log.info(f"Auto-fetching {len(missing_indices)} world indices...")
-        try:
-            from data_primitives.extractors.openbb_client import fetch_ohlcv
-
-            for idx_sym in missing_indices:
+    _index_universe: list[str] = (
+        list(index_symbols) if index_symbols is not None else list(TRADEABLE_INDEX_SYMBOLS)
+    )
+    if price_data is not None:
+        # Injected prices: no cache, no fetch. Missing symbols stay missing.
+        if tickers is None:
+            raise ValueError("run_backtest(price_data=...) needs an explicit tickers list")
+        equity_data: dict[str, list[OHLCVBar]] = {
+            t: sorted(price_data[t], key=lambda b: b.timestamp)
+            for t in tickers
+            if price_data.get(t)
+        }
+        index_data: dict[str, list[OHLCVBar]] = {
+            s: sorted(price_data[s], key=lambda b: b.timestamp)
+            for s in _index_universe
+            if price_data.get(s)
+        }
+    else:
+        if tickers is None:
+            # Prefer point-in-time S&P 500 constituents for the simulation
+            # start date when available. ``require_point_in_time_universe``
+            # turns "no PIT data" into a hard error so the audit's worst
+            # case (silently using today's S&P 500 list for a 2018 backtest)
+            # cannot happen.
+            pit_tickers: list[str] | None = None
+            if _start_dt is not None:
                 try:
-                    bars = await fetch_ohlcv(
-                        idx_sym,
-                        days=max(days + 30, 120),
-                        start_date=_fetch_start,
-                        end_date=_fetch_end,
+                    from data_primitives.extractors.universe_builder import (
+                        discover_sp500_constituents,
                     )
-                    if bars and len(bars) >= 20:
-                        index_data[idx_sym] = bars
-                        if not _start_dt:
-                            _save_index_bars(idx_sym, bars)
-                        log.info(f"  Fetched {len(bars)} bars for {idx_sym}")
+                    pit_tickers = await discover_sp500_constituents(
+                        as_of=_start_dt,
+                        require_point_in_time=require_point_in_time_universe,
+                    )
+                    if pit_tickers:
+                        log.info(
+                            "Backtest universe loaded as-of %s "
+                            "(N=%d, PIT constituents — survivorship-bias-corrected)",
+                            _start_dt,
+                            len(pit_tickers),
+                        )
                 except Exception as exc:
-                    log.debug(f"  Skip {idx_sym}: {exc}")
-        except Exception as exc:
-            log.warning(f"Index auto-fetch failed: {exc}")
+                    if require_point_in_time_universe:
+                        raise
+                    log.warning(
+                        f"PIT universe load failed ({exc}); falling back to "
+                        f"local cache. Survivorship bias applies."
+                    )
+
+            if pit_tickers:
+                # Filter to symbols we actually have local data for.
+                cached = {p.stem for p in _DATA_DIR.glob("*.jsonl") if p.stat().st_size > 0}
+                tickers = sorted(set(pit_tickers) & cached) or sorted(pit_tickers)
+            else:
+                available = sorted(p.stem for p in _DATA_DIR.glob("*.jsonl") if p.stat().st_size > 0)
+                if available:
+                    tickers = available
+                    log.warning(
+                        "Backtest universe auto-discovered from local cache "
+                        "(N=%d) — SURVIVORSHIP BIAS: delisted/merged names "
+                        "are absent. Pass `tickers=<historical constituents>` "
+                        "for validation-quality results.",
+                        len(available),
+                    )
+                else:
+                    from data_primitives.extractors.universe_builder import GLOBAL_EQUITY_SCREENS
+
+                    tickers = (
+                        GLOBAL_EQUITY_SCREENS.get("US_MEGA_CAP", [])
+                        + GLOBAL_EQUITY_SCREENS.get("MAJOR_ETFS", [])[:15]
+                        + GLOBAL_EQUITY_SCREENS.get("SUPPLY_CHAIN_CRITICAL", [])[:10]
+                    )
+                    tickers = sorted(set(tickers))
+                    log.warning(
+                        "Backtest universe fell back to GLOBAL_EQUITY_SCREENS "
+                        "(curated survivors) — SURVIVORSHIP BIAS applies."
+                    )
+
+        equity_data: dict[str, list[OHLCVBar]] = {}
+        _needs_fetch: list[str] = []
+        for ticker in tickers:
+            bars = _load_local_bars(ticker)
+            if bars:
+                if _start_dt:
+                    overlap = [b for b in bars if _start_dt <= b.timestamp.date() <= _end_dt]
+                    if overlap:
+                        equity_data[ticker] = bars
+                    else:
+                        _needs_fetch.append(ticker)
+                else:
+                    equity_data[ticker] = bars
+            else:
+                _needs_fetch.append(ticker)
+
+        if _needs_fetch:
+            log.info(f"Auto-fetching {len(_needs_fetch)} equity tickers...")
+            try:
+                from data_primitives.extractors.openbb_client import fetch_multi_ohlcv
+
+                fetched = await fetch_multi_ohlcv(
+                    _needs_fetch[:50],
+                    days=max(days + 30, 120),
+                    start_date=_fetch_start,
+                    end_date=_fetch_end,
+                )
+                for sym, bars in fetched.items():
+                    if bars:
+                        equity_data[sym] = bars
+            except Exception as exc:
+                log.warning(f"Equity auto-fetch failed: {exc}")
+
+        # ── Load INDEX data ───────────────────────────────────────────
+        index_data: dict[str, list[OHLCVBar]] = {}
+        missing_indices: list[str] = []
+        for idx_sym in _index_universe:
+            bars = _load_index_bars(idx_sym)
+            if bars and len(bars) >= 30:
+                if _start_dt:
+                    overlap = [b for b in bars if _start_dt <= b.timestamp.date() <= _end_dt]
+                    if len(overlap) >= 10:
+                        index_data[idx_sym] = bars
+                    else:
+                        missing_indices.append(idx_sym)
+                else:
+                    index_data[idx_sym] = bars
+            else:
+                missing_indices.append(idx_sym)
+
+        if missing_indices:
+            log.info(f"Auto-fetching {len(missing_indices)} world indices...")
+            try:
+                from data_primitives.extractors.openbb_client import fetch_ohlcv
+
+                for idx_sym in missing_indices:
+                    try:
+                        bars = await fetch_ohlcv(
+                            idx_sym,
+                            days=max(days + 30, 120),
+                            start_date=_fetch_start,
+                            end_date=_fetch_end,
+                        )
+                        if bars and len(bars) >= 20:
+                            index_data[idx_sym] = bars
+                            if not _start_dt:
+                                _save_index_bars(idx_sym, bars)
+                            log.info(f"  Fetched {len(bars)} bars for {idx_sym}")
+                    except Exception as exc:
+                        log.debug(f"  Skip {idx_sym}: {exc}")
+            except Exception as exc:
+                log.warning(f"Index auto-fetch failed: {exc}")
 
     if _start_dt:
         log.info(
@@ -1541,6 +1751,7 @@ async def run_backtest(
     }
     _idx_consec_losses: dict[str, int] = {}
     _idx_cooldown_until: dict[str, dt.date] = {}
+    _sim_open_until: dict[str, dt.date] = {}
 
     def _get_bars_up_to(
         data: dict[str, list[OHLCVBar]], ticker: str, date: dt.date
@@ -1614,6 +1825,33 @@ async def run_backtest(
         _beneficiary_tickers = shock_context.get("beneficiary_tickers", set())
         _victim_tickers = shock_context.get("victim_tickers", set())
 
+    # Point-in-time overlay: exposed tickers carry a direction (+1/-1)
+    # derived from the supply graph, and the magnitude they see on day d is
+    # direction * |move of the shocked center(s) from the last close before
+    # the shock date to d|. Only bars on or before d are read.
+    _pit_directions: dict[str, int] = {}
+    _pit_shock_date: dt.date | None = None
+    _pit_center_cache: dict[dt.date, float] = {}
+    if point_in_time and shock_context:
+        _pit_directions = {str(k): int(v) for k, v in shock_context["directions"].items()}
+        _pit_shock_date = dt.date.fromisoformat(str(shock_context["shock_date"]))
+
+    def _pit_center_move(as_of: dt.date) -> float:
+        if _pit_shock_date is None or as_of < _pit_shock_date:
+            return 0.0
+        if as_of in _pit_center_cache:
+            return _pit_center_cache[as_of]
+        moves: list[float] = []
+        for c in _shock_tickers:
+            cbars = equity_data.get(c, [])
+            before = [b for b in cbars if b.timestamp.date() < _pit_shock_date]
+            upto = [b for b in cbars if b.timestamp.date() <= as_of]
+            if before and upto and before[-1].close > 0:
+                moves.append(upto[-1].close / before[-1].close - 1.0)
+        move = float(np.mean(moves)) if moves else 0.0
+        _pit_center_cache[as_of] = move
+        return move
+
     def _build_ctx(
         ticker: str, bars_list: list[OHLCVBar], asset_class: str
     ) -> MarketContext | None:
@@ -1629,7 +1867,20 @@ async def run_backtest(
         if len(bars_list) < 30:
             return None
         shock_ctx: dict[str, Any] | None = None
-        if _shock_active:
+        if _shock_active and point_in_time:
+            center_move = abs(_pit_center_move(bars_list[-1].timestamp.date()))
+            shock_ctx = {
+                "point_in_time": True,
+                "source": _shock_source,
+                "magnitude": 0.0,
+                "shocked_tickers": list(_shock_tickers),
+                "beneficiary_tickers": list(_beneficiary_tickers),
+                "victim_tickers": list(_victim_tickers),
+                "ticker_magnitudes": {
+                    t: d * center_move for t, d in _pit_directions.items()
+                },
+            }
+        elif _shock_active:
             shock_ctx = {
                 "source": _shock_source,
                 "magnitude": _shock_magnitude,
@@ -1655,6 +1906,27 @@ async def run_backtest(
             shock_context=shock_ctx,
             final_state=backtest_final_state,
         )
+
+    def _settle_fno(day: dt.date) -> None:
+        """Book every F&O trade exiting on ``day`` into Track 1 cash."""
+        nonlocal cash_track1, fno_capital_at_risk
+        newly_settled = [
+            ft for ft in fno_trades if ft.exit_date == day and ft.trade_id not in _settled_fno
+        ]
+        for ft in newly_settled:
+            cash_track1 += ft.pnl
+            fno_capital_at_risk = max(fno_capital_at_risk - ft.entry_cost, 0)
+            _settled_fno.add(ft.trade_id)
+
+            idx = ft.underlying
+            if ft.pnl < 0:
+                _idx_consec_losses[idx] = _idx_consec_losses.get(idx, 0) + 1
+                if _idx_consec_losses[idx] >= 3:
+                    _idx_cooldown_until[idx] = day + dt.timedelta(days=14)
+                elif _idx_consec_losses[idx] >= 2:
+                    _idx_cooldown_until[idx] = day + dt.timedelta(days=7)
+            else:
+                _idx_consec_losses[idx] = 0
 
     # Portfolio drawdown halt threshold (configurable via settings)
     _max_dd_halt = getattr(settings, "MAX_DRAWDOWN_PCT", 3.0)
@@ -1888,12 +2160,15 @@ async def run_backtest(
         for i in sorted(set(to_close), reverse=True):
             closed_equity.append(equity_positions.pop(i))
             t = closed_equity[-1]
-            cash_track2 += t.shares * (t.exit_price or t.entry_price)
+            cash_track2 += _equity_close_cash(t)
 
         if not open_new:
-            # Last 5 days: only manage existing, don't open new
+            # Last 5 days: only manage existing, don't open new. F&O
+            # trades opened earlier still settle here; before, any trade
+            # exiting in the last 5 days never reached cash or the curve.
+            _settle_fno(date)
             position_value = sum(
-                p.shares * date_eq_prices.get(p.signal.ticker, p.entry_price)
+                _equity_mark_value(p, date_eq_prices.get(p.signal.ticker, p.entry_price))
                 for p in equity_positions
             )
             equity_curve.append(cash_track1 + cash_track2 + position_value)
@@ -1995,14 +2270,14 @@ async def run_backtest(
                 lots = _compute_lots_from_risk(available_capital, stop_dist, multiplier, usd_rate)
                 notional_1lot = fut_entry_price * multiplier * usd_rate
                 margin_1lot = notional_1lot * margin_pct
-                total_margin = margin_1lot * lots
-                if total_margin > available_capital * MAX_PORTFOLIO_RISK_PCT:
-                    lots = max(
-                        1, int(available_capital * MAX_PORTFOLIO_RISK_PCT / max(margin_1lot, 1.0))
-                    )
-                    total_margin = margin_1lot * lots
+                lots = _cap_lots_by_budget(
+                    lots, margin_1lot, available_capital * MAX_PORTFOLIO_RISK_PCT
+                )
                 if lots < 1:
+                    # Risk or margin budget cannot carry one contract.
+                    signals_filtered += 1
                     continue
+                total_margin = margin_1lot * lots
 
                 spot_entry = price
                 peak_pnl = 0.0
@@ -2086,6 +2361,7 @@ async def run_backtest(
                     lots=lots,
                     multiplier=multiplier,
                     usd_rate=usd_rate,
+                    as_of=date,
                 )
                 pnl_usd -= fut_costs.total
                 cost_breakdown["commission_total"] += fut_costs.commission
@@ -2095,11 +2371,8 @@ async def run_backtest(
                 cost_breakdown["cost_total"] += fut_costs.total
                 cost_breakdown["cost_count"] += 1
 
-                realized_r = pnl_usd / max(risk_usd, 0.01)
-                # Defensive -1R cap — hard stop should enforce this in the sim loop
-                if realized_r < -1.0:
-                    pnl_usd = -risk_usd
-                    realized_r = -1.0
+                # Unclipped: a close beyond the stop is booked as the real loss.
+                realized_r = _realized_r(pnl_usd, risk_usd)
                 r_distribution["realized"].append(realized_r)
 
                 fno_capital_at_risk += total_margin
@@ -2142,6 +2415,8 @@ async def run_backtest(
                             "expected_r": round(decision.expected_r, 2),
                             "realized_r": round(realized_r, 2),
                             "exit_reason": exit_reason,
+                            "costs_usd": round(fut_costs.total, 2),
+                            "position": "long" if decision.direction == "LONG" else "short",
                             "conviction": round(decision.conviction, 3),
                             "rationale": decision.rationale,
                             "graph_intel": decision.graph_intel,
@@ -2187,20 +2462,20 @@ async def run_backtest(
                     continue
 
                 stop_dist_pts = entry_premium * 0.60
-                lots = _compute_lots_from_risk(
-                    available_capital, stop_dist_pts, multiplier, usd_rate
-                )
-                dte_scale = min(1.0, days_to_expiry / 5.0)
-                lots = max(1, int(lots * dte_scale))
                 cost_1lot = entry_premium * multiplier * usd_rate
-                total_cost = cost_1lot * lots
-                if total_cost > available_capital * MAX_PORTFOLIO_RISK_PCT:
-                    lots = max(
-                        1, int(available_capital * MAX_PORTFOLIO_RISK_PCT / max(cost_1lot, 1.0))
-                    )
-                    total_cost = cost_1lot * lots
+                lots = _option_lots(
+                    available_capital,
+                    stop_dist_pts,
+                    cost_1lot,
+                    multiplier,
+                    usd_rate,
+                    days_to_expiry,
+                )
                 if lots < 1:
+                    # Sizing says zero, or one lot exceeds the risk budget.
+                    signals_filtered += 1
                     continue
+                total_cost = cost_1lot * lots
 
                 spot_entry = price
                 peak_prem = entry_premium
@@ -2261,10 +2536,19 @@ async def run_backtest(
                     if exp_bars:
                         S_exit = exp_bars[-1].close
                         spot_exit = S_exit
-                        if opt_type == "CALL":
-                            exit_premium = max(S_exit - strike, 0)
+                        if allow_btst:
+                            # Held to expiry: intrinsic value.
+                            if opt_type == "CALL":
+                                exit_premium = max(S_exit - strike, 0)
+                            else:
+                                exit_premium = max(strike - S_exit, 0)
                         else:
-                            exit_premium = max(strike - S_exit, 0)
+                            # Closed before expiry: the option still has time
+                            # value. Pricing it at intrinsic understated exits.
+                            dte_left = max((expiry_date - sorted_dates[exit_idx]).days, 1)
+                            exit_premium = black_scholes(
+                                S_exit, strike, dte_left / 252.0, r_rate, sigma, opt_type
+                            )
 
                 pnl_usd = (exit_premium - entry_premium) * multiplier * usd_rate * lots
                 risk_usd = stop_dist_pts * multiplier * usd_rate * lots
@@ -2276,6 +2560,7 @@ async def run_backtest(
                     lots=lots,
                     multiplier=multiplier,
                     usd_rate=usd_rate,
+                    as_of=date,
                 )
                 pnl_usd -= opt_costs.total
                 cost_breakdown["commission_total"] += opt_costs.commission
@@ -2285,10 +2570,7 @@ async def run_backtest(
                 cost_breakdown["cost_total"] += opt_costs.total
                 cost_breakdown["cost_count"] += 1
 
-                realized_r = pnl_usd / max(risk_usd, 0.01)
-                if realized_r < -1.0:
-                    pnl_usd = -risk_usd
-                    realized_r = -1.0
+                realized_r = _realized_r(pnl_usd, risk_usd)
                 r_distribution["realized"].append(realized_r)
                 fno_capital_at_risk += total_cost
 
@@ -2332,6 +2614,10 @@ async def run_backtest(
                             "expected_r": round(decision.expected_r, 2),
                             "realized_r": round(realized_r, 2),
                             "exit_reason": exit_reason,
+                            "costs_usd": round(opt_costs.total, 2),
+                            # Bought premium: a put is a long put (bearish view).
+                            "position": "long",
+                            "view": "bearish" if opt_type == "PUT" else "bullish",
                             "conviction": round(decision.conviction, 3),
                             "rationale": decision.rationale,
                             "graph_intel": decision.graph_intel,
@@ -2366,41 +2652,48 @@ async def run_backtest(
 
                 r_rate = 0.05
                 sigma = max(rv, 0.12)
-                leg = decision.second_leg or {}
-                long_K = decision.strike or price
-                short_K = leg.get("strike", price * 1.03)
-                opt_type = leg.get("type", "CALL")
+                legs = _spread_legs(decision.direction, decision.strike, decision.second_leg)
+                if not legs:
+                    # Unknown structure: skip rather than invent a strike.
+                    signals_filtered += 1
+                    continue
 
-                spread_width = abs(short_K - long_K)
                 T_entry = days_to_expiry / 252.0
-                long_prem = black_scholes(price, long_K, T_entry, r_rate, sigma, opt_type)
-                short_prem = black_scholes(price, short_K, T_entry, r_rate, sigma, opt_type)
-                net_debit = max(long_prem - short_prem, spread_width * 0.10)
-
-                if net_debit < 0.5:
+                entry_value = _spread_value(legs, price, T_entry, r_rate, sigma)
+                # entry_value > 0: net debit paid; < 0: net credit received.
+                if abs(entry_value) < 0.5:
+                    continue
+                is_credit = entry_value < 0
+                max_loss_pts, max_profit_pts = _spread_bounds(legs, entry_value)
+                if max_loss_pts <= 0 or max_profit_pts <= 0:
                     continue
 
-                stop_dist_pts = net_debit * 0.60
-                lots = _compute_lots_from_risk(
-                    available_capital, stop_dist_pts, multiplier, usd_rate
+                # 1R = 60% of the defined max loss (for a debit spread that is
+                # 60% of the debit, as before). Profit target: 75% of max profit
+                # for debits, 50% of the credit for credits.
+                stop_dist_pts = max_loss_pts * 0.60
+                target_pts = max_profit_pts * (0.50 if is_credit else 0.75)
+                # Capital tied up per lot: the debit, or the margin on a credit
+                # (its max loss).
+                capital_pts = max_loss_pts if is_credit else entry_value
+                cost_1lot = capital_pts * multiplier * usd_rate
+                lots = _option_lots(
+                    available_capital,
+                    stop_dist_pts,
+                    cost_1lot,
+                    multiplier,
+                    usd_rate,
+                    days_to_expiry,
                 )
-                dte_scale = min(1.0, days_to_expiry / 5.0)
-                lots = max(1, int(lots * dte_scale))
-                cost_1lot = net_debit * multiplier * usd_rate
-                total_cost = cost_1lot * lots
-                if total_cost > available_capital * MAX_PORTFOLIO_RISK_PCT:
-                    lots = max(
-                        1, int(available_capital * MAX_PORTFOLIO_RISK_PCT / max(cost_1lot, 1.0))
-                    )
-                    total_cost = cost_1lot * lots
                 if lots < 1:
+                    signals_filtered += 1
                     continue
+                total_cost = cost_1lot * lots
 
-                max_profit_pts = spread_width - net_debit
                 spot_entry = price
-                peak_spread_val = net_debit
-                stop_spread_val = net_debit * 0.40
-                exit_spread_val = net_debit
+                peak_pnl_pts = 0.0
+                stop_pnl_pts = -stop_dist_pts
+                exit_value = entry_value
                 spot_exit = price
                 locked_pnl_pts = 0.0
                 qty_remaining = 1.0
@@ -2416,77 +2709,80 @@ async def run_backtest(
                     S_mid = check_bars[-1].close
                     dte_remaining = max((expiry_date - check_date).days, 0)
                     T_mid = max(dte_remaining, 1) / 252.0
+                    mid_value = _spread_value(legs, S_mid, T_mid, r_rate, sigma)
+                    pnl_pts_now = mid_value - entry_value
 
-                    lv = black_scholes(S_mid, long_K, T_mid, r_rate, sigma, opt_type)
-                    sv = black_scholes(S_mid, short_K, T_mid, r_rate, sigma, opt_type)
-                    mid_spread = max(lv - sv, 0.0)
-
-                    # Hard -1R stop: if spread value drops by stop_dist (60% of debit), exit
-                    loss_from_debit = net_debit - mid_spread
-                    if loss_from_debit >= stop_dist_pts:
-                        exit_spread_val = mid_spread
+                    # Stop: no clipping, the close is booked wherever it lands.
+                    if pnl_pts_now <= -stop_dist_pts:
+                        exit_value = mid_value
                         spot_exit = S_mid
-                        locked_pnl_pts += (mid_spread - net_debit) * qty_remaining
+                        locked_pnl_pts += pnl_pts_now * qty_remaining
                         qty_remaining = 0.0
                         actual_hold = check_idx - day_idx
                         exit_reason = "hard_1R_stop"
                         break
 
-                    profit_pct = (mid_spread - net_debit) / max(net_debit, 0.01)
-                    peak_spread_val = max(peak_spread_val, mid_spread)
+                    profit_frac = pnl_pts_now / max(max_loss_pts, 0.01)
+                    peak_pnl_pts = max(peak_pnl_pts, pnl_pts_now)
 
-                    if profit_pct >= 0.30:
-                        stop_spread_val = max(stop_spread_val, net_debit)
-                    if profit_pct >= 0.50 and qty_remaining > 0.75:
-                        locked_pnl_pts += (mid_spread - net_debit) * 0.50
+                    if profit_frac >= 0.30:
+                        stop_pnl_pts = max(stop_pnl_pts, 0.0)
+                    if profit_frac >= 0.50 and qty_remaining > 0.75:
+                        locked_pnl_pts += pnl_pts_now * 0.50
                         qty_remaining = 0.50
-                    if qty_remaining <= 0.50 and peak_spread_val > net_debit:
-                        stop_spread_val = max(
-                            stop_spread_val, net_debit + (peak_spread_val - net_debit) * 0.50
-                        )
-                    if mid_spread >= net_debit + max_profit_pts * 0.75:
-                        exit_spread_val = mid_spread
+                    if qty_remaining <= 0.50 and peak_pnl_pts > 0:
+                        stop_pnl_pts = max(stop_pnl_pts, peak_pnl_pts * 0.50)
+                    if pnl_pts_now >= target_pts:
+                        exit_value = mid_value
                         spot_exit = S_mid
-                        locked_pnl_pts += (mid_spread - net_debit) * qty_remaining
+                        locked_pnl_pts += pnl_pts_now * qty_remaining
                         qty_remaining = 0.0
                         actual_hold = check_idx - day_idx
                         exit_reason = "profit_target"
                         break
-                    if mid_spread <= stop_spread_val:
-                        exit_spread_val = mid_spread
+                    if pnl_pts_now <= stop_pnl_pts:
+                        exit_value = mid_value
                         spot_exit = S_mid
-                        locked_pnl_pts += (mid_spread - net_debit) * qty_remaining
+                        locked_pnl_pts += pnl_pts_now * qty_remaining
                         qty_remaining = 0.0
                         actual_hold = check_idx - day_idx
-                        exit_reason = (
-                            "trailing_stop" if stop_spread_val >= net_debit else "initial_stop"
-                        )
+                        exit_reason = "trailing_stop" if stop_pnl_pts >= 0 else "initial_stop"
                         break
                 else:
-                    exp_bars = _get_bars_up_to(
+                    last_bars = _get_bars_up_to(
                         index_data, idx_sym, sorted_dates[min(exit_idx, len(sorted_dates) - 1)]
                     )
-                    if exp_bars:
-                        S_exit = exp_bars[-1].close
+                    if last_bars:
+                        S_exit = last_bars[-1].close
                         spot_exit = S_exit
-                        if opt_type == "CALL":
-                            payoff = max(S_exit - long_K, 0) - max(S_exit - short_K, 0)
+                        if allow_btst:
+                            exit_value = _spread_payoff(legs, S_exit)
                         else:
-                            payoff = max(long_K - S_exit, 0) - max(short_K - S_exit, 0)
-                        exit_spread_val = payoff
-                        locked_pnl_pts += (payoff - net_debit) * qty_remaining
+                            dte_left = max((expiry_date - sorted_dates[exit_idx]).days, 1)
+                            exit_value = _spread_value(
+                                legs, S_exit, dte_left / 252.0, r_rate, sigma
+                            )
+                        locked_pnl_pts += (exit_value - entry_value) * qty_remaining
 
                 pnl_usd = locked_pnl_pts * multiplier * usd_rate * lots
                 risk_usd = stop_dist_pts * multiplier * usd_rate * lots
 
                 spr_costs = spread_costs(
                     underlying=idx_sym,
-                    net_debit=net_debit,
-                    exit_value=exit_spread_val,
+                    net_debit=abs(entry_value),
+                    exit_value=abs(exit_value),
                     lots=lots,
                     multiplier=multiplier,
                     usd_rate=usd_rate,
+                    as_of=date,
                 )
+                if len(legs) > 2:
+                    # spread_costs prices two legs; scale commission per leg.
+                    spr_costs = type(spr_costs)(
+                        commission=spr_costs.commission * len(legs) / 2,
+                        slippage_entry=spr_costs.slippage_entry,
+                        slippage_exit=spr_costs.slippage_exit,
+                    )
                 pnl_usd -= spr_costs.total
                 cost_breakdown["commission_total"] += spr_costs.commission
                 cost_breakdown["slippage_total"] += (
@@ -2495,14 +2791,14 @@ async def run_backtest(
                 cost_breakdown["cost_total"] += spr_costs.total
                 cost_breakdown["cost_count"] += 1
 
-                realized_r = pnl_usd / max(risk_usd, 0.01)
-                if realized_r < -1.0:
-                    pnl_usd = -risk_usd
-                    realized_r = -1.0
+                realized_r = _realized_r(pnl_usd, risk_usd)
                 r_distribution["realized"].append(realized_r)
                 fno_capital_at_risk += total_cost
 
                 actual_exit_date = sorted_dates[min(day_idx + actual_hold, len(sorted_dates) - 1)]
+                leg_txt = "/".join(
+                    f"{'+' if q > 0 else '-'}{K:.0f}{t[0]}" for K, t, q in legs
+                )
 
                 fno_trades.append(
                     FnOTrade(
@@ -2519,22 +2815,21 @@ async def run_backtest(
                         pnl_pct=round(pnl_usd / max(total_cost, 0.01) * 100, 2),
                         hold_days=actual_hold,
                         details={
-                            "contract": f"{future_name} {long_K:.0f}/{short_K:.0f} {opt_type[0]}E",
+                            "contract": f"{future_name} {leg_txt}",
                             "index_name": spec.get("name", ""),
                             "country": country,
                             "exchange": spec.get("exchange", ""),
-                            "opt_type": opt_type,
-                            "long_strike": round(long_K, 2),
-                            "short_strike": round(short_K, 2),
-                            "spread_width": round(spread_width, 2),
+                            "legs": [
+                                {"strike": round(K, 2), "type": t, "qty": q} for K, t, q in legs
+                            ],
+                            "position": "short_premium" if is_credit else "long_premium",
                             "lots": lots,
                             "multiplier": multiplier,
                             "currency": spec.get("currency", "USD"),
                             "trade_mode": trade_mode,
-                            "long_prem": round(long_prem, 2),
-                            "short_prem": round(short_prem, 2),
-                            "net_debit": round(net_debit, 2),
-                            "exit_spread_val": round(exit_spread_val, 2),
+                            "entry_value": round(entry_value, 2),
+                            "exit_value": round(exit_value, 2),
+                            "max_loss_pts": round(max_loss_pts, 2),
                             "max_profit_pts": round(max_profit_pts, 2),
                             "spot_entry": round(spot_entry, 2),
                             "spot_exit": round(spot_exit, 2),
@@ -2547,6 +2842,7 @@ async def run_backtest(
                             "expected_r": round(decision.expected_r, 2),
                             "realized_r": round(realized_r, 2),
                             "exit_reason": exit_reason,
+                            "costs_usd": round(spr_costs.total, 2),
                             "conviction": round(decision.conviction, 3),
                             "rationale": decision.rationale,
                             "graph_intel": decision.graph_intel,
@@ -2604,7 +2900,7 @@ async def run_backtest(
             # reserved and cannot be touched here.
             shares = compute_position_size(cash_track2, frac, price)
             if shares > 0 and price * shares < cash_track2 * 0.80:
-                cash_track2 -= shares * price
+                cash_track2 -= _equity_open_cash(shares, price)
                 # NB: the legacy kwargs `signal_id` / `action` / `confidence`
                 # are now read-only properties on TradeIntent. Constructing
                 # with them raises ValidationError (the bug that broke the
@@ -2661,7 +2957,7 @@ async def run_backtest(
         # class-specific functions from shared/cost_model.py.
         # These tracks only fire when shock_context provides routing
         # targets for non-equity asset classes.
-        if _shock_active and shock_context:
+        if _shock_active and shock_context and not point_in_time:
             from shared.contract_specs import (
                 COMMODITY_CONTRACT_SPECS,
                 RATE_CONTRACT_SPECS,
@@ -2680,11 +2976,8 @@ async def run_backtest(
             causal = shock_context.get("causal_intel", shock_context)
             _direction = "LONG" if causal.get("expected_direction") == "BULLISH" else "SHORT"
 
-            # Dedup: only allow one open simulated trade per target at a time
-            _sim_open_until: dict[str, dt.date] = getattr(
-                run_backtest, "_sim_open_until", {}
-            )
-            run_backtest._sim_open_until = _sim_open_until  # type: ignore[attr-defined]
+            # Dedup: only allow one open simulated trade per target at a time.
+            # Per-run state (was a function attribute that leaked across runs).
 
             def _sim_available(key: str, hold: int) -> bool:
                 if key in _sim_open_until and _sim_open_until[key] > date:
@@ -2734,6 +3027,7 @@ async def run_backtest(
                             "lots": round(fx_lots, 2),
                             "cost": round(fx_cost_val.total, 2),
                             "regime_key": "FX__SHOCK",
+                            "simulated": True,
                         },
                     )
                 )
@@ -2773,6 +3067,7 @@ async def run_backtest(
                             "lots": com_lots,
                             "cost": round(com_cost.total, 2),
                             "regime_key": "COMMODITY__SHOCK",
+                            "simulated": True,
                         },
                     )
                 )
@@ -2807,6 +3102,7 @@ async def run_backtest(
                             "notional": round(crypto_alloc, 2),
                             "cost": round(crypto_cost_val.total, 2),
                             "regime_key": "CRYPTO__SHOCK",
+                            "simulated": True,
                         },
                     )
                 )
@@ -2843,6 +3139,7 @@ async def run_backtest(
                             "shares": etf_shares,
                             "cost": round(etf_cost.total, 2),
                             "regime_key": "ETF__SHOCK",
+                            "simulated": True,
                         },
                     )
                 )
@@ -2881,48 +3178,42 @@ async def run_backtest(
                             "lots": rate_lots,
                             "cost": round(rate_cost_val.total, 2),
                             "regime_key": "RATES__SHOCK",
+                            "simulated": True,
                         },
                     )
                 )
 
         # ── Release F&O capital for settled trades ──
-        newly_settled = [
-            ft for ft in fno_trades if ft.exit_date == date and ft.trade_id not in _settled_fno
-        ]
-        for ft in newly_settled:
-            cash_track1 += ft.pnl
-            fno_capital_at_risk = max(fno_capital_at_risk - ft.entry_cost, 0)
-            _settled_fno.add(ft.trade_id)
-
-            idx = ft.underlying
-            if ft.pnl < 0:
-                _idx_consec_losses[idx] = _idx_consec_losses.get(idx, 0) + 1
-                if _idx_consec_losses[idx] >= 3:
-                    _idx_cooldown_until[idx] = date + dt.timedelta(days=14)
-                elif _idx_consec_losses[idx] >= 2:
-                    _idx_cooldown_until[idx] = date + dt.timedelta(days=7)
-            else:
-                _idx_consec_losses[idx] = 0
+        _settle_fno(date)
 
         position_value = sum(
-            p.shares * date_eq_prices.get(p.signal.ticker, p.entry_price) for p in equity_positions
+            _equity_mark_value(p, date_eq_prices.get(p.signal.ticker, p.entry_price))
+            for p in equity_positions
         )
         equity_curve.append(cash_track1 + cash_track2 + position_value)
         equity_dates.append(date.isoformat())
 
     # ── Close remaining equity positions ──
+    # At the last close inside the window. This used to take the last bar
+    # in the whole file, which can lie weeks past end_date (lookahead).
+    last_day = sorted_dates[-1]
     for pos in equity_positions:
-        ticker_bars = equity_data.get(pos.signal.ticker, [])
+        ticker_bars = _get_bars_up_to(equity_data, pos.signal.ticker, last_day)
         last_price = ticker_bars[-1].close if ticker_bars else pos.entry_price
-        _close_position(pos, last_price, sorted_dates[-1])
+        pos.exit_reason = pos.exit_reason or "window_end"
+        _close_position(pos, last_price, last_day)
         closed_equity.append(pos)
-        cash_track2 += pos.shares * last_price
+        cash_track2 += _equity_close_cash(pos)
+    equity_positions = []
+    _settle_fno(last_day)
 
     all_closed_equity = closed_equity
     all_fno = [t for t in fno_trades if t.exit_date is not None]
     total_fno_pnl = sum(t.pnl for t in all_fno)
-    # equity_curve already includes settled F&O PnL (added to cash on settlement)
-    final_equity = equity_curve[-1]
+    # The final point is the settled cash of both tracks, so it includes
+    # the costs of positions closed at window end.
+    final_equity = cash_track1 + cash_track2
+    equity_curve[-1] = final_equity
 
     total_trades = len(all_closed_equity) + len(all_fno)
     fno_winners = len([t for t in all_fno if t.pnl > 0])
@@ -3007,10 +3298,9 @@ async def run_backtest(
         "r_75th": round(float(np.percentile(realized_r, 75)), 2) if realized_r else 0.0,
         "r_25th": round(float(np.percentile(realized_r, 25)), 2) if realized_r else 0.0,
     }
-    eq_costs_total = sum(
-        equity_costs(t.entry_price, t.exit_price or t.entry_price, t.shares).total
-        for t in all_closed_equity
-    )
+    eq_costs_total = sum(t.costs_usd for t in all_closed_equity)
+    eq_commission = sum(t.commission_usd for t in all_closed_equity)
+    eq_slippage = sum(t.slippage_usd for t in all_closed_equity)
     fno_costs = cost_breakdown["cost_total"]
     result.extra_stats = {
         "fno_trades": len(all_fno),
@@ -3024,6 +3314,8 @@ async def run_backtest(
             "fno_slippage_usd": round(cost_breakdown["slippage_total"], 2),
             "fno_costs_usd": round(fno_costs, 2),
             "equity_costs_usd": round(eq_costs_total, 2),
+            "equity_commission_usd": round(eq_commission, 2),
+            "equity_slippage_usd": round(eq_slippage, 2),
             "total_costs_usd": round(fno_costs + eq_costs_total, 2),
             "cost_drag_pct": round((fno_costs + eq_costs_total) / max(initial_equity, 1) * 100, 3),
             "round_trip_count": cost_breakdown["cost_count"] + len(all_closed_equity),
