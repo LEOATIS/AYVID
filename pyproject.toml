@@ -72,6 +72,8 @@ dependencies = [
 [project.optional-dependencies]
 feature-store = ["hopsworks", "hsfs"]
 dev = ["pytest", "pytest-asyncio", "ruff", "import-linter>=2.0,<3"]
+# Claude MCP connector (integrations/mcp_server). Optional: the backend never imports it.
+mcp = ["mcp>=1.10,<3"]
 
 [project.scripts]
 ayvid = "cli.app:app"
@@ -89,6 +91,7 @@ include = [
     "execution_engine*",
     "backtesting*",
     "cli*",
+    "integrations*",
 ]
 exclude = [
     "frontend*",

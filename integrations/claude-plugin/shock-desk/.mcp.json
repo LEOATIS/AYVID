@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "ayvid": {
+      "type": "http",
+      "url": "${user_config.ayvid_mcp_url}",
+      "headers": {
+        "Authorization": "Bearer ${user_config.ayvid_mcp_token}"
+      }
+    }
+  }
+}
