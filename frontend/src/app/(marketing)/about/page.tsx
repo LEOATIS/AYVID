@@ -2,14 +2,14 @@ import Link from "next/link";
 
 export const metadata = {
   title: "About",
-  description: "Why AYVID exists, who builds it, and exactly what the product does and does not do.",
+  description: "Why AYVID exists, who builds it, and what the product does and doesn't do.",
 };
 
 const FOUNDER_FACTS = [
   { k: "Builds AYVID", v: "SEC filing ingestion, the calculation engine, the supply-chain graph, the FastAPI backend, the Next.js workspace and the backtester." },
-  { k: "Mercedes-Benz R&D India", v: "Software Engineer Apprentice, 2026–." },
-  { k: "EXO Drones", v: "C++ / ROS 2 middleware for GPS-denied navigation under 5 ms, a hardware-in-the-loop test suite that caught 40+ regressions, TensorRT INT8 YOLOv8 at 30+ FPS on edge hardware." },
-  { k: "IEEE DataPort", v: "PySpark pipelines over 2+ PB of research data at 99.9% uptime." },
+  { k: "Mercedes-Benz R&D India", v: "Software Engineer Apprentice since 2026." },
+  { k: "EXO Drones", v: "C++ and ROS 2 middleware for GPS-denied navigation in under 5 ms, a hardware-in-the-loop test suite that caught more than 40 regressions, and TensorRT INT8 YOLOv8 running at over 30 FPS on edge hardware." },
+  { k: "IEEE DataPort", v: "PySpark pipelines over more than 2 PB of research data at 99.9% uptime." },
   { k: "Education", v: "B.E. Computer Science, BMS College of Engineering, Bengaluru (9.38 / 10)." },
 ];
 
@@ -23,9 +23,9 @@ export default function AboutPage() {
             Financial research that shows its work.
           </h1>
           <p className="lede mt-7">
-            AYVID is an evidence-first research workspace. Ask what a shock means for a company, and it answers with
-            numbers calculated from SEC filings, every sentence linked to its source, and a map of who else is exposed
-            one, two and three steps down the supply chain.
+            AYVID is a research workspace built around evidence. Ask what a shock means for a company and you get
+            numbers calculated from SEC filings, a source link on every sentence, and a map of who else is exposed up to
+            three steps along the supply chain.
           </p>
         </div>
       </section>
@@ -34,23 +34,24 @@ export default function AboutPage() {
         <div className="container-page section-y grid grid-cols-1 gap-12 md:grid-cols-12">
           <div className="md:col-span-4">
             <p className="eyebrow">Why we built it</p>
-            <h2 className="font-display display-2 mt-3 text-fg">AI writes well. It should not do the arithmetic.</h2>
+            <h2 className="font-display display-2 mt-3 text-fg">Language models write well. They shouldn&apos;t do the arithmetic.</h2>
           </div>
           <div className="md:col-span-7 md:col-start-6">
             <div className="prose-body max-w-prose">
               <p>
-                General AI assistants are fluent and wrong in the ways that matter in finance: mixed periods, GAAP blended
-                with non-GAAP, numbers with no link back to a filing. Analysts end up re-checking everything.
+                General AI assistants write fluently and still get wrong the things that matter in finance. They mix
+                periods, blend GAAP with non-GAAP, and quote numbers with no link back to a filing, so analysts end up
+                re-checking everything.
               </p>
               <p>
-                AYVID separates language from arithmetic. Code calculates every ratio from the standardised accounting
-                data companies file with the SEC and from live daily prices. Gemini only words facts that are already
-                verified, and an automatic check rejects any number it did not get from the code.
+                AYVID keeps language and arithmetic apart. Code calculates every ratio from the standardised accounting
+                data companies file with the SEC and from live daily prices. Gemini only puts verified facts into words,
+                and an automatic check rejects any number that didn&apos;t come from the code.
               </p>
               <p>
-                The second idea is where the edge is. A headline is priced in minutes; the companies two or three steps
-                away, the suppliers, customers and substitutes, reprice over weeks or quarters. AYVID walks that graph
-                explicitly and says whether each link came from a filing or is an estimate.
+                The second idea is where the edge comes from. Markets price a headline within minutes, but the
+                suppliers, customers and substitutes two or three steps away can take weeks or quarters to reprice.
+                AYVID walks that graph explicitly and marks whether each link comes from a filing or is an estimate.
               </p>
             </div>
           </div>
@@ -66,9 +67,9 @@ export default function AboutPage() {
           </div>
           <div className="md:col-span-7 md:col-start-6">
             <p className="prose-body max-w-prose">
-              I build systems where a wrong number has a real cost. Autonomous drones taught me to isolate faults and
-              never trust a single component under stress, which is why AYVID keeps the AI away from the numbers and
-              runs its risk watchdog as a separate C++ process.
+              I build systems where a wrong number costs something real. Working on autonomous drones taught me to
+              isolate faults and never trust a single component under stress. That&apos;s why AYVID keeps the AI away
+              from the numbers and runs its risk watchdog as a separate C++ process.
             </p>
             <dl className="mt-8 divide-y divide-[hsl(var(--border))] border-y border-app">
               {FOUNDER_FACTS.map((f) => (
@@ -79,7 +80,7 @@ export default function AboutPage() {
               ))}
             </dl>
             <p className="mt-6 text-[14px] text-muted">
-              Hiring: a quantitative / ML research co-founder to own validation and filing extraction.{" "}
+              Hiring: a quantitative or ML research co-founder to own validation and filing extraction.{" "}
               <a href="mailto:people@ayvid.ai" className="text-fg underline">people@ayvid.ai</a>
             </p>
           </div>
@@ -101,8 +102,9 @@ export default function AboutPage() {
               </p>
               <p>
                 The Shock Lab replays 20 historical shocks through the supply-chain graph to test whether it finds the
-                right companies. It runs paper only (PAPER_TRADING=true, AUTO_EXECUTE=false), and we publish the
-                result with its limits: the windows were chosen in hindsight, so it validates the graph, not alpha.
+                right companies. It runs on paper only (PAPER_TRADING=true, AUTO_EXECUTE=false). We publish the result
+                with its limits: the windows were chosen in hindsight, so it tests the graph and says nothing about
+                alpha.
               </p>
               <p>
                 AYVID is not a registered investment adviser, and nothing on this site is investment advice.

@@ -9,14 +9,18 @@ research workspace and console.
 
 ### Studio (public site: `/`, `/approach`, `/about`, `/notes`, `/contact`, 404)
 
-A white-slate studio around a real-time field of glass and matte spheres (Three.js,
-`components/marketing/studio/fieldScene.ts`). On the home page the field tells the
-product's story as you scroll: a calm market, a shock that drops it, the evidence
-settling into the A of the logo, then release. The palette moves with it: cobalt,
-then volt-lime, then rose-pink, and the background gradient follows.
+A white-slate studio. The home page opens on deep navy with a real-time market surface
+(Three.js, `components/marketing/studio/fieldScene.ts`): a halftone field of points that
+tells the product's story as you scroll. The surface breathes like a quiet market, gives
+way where a shock lands and sends ripples outward (rose), stills while the exposure graph
+draws itself one, two and three steps out from the shock (lime pulses, ticker labels),
+and finally flattens into one rising trend line. The rest of the page slides up over it
+on a light sheet (`.studio-paper`).
 
-- Always light. Glass chrome (`.studio-pill`, `.studio-glass-btn`, `.studio-card`),
-  Raleway display, JetBrains Mono labels in `[ brackets ]`, a dark rounded footer.
+- Light everywhere except the home story (`.studio-story`), which uses light type on navy
+  and one lime call to action. Glass chrome (`.studio-pill`, `.studio-glass-btn`,
+  `.studio-card`), Raleway display, JetBrains Mono labels in `[ brackets ]`, a dark
+  rounded footer.
 - Motion: a one-off loader per session, 1.5s blur-up reveals, a weighty wheel glide.
   All of it switches off for `prefers-reduced-motion`, and the page works without
   WebGL or JavaScript.
@@ -46,8 +50,8 @@ customers, quotes or figures.
 | `--neg` | #E0294A | #FF4D6D | triggered / refusal / negative change |
 | `--warn` | #C07A06 | #F2A93B | STALE, DEGRADED, UNKNOWN |
 
-Studio story palettes (home page only): cobalt `#ECEFFF #A8C1FF #2F69FF #0A33BF`,
-volt-lime `#FBFFE2 #EFFE69 #E1FC03 #B1E200`, rose-pink `#FFF5F4 #FFECEB #FFA6B3 #FF4D6D`.
+Home story (navy): background `#020820` to `#0E2AC5` with a `#2F69FF` glow; surface points
+`#2F69FF` to `#F5F7FB`; shock `#FF4D6D`; exposure pulses and the call to action `#D7FF5A`.
 
 Semantic colour is always paired with a text label (never colour alone).
 

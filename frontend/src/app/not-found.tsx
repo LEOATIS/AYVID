@@ -17,7 +17,7 @@ export default function NotFound() {
           <p className="studio-label">[ 404 ]</p>
           <h1 className="studio-h1 mt-6 max-w-[16ch]">No evidence for this page.</h1>
           <p className="studio-body mt-7 max-w-[52ch]">
-            The address may be mistyped, or the page has moved. Everything else is cited to a source.
+            The address may be mistyped, or the page may have moved.
           </p>
           <div className="mt-10 flex flex-wrap gap-2.5">
             <Link href="/" className="studio-pill studio-pill-solid group">

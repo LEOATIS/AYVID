@@ -4,7 +4,7 @@ import { CORE_QUERY, MARGIN_QUERY, OUTAGE_QUERY, researchHref } from "@/lib/quer
 export const metadata = {
   title: "Research notes",
   description:
-    "Notes from AYVID on supply-shock propagation, cited financial research and historical shock validation — each one runnable in the workspace.",
+    "Notes from AYVID on how supply shocks spread, cited financial research and testing against past shocks. You can run each one in the workspace.",
 };
 
 const NOTES: { date: string; tag: string; title: string; teaser: string; href: string; cta: string }[] = [
@@ -13,36 +13,36 @@ const NOTES: { date: string; tag: string; title: string; teaser: string; href: s
     tag: "Live case",
     title: "A Microsoft cloud outage, two steps out.",
     teaser:
-      "When Azure and Microsoft 365 go down, the first-order story is Microsoft. The second-order story is who absorbs the shock: Google Cloud and AWS as substitutes, Datadog and Cloudflare for independent resilience, CrowdStrike and Palo Alto Networks as CISOs rethink bundled security. Each link carries its timing and what would prove it wrong.",
+      "When Azure and Microsoft 365 go down, the obvious story is Microsoft. The next question is who picks up the slack: Google Cloud and AWS as substitutes, Datadog and Cloudflare for independent resilience, and CrowdStrike and Palo Alto Networks as security teams rethink bundled tools. Each link comes with its timing and what would prove it wrong.",
     href: researchHref(OUTAGE_QUERY),
-    cta: "Run live in workspace",
+    cta: "Run it in the workspace",
   },
   {
     date: "2026 · Nov",
     tag: "Validation",
-    title: "Why a naive backtest loses 99.98% and a graph-filtered one does not.",
+    title: "A naive backtest lost 99.98%. The graph-filtered one made 33%.",
     teaser:
-      "Trading every ticker every day on technicals lost 99.98% over eight years, mostly to costs. The same engine, trading only companies the graph surfaced inside 20 named shock windows, returned +33.43% compounded with a 63.7% win rate. The windows were chosen in hindsight: this validates the graph, not alpha.",
+      "Trading every ticker every day on technicals lost 99.98% over eight years, mostly to costs. The same engine, trading only the companies the graph surfaced inside 20 named shock windows, returned +33.43% compounded with a 63.7% win rate. We chose the windows in hindsight, so this tests the graph and says nothing about alpha.",
     href: "/console/live-shock?demo=1",
     cta: "Inspect the Shock Lab",
   },
   {
     date: "2026 · Oct",
     tag: "Graph",
-    title: "What a multi-hop supply-chain graph actually buys you.",
+    title: "What a supply-chain graph shows that a headline doesn't.",
     teaser:
-      "A TSMC packaging squeeze is priced into TSMC in minutes. NVIDIA's gross margin, Broadcom's custom chips and the hyperscalers that buy them reprice over weeks. The graph makes those second- and third-order links explicit, and labels each one as filing-extracted or estimated.",
+      "The market prices a TSMC packaging squeeze into TSMC within minutes. NVIDIA's gross margin, Broadcom's custom chips and the hyperscalers that buy them take weeks to reprice. The graph spells out those links two and three steps away and labels each one as taken from a filing or estimated.",
     href: researchHref(CORE_QUERY),
-    cta: "Run live in workspace",
+    cta: "Run it in the workspace",
   },
   {
     date: "2026 · Oct",
     tag: "Method",
     title: "Models never write the numbers.",
     teaser:
-      "Every figure in an AYVID answer is calculated in code from SEC filings and live prices. Gemini only words verified facts in a fixed JSON format, and an automatic check rejects any sentence that cites an unknown source or adds a number the code did not produce.",
+      "Every figure in an AYVID answer is calculated in code from SEC filings and live prices. Gemini only puts verified facts into words, in a fixed JSON format, and an automatic check rejects any sentence that cites an unknown source or adds a number the code didn't produce.",
     href: researchHref(MARGIN_QUERY),
-    cta: "Run live in workspace",
+    cta: "Run it in the workspace",
   },
 ];
 

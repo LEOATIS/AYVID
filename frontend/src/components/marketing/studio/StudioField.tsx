@@ -24,7 +24,7 @@ function readProgress(sections: HTMLElement[]): number {
 }
 
 /**
- * The home page's stage: fixed gradient, the WebGL sphere field, and the
+ * The home page's stage: fixed gradient, the WebGL market surface, and the
  * pre-roll loader. The story sections themselves are server-rendered in
  * the page and marked with data-studio-section.
  */
@@ -46,7 +46,8 @@ export function StudioField() {
       raf = 0;
       const p = readProgress(sections);
       control.current.progress = p;
-      setStage(p > 3.6 ? 3 : p > 1.55 ? 2 : p > 0.7 ? 1 : 0);
+      // Stage 3 is the light page; it switches only once that page covers the screen.
+      setStage(p > 4.05 ? 3 : p > 1.55 ? 2 : p > 0.7 ? 1 : 0);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -61,7 +62,7 @@ export function StudioField() {
     };
   }, []);
 
-  // Pointer → normalised device coordinates for the repel force.
+  // Pointer → normalised device coordinates for the lens and parallax.
   useEffect(() => {
     const p = pointer.current;
     const onMove = (e: PointerEvent) => {
@@ -76,7 +77,7 @@ export function StudioField() {
       if (!e.relatedTarget) park();
     };
     const down = () => (p.isDown = true);
-    // A finger lifts off the glass: stop repelling from where it was.
+    // A finger lifts off the glass: drop the lens where it was.
     const up = (e: PointerEvent) => {
       p.isDown = false;
       if (e.pointerType !== "mouse") park();
@@ -189,7 +190,11 @@ export function StudioField() {
 
   return (
     <>
-      <div className="studio-bg" data-stage={stage} aria-hidden />
+      <div className="studio-bg studio-bg-story" data-stage={stage} aria-hidden>
+        <i className="studio-bg-layer" data-layer="1" />
+        <i className="studio-bg-layer" data-layer="2" />
+        <i className="studio-bg-layer" data-layer="3" />
+      </div>
       <div ref={containerRef} className="studio-canvas" aria-hidden>
         <canvas ref={canvasRef} />
       </div>

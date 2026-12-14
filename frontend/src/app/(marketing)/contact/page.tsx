@@ -15,12 +15,12 @@ const CONTACTS: { audience: string; email: string; description: string }[] = [
   {
     audience: "Investors",
     email: "yc@ayvid.ai",
-    description: "Partner and investor conversations. Ask for access and you'll have the workspace password the same day.",
+    description: "For partners and investors. Ask for access and you'll get the workspace password the same day.",
   },
   {
     audience: "Join us",
     email: "people@ayvid.ai",
-    description: "We're looking for a quantitative / ML research co-founder and engineers who care about getting numbers right.",
+    description: "We're looking for a quantitative or ML research co-founder, and for engineers who care about getting numbers right.",
   },
 ];
 
@@ -32,7 +32,7 @@ export default function ContactPage() {
           <p className="eyebrow">Contact</p>
           <h1 className="font-display display-1 mt-6 max-w-[18ch] text-fg">Talk to the person who built it.</h1>
           <p className="lede mt-7">
-            AYVID is founder-led. Email directly and you&rsquo;ll get a reply from me, usually the same day.
+            Email me directly and I&rsquo;ll reply myself, usually the same day.
           </p>
         </div>
       </section>
@@ -50,12 +50,6 @@ export default function ContactPage() {
               </li>
             ))}
           </ul>
-          <p className="mt-6 text-[14px] text-muted">
-            Code:{" "}
-            <a href="https://github.com/LEOATIS/AYVID" className="text-fg underline" rel="noopener noreferrer" target="_blank">
-              github.com/LEOATIS/AYVID
-            </a>
-          </p>
         </div>
       </section>
 

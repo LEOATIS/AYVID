@@ -8,7 +8,6 @@ const SECTIONS: { title: string; description: string; links: { href: string; lab
     description: "Markdown sources committed to the repo.",
     links: [
       { href: "/api/v1/live/system-status", label: "Live system status JSON" },
-      { href: "https://github.com/", label: "Repository (GitHub)" },
     ],
   },
   {

@@ -1693,9 +1693,22 @@ html.dark .wordmark-on-dark,
     background: radial-gradient(circle at center, #ffffff 0%, #ecefff 35%, #c2d1ff 100%);
     transition: background 1.2s cubic-bezier(0.65, 0, 0.35, 1);
   }
-  .studio-bg[data-stage="1"] { background: radial-gradient(circle at center, #ffffff 0%, #fbffe5 38%, #e8ff9c 100%); }
-  .studio-bg[data-stage="2"] { background: radial-gradient(circle at center, #ffffff 0%, #fff0f1 38%, #ffd1d5 100%); }
-  .studio-bg[data-stage="3"] { background: radial-gradient(circle at 50% 20%, #ffffff 0%, #f3f6ff 45%, #dfe7ff 100%); }
+  /* Home page: the market story sits on deep navy; the stage layers
+     crossfade (gradients can't transition) and layer 3 is the light page. */
+  .studio-bg-story { background: radial-gradient(120% 85% at 50% 108%, #2f69ff 0%, #0e2ac5 26%, #071a78 50%, #040c3a 74%, #020820 100%); }
+  .studio-bg-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.2s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .studio-bg-layer[data-layer="1"] { background: radial-gradient(110% 80% at 26% 62%, #6a1a4c 0%, #2b1157 30%, #0a0f3f 58%, #02051a 100%); }
+  .studio-bg-layer[data-layer="2"] { background: radial-gradient(120% 90% at 50% 45%, #1238c9 0%, #08217f 32%, #040d3c 66%, #020617 100%); }
+  .studio-bg-layer[data-layer="3"] { background: radial-gradient(circle at 50% 20%, #ffffff 0%, #f3f6ff 45%, #dfe7ff 100%); }
+  .studio-bg-story[data-stage="1"] > [data-layer="1"],
+  .studio-bg-story[data-stage="2"] > [data-layer="1"],
+  .studio-bg-story[data-stage="2"] > [data-layer="2"],
+  .studio-bg-story[data-stage="3"] > [data-layer] { opacity: 1; }
   .studio-bg-quiet { background: radial-gradient(circle at 50% 0%, #ffffff 0%, #f3f6ff 40%, #dbe4ff 100%); }
 
   .studio-canvas {
@@ -1905,7 +1918,7 @@ html.dark .wordmark-on-dark,
     align-items: center;
     justify-content: center;
     gap: 26px;
-    background: radial-gradient(circle at 50% 42%, #ffffff 0%, #eef2ff 45%, #dbe4ff 100%);
+    background: radial-gradient(120% 85% at 50% 108%, #2f69ff 0%, #0e2ac5 26%, #071a78 50%, #040c3a 74%, #020820 100%);
     transition: opacity 0.55s cubic-bezier(0.65, 0, 0.35, 1);
   }
   html[data-intro="pending"] .studio-loader,
@@ -1920,20 +1933,20 @@ html.dark .wordmark-on-dark,
     font-size: 10px;
     letter-spacing: 0.28em;
     text-transform: uppercase;
-    color: #6b7bb5;
+    color: rgb(245 247 251 / 0.62);
   }
   .studio-loader-track {
     width: clamp(180px, 32vw, 280px);
     height: 2px;
     border-radius: 99px;
-    background: rgba(14, 42, 197, 0.14);
+    background: rgb(255 255 255 / 0.12);
     overflow: hidden;
   }
   .studio-loader-fill {
     height: 100%;
     border-radius: 99px;
-    background: linear-gradient(90deg, #5175ff 0%, #0e2ac5 100%);
-    box-shadow: 0 0 14px rgba(47, 105, 255, 0.55);
+    background: linear-gradient(90deg, #8aa4ff 0%, #d7ff5a 100%);
+    box-shadow: 0 0 14px rgba(215, 255, 90, 0.45);
     transition: width 0.45s var(--studio-ease);
   }
   .studio-loader-count {
@@ -1941,7 +1954,7 @@ html.dark .wordmark-on-dark,
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.1em;
-    color: #0e2ac5;
+    color: #f5f7fb;
     font-variant-numeric: tabular-nums;
   }
 
@@ -2017,7 +2030,7 @@ html.dark .wordmark-on-dark,
 
   @media (prefers-reduced-motion: reduce) {
     .studio-marquee-track, .studio-pulse, .studio-loader > * { animation: none; }
-    .intro, .reveal-in, .studio-bg, .clip-pill { transition: none; }
+    .intro, .reveal-in, .studio-bg, .studio-bg-layer, .clip-pill { transition: none; }
   }
 }
 
@@ -2065,4 +2078,103 @@ html.dark .wordmark-on-dark,
     color: #0a0a0a;
   }
   .studio .btn-ghost:hover { background: rgb(255 255 255 / 0.65); border-color: rgb(255 255 255 / 0.95); }
+}
+
+/* The home page's market story: light type on deep navy, with a lime accent.
+   The rest of the page slides up over it on .studio-paper. */
+@layer components {
+  html:has(.studio-story),
+  html:has(.studio-story) body { background: #020820; }
+
+  .studio-story {
+    --studio-ink: #f5f7fb;
+    color: var(--studio-ink);
+  }
+  .studio-story .studio-label { color: #a9bcff; }
+  .studio-story .studio-body { color: rgb(245 247 251 / 0.74); }
+  .studio-story .studio-muted { color: rgb(245 247 251 / 0.5); }
+  .studio-story .studio-card {
+    background: linear-gradient(to bottom, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.06) 60%, rgb(255 255 255 / 0.02));
+    box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.7);
+  }
+  .studio-story .studio-card-inner { background: rgb(6 12 46 / 0.5); }
+  .studio-story .studio-card-inner::before {
+    background: linear-gradient(to right, transparent, rgb(255 255 255 / 0.35), transparent);
+  }
+  .studio-story .studio-pill {
+    color: #f5f7fb;
+    background: rgb(255 255 255 / 0.07);
+    border-color: rgb(255 255 255 / 0.14);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 10px 30px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Lime call to action, the one bright accent on the dark story. */
+  .studio-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 0.75rem 0.7rem 1.25rem;
+    border-radius: 9999px;
+    background: #d7ff5a;
+    color: #0a0a0a;
+    font-weight: 600;
+    font-size: 14px;
+    white-space: nowrap;
+    box-shadow: 0 10px 34px -10px rgba(215, 255, 90, 0.55);
+    transition: background-color 0.3s, transform 0.4s var(--studio-ease);
+  }
+  .studio-cta:hover { background: #e6ff8f; transform: translateY(-1px); }
+  .studio-cta .studio-cta-orb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 9999px;
+    background: #0a0a0a;
+    color: #d7ff5a;
+  }
+  .studio-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.2rem;
+    border-radius: 9999px;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    color: #f5f7fb;
+    font-weight: 500;
+    font-size: 14px;
+    white-space: nowrap;
+    transition: background-color 0.3s, border-color 0.3s;
+  }
+  .studio-ghost:hover { background: rgb(255 255 255 / 0.08); border-color: rgb(255 255 255 / 0.4); }
+
+  /* Header over the dark story (the class arrives on mount; :has covers first paint). */
+  .studio-logo-dark { display: none; }
+  .studio-header.is-dark .studio-logo-light,
+  .marketing-shell:has(.studio-story) .studio-header:not(.is-scrolled) .studio-logo-light { display: none; }
+  .studio-header.is-dark .studio-logo-dark,
+  .marketing-shell:has(.studio-story) .studio-header:not(.is-scrolled) .studio-logo-dark { display: block; }
+  .studio-header.is-dark .studio-navlink,
+  .marketing-shell:has(.studio-story) .studio-header:not(.is-scrolled) .studio-navlink { color: #f5f7fb; }
+  .studio-header.is-dark .studio-pill,
+  .studio-header.is-dark .studio-glass-btn,
+  .marketing-shell:has(.studio-story) .studio-header:not(.is-scrolled) .studio-pill,
+  .marketing-shell:has(.studio-story) .studio-header:not(.is-scrolled) .studio-glass-btn {
+    color: #f5f7fb;
+    background: rgb(255 255 255 / 0.07);
+    border-color: rgb(255 255 255 / 0.16);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 8px 30px rgba(0, 0, 0, 0.2);
+  }
+
+  /* The light page that slides up over the story. */
+  .studio-paper {
+    position: relative;
+    z-index: 10;
+    padding-top: 6rem;
+    border-radius: 2.5rem 2.5rem 0 0;
+    background: linear-gradient(180deg, #f7fafc 0%, #f1f4ff 45%, #e6ecff 100%);
+    box-shadow: 0 -40px 90px -30px rgba(2, 8, 32, 0.75);
+  }
+  @media (min-width: 768px) { .studio-paper { padding-top: 8rem; border-radius: 4rem 4rem 0 0; } }
 }

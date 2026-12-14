@@ -3,7 +3,7 @@ import Link from "next/link";
 export const metadata = {
   title: "Approach",
   description:
-    "The methodology behind AYVID: deterministic accounting from SEC filings, multi-hop supply-chain propagation, and the historical shock validation.",
+    "How AYVID works: accounting calculated in code from SEC filings, shocks traced along the supply chain, and a test of the graph against past shocks.",
 };
 
 export default function ApproachPage() {
@@ -12,41 +12,41 @@ export default function ApproachPage() {
       <PageHeader
         eyebrow="Methodology"
         title="How AYVID turns a shock into a cited answer."
-        lede="Three parts: calculate every number from the filing, trace who else is exposed, and test the graph against history. Each part is built so a reader can check it."
+        lede="It calculates every number from the filing, traces who else is exposed, and tests the graph against history. You can check each of those steps yourself."
       />
 
       <SectionTwoCol
         eyebrow="Part 1 · Accounting from the filing"
-        title="Code calculates. The model only words."
+        title="Code does the maths. The model writes the sentences."
         body={[
-          "Income statement, balance sheet and cash flow come live from SEC EDGAR's standardised accounting data (XBRL), each value tied to its filing and accession number. Margins, growth, free cash flow, volatility and drawdown are calculated in Python; period, currency and scale mismatches are refused rather than blended.",
-          "Every sentence in an answer is labelled as a reported fact (RPT), a calculation (CALC), a management statement (MGMT), an interpretation (INTERP) or a hypothesis (HYP). A claim that cannot be cited is removed before you see it.",
+          "The income statement, balance sheet and cash flow come live from SEC EDGAR's standardised accounting data (XBRL), and each value is tied to its filing and accession number. Python calculates margins, growth, free cash flow, volatility and drawdown. If two inputs differ in period, currency or scale, the calculation stops instead of blending them.",
+          "Every sentence in an answer carries a label: reported fact (RPT), calculation (CALC), management statement (MGMT), interpretation (INTERP) or hypothesis (HYP). Claims that can't be cited are removed before you see the answer.",
         ]}
         rightTitle="Where Gemini fits"
-        rightBody="Gemini 4 writes the summary in a fixed JSON format from facts the code has already verified: Hydrogen for most answers, Argon for multi-hop shocks, Carbon for reading long 10-K filings. Any number it adds is rejected."
+        rightBody="Gemini 4 writes the summary in a fixed JSON format, using only facts the code has already verified. Hydrogen handles most answers, Argon the multi-step shocks, and Carbon the long 10-K filings. If it adds a number of its own, the answer is rejected."
       />
 
       <SectionTwoCol
-        eyebrow="Part 2 · Multi-hop propagation"
-        title="From the headline to the second and third order."
+        eyebrow="Part 2 · Following the shock"
+        title="From the headline to the companies two and three steps away."
         body={[
-          "Supply shock: a TSMC advanced-packaging squeeze reaches NVIDIA's gross margin, then Broadcom's custom chips and the hyperscalers that buy them.",
-          "Incident: a Microsoft Azure and Microsoft 365 outage pushes customers to hedge with Google Cloud and AWS, and raises demand for independent observability (Datadog, Cloudflare) and security (CrowdStrike, Palo Alto Networks).",
-          "Each link is ranked by how much one company depends on the other, says whether it was extracted from a filing or is an estimate, and states when the effect should show (1–5 days, then 30–90 days) and what would prove it wrong.",
+          "Take a supply shock. A squeeze on TSMC's advanced packaging reaches NVIDIA's gross margin first, then Broadcom's custom chips and the hyperscalers that buy them.",
+          "Or an incident. A Microsoft Azure and Microsoft 365 outage pushes customers to hedge with Google Cloud and AWS, and lifts demand for independent monitoring (Datadog, Cloudflare) and security (CrowdStrike, Palo Alto Networks).",
+          "Each link is ranked by how much one company depends on the other. It says whether it came from a filing or is an estimate, when the effect should show up (1 to 5 days, then 30 to 90 days), and what would prove it wrong.",
         ]}
         rightTitle="Built for doubt"
-        rightBody="Estimated links are labelled as estimates. Missing data reads unknown, never zero. A saved thesis re-checks the conditions that would break it on every new filing and price."
+        rightBody="Estimated links are labelled as estimates, and missing data shows as unknown instead of zero. A saved thesis re-checks the conditions that would break it whenever a new filing or price arrives."
       />
 
       <SectionTwoCol
         eyebrow="Part 3 · Historical validation"
-        title="Eight years, 20 shocks, honest costs."
+        title="20 shocks over eight years, with realistic costs."
         body={[
-          "The Shock Lab replays 20 named shocks from 2018 to 2025 with modelled IBKR commissions and slippage. Trading only the companies the graph surfaced, inside each shock window, returned +33.43% compounded over 1,392 trades (63.7% win rate; best window +23.81% in the 2023 SVB crisis).",
-          "The same engine trading every ticker daily on technicals, before risk gates, lost 99.98% over 16,168 trades, mostly to costs. With risk gates on, it refuses to trade at all. The windows were chosen in hindsight, so this validates the graph and the cost model, not alpha. A blind out-of-sample test is next on the roadmap.",
+          "The Shock Lab replays 20 named shocks from 2018 to 2025 with modelled IBKR commissions and slippage. Trading only the companies the graph surfaced, inside each shock window, returned +33.43% compounded over 1,392 trades, with a 63.7% win rate. The best window was +23.81%, in the 2023 SVB crisis.",
+          "The same engine trading every ticker every day on technicals, before risk limits, lost 99.98% over 16,168 trades, mostly to costs. With the risk limits on, it won't trade at all. We chose the windows in hindsight, so this tests the graph and the cost model and says nothing about alpha. A blind out-of-sample test is next on the roadmap.",
         ]}
         rightTitle="Fault isolation"
-        rightBody="The paper-trading engine's risk watchdog runs as a separate C++ process that can stop the book without consulting Python. The research workspace has no import path to execution at all."
+        rightBody="The paper-trading engine's risk watchdog runs as a separate C++ process that can stop the book without asking Python. The research workspace has no import path to execution at all."
       />
 
       <section className="bg-[hsl(var(--bg-elev))]">

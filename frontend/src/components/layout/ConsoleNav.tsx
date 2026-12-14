@@ -136,31 +136,14 @@ export function ConsoleNav() {
           {(() => {
             const sha = (process.env.NEXT_PUBLIC_BUILD_SHA || "dev").trim();
             const short = sha.length >= 7 ? sha.slice(0, 7) : sha;
-            const isReal = sha !== "dev" && sha !== "unknown" && sha.length >= 7;
-            const href = isReal
-              ? `https://github.com/LEOATIS/AYVID/commit/${sha}`
-              : undefined;
-            const className =
-              "hidden items-center gap-1 rounded-md border border-app bg-panel px-2 py-1 font-mono text-[10px] tracking-[0.06em] text-subtle hover:text-fg md:inline-flex";
-            const inner = (
-              <>
+            // Shows which build this tab is running; it never links to the source repository.
+            return (
+              <span
+                title={`Build SHA: ${sha}`}
+                className="hidden items-center gap-1 rounded-md border border-app bg-panel px-2 py-1 font-mono text-[10px] tracking-[0.06em] text-subtle md:inline-flex"
+              >
                 <span className="text-muted/60">build</span>
                 <span className="text-fg/70">{short}</span>
-              </>
-            );
-            return href ? (
-              <a
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={`Build SHA: ${sha}`}
-                className={className}
-              >
-                {inner}
-              </a>
-            ) : (
-              <span title={`Build SHA: ${sha}`} className={className}>
-                {inner}
               </span>
             );
           })()}

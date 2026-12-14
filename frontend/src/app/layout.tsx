@@ -25,13 +25,13 @@ const display = Raleway({
 });
 
 const SITE_DESCRIPTION =
-  "AYVID is an AI-native financial research workspace. It turns market " +
-  "events into evidence-backed research — every claim cited to a filing or " +
-  "a deterministic calculation — and continuously monitors the thesis.";
+  "AYVID is a financial research workspace. When a market event hits, it " +
+  "finds the companies exposed, cites every claim to a filing or a calculation " +
+  "done in code, and keeps re-checking your thesis.";
 
 export const metadata: Metadata = {
   title: {
-    default: "AYVID — AI-Native Financial Research Workspace",
+    default: "AYVID · Evidence-first financial research",
     template: "%s · AYVID",
   },
   description: SITE_DESCRIPTION,
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     apple: { url: "/brand/apple-touch-icon.png", sizes: "180x180" },
   },
   openGraph: {
-    title: "AYVID — AI-Native Financial Research Workspace",
+    title: "AYVID · Evidence-first financial research",
     description: SITE_DESCRIPTION,
     images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "AYVID: evidence-first financial research" }],
     type: "website",
@@ -63,7 +63,7 @@ export const metadata: Metadata = {
 };
 
 // Tab-bar / safe-area tint.  Light tint matches the warm cream paper,
-// dark tint matches the warm graphite — both are token-aligned so the
+// dark tint matches the graphite; both are token-aligned so the
 // chrome around the page never looks "off-register".
 export const viewport: Viewport = {
   themeColor: [

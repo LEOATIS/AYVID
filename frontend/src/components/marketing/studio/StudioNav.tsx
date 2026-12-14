@@ -18,14 +18,19 @@ const NAV = [
 export function StudioNav() {
   const pathname = usePathname() || "/";
   const [scrolled, setScrolled] = useState(false);
+  // True while the bar sits over the home page's dark story.
+  const [onDark, setOnDark] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    // On the home page the bar stays clear over the sphere story and frosts
-    // once the story ends; elsewhere it frosts as soon as the page moves.
+    // On the home page the bar stays clear and light-on-dark over the market
+    // story and frosts once the light page reaches it; elsewhere it frosts as
+    // soon as the page moves.
     const onScroll = () => {
       const storyEnd = document.querySelector("[data-studio-end]");
-      setScrolled(storyEnd ? storyEnd.getBoundingClientRect().top < 96 : window.scrollY > 24);
+      const past = storyEnd ? storyEnd.getBoundingClientRect().top < 96 : window.scrollY > 24;
+      setScrolled(past);
+      setOnDark(!!storyEnd && !past);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -51,9 +56,10 @@ export function StudioNav() {
 
   return (
     <>
-      <header className={clsx("studio-header", (scrolled || open) && "is-scrolled")}>
+      <header className={clsx("studio-header", (scrolled || open) && "is-scrolled", onDark && !open && "is-dark")}>
         <Link href="/" aria-label="AYVID home" className="relative z-50 flex items-center">
-          <img src="/brand/wordmark-horizontal-light.svg" alt="AYVID" className="h-7 w-auto md:h-8" />
+          <img src="/brand/wordmark-horizontal-light.svg" alt="AYVID" className="studio-logo-light h-7 w-auto md:h-8" />
+          <img src="/brand/wordmark-horizontal-dark.svg" alt="" aria-hidden className="studio-logo-dark h-7 w-auto md:h-8" />
         </Link>
 
         <nav aria-label="Primary" className="absolute left-1/2 hidden -translate-x-1/2 md:block">
