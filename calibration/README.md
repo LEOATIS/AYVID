@@ -1,8 +1,16 @@
 # `calibration/` — Empirical Priors for the Supervisor LLM
 
 This directory holds the empirical-prior artefacts that the AYVID
-pipeline reads at decision time. Nothing here is hand-edited — every
-file is the output of a deterministic calibration or refinery job.
+pipeline reads at decision time. Every file is the output of a
+deterministic calibration or refinery job, except
+`manual_regime_blocks.json`, which holds the hand-written regime policy
+(block decisions and their reasons) and is the only file to edit by hand.
+
+`trade_outcomes.jsonl` contains only priced backtest trades. Rows from the
+fixed-move FX, rates, commodity, ETF and crypto tracks (about 23,000 of
+29,956 rows) were removed by `scripts/rebuild_calibration.py`, and
+`backtesting/outcome_filter.py` keeps the priors rebuilder from ever
+reading such rows again.
 
 ## What lives here
 
@@ -10,6 +18,7 @@ file is the output of a deterministic calibration or refinery job.
 |---|---|---|
 | `priors.json` | `backtesting/calibrate.py` / `ayvid data calibrate` — AND auto-rebuilt by `backtesting/trade_outcomes.rebuild_priors_from_outcomes` on every `shock-walkforward --recalibrate` run | `get_param()` in `strategy_orchestrator.py`, Supervisor LLM prompt |
 | `trade_outcomes.jsonl` | `backtesting.engine.run_scenario_backtest` (backtest path) and the live runner on position close (live path) | `rebuild_priors_from_outcomes` |
+| `manual_regime_blocks.json` | hand-edited (regime policy and its reasons) | `scripts/rebuild_calibration.py`, which copies the block flags into `priors.json` |
 | `edge_proposals.jsonl` | `data_primitives.extractors.edge_proposer` | audit / dashboard only |
 | `refined_dag.json` | `graph_intelligence.causal_falsification.refine_dag` / `ayvid graph refine` | audit artefact only; live edges live in Neo4j |
 
@@ -39,7 +48,9 @@ file is the output of a deterministic calibration or refinery job.
         "blocked_by_regime":   true,
         "n":                   <# trades seen>,
         "best_sharpe_seen":    <worst-best across configs; must be ≤ 0>,
-        "_block_reason":       "<optional human-authored string — `Batch-*` prefix makes it immortal>"
+        "_block_reason":       "<only code-generated: 'auto-blocked from outcomes: ...'>",
+        "_block_source":       "manual_regime_blocks.json  (manual policy block; reason lives there)",
+        "_block_policy":       "sticky  (manual block that outcome stats never lift)"
       }
     }
   }
@@ -110,14 +121,21 @@ ayvid data shock-walkforward --recalibrate --reset-outcomes
 Each closed trade writes one row to `calibration/trade_outcomes.jsonl`
 (append-only). The rebuilder groups by `(strategy, regime_key)`, refreshes the
 stats fields (`n`, `mean_r`, `sharpe`, `win_rate`), and auto-blocks any cell
-that crosses `n ≥ _min_samples` AND `sharpe ≤ −0.5`. Human-authored policy
-overrides (any `_block_reason` string starting with `Batch-`) are preserved
-verbatim — evidence never overrides explicit policy.
+that crosses `n ≥ _min_samples` AND `sharpe ≤ −0.5`. Manual policy blocks
+(`_block_policy: "sticky"`, or a legacy `_block_reason` starting with
+`Batch-`) are never lifted — evidence never overrides explicit policy.
+
+To clean the log and rebuild from scratch:
+
+```bash
+python scripts/rebuild_calibration.py               # filter + move prose + rebuild (needs numpy)
+python scripts/rebuild_calibration.py --filter-only # stdlib only, no priors rebuild
+```
 
 ## `refined_dag.json` — audit trail of graph falsification
 
 Each `ayvid graph refine` run writes a snapshot of the refined supply-chain edges plus the LLM's rationale trail. The authoritative truth lives in Neo4j (as `r.confidence`, `r.confidence_method`, `r.confidence_p_value`, `r.confidence_updated_at` properties on each `SUPPLIES_TO` edge), and `find_hidden_victims(..., min_edge_confidence=0.6)` filters traversal on that field. This file exists purely for post-hoc inspection of what the refinery decided and why.
 
-## Never edit these by hand
+## Never edit these by hand (except `manual_regime_blocks.json`)
 
 Every downstream component — the orchestrator, the Supervisor LLM prompt, the mapper's path queries — treats these artefacts as canonical. Overwriting with hand-tuned values would contaminate both the backtest baseline and any future calibration diff. If you want to override a specific cell temporarily, emit the corresponding `strategy_parameters` through the Supervisor LLM instead; that path is designed for exactly this kind of on-demand override.

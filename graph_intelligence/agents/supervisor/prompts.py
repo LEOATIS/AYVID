@@ -166,6 +166,13 @@ def render_priors_block(
     if not cell:
         return f"(no empirical prior for {strategy_name} × {regime_key}; use fallbacks)"
 
+    if cell.get("blocked_by_regime") and cell.get("_block_source"):
+        # Hand-set regime policy (calibration/manual_regime_blocks.json),
+        # not an outcome statistic: don't call it "historically unprofitable".
+        return (
+            f"BLOCKED: manual regime policy blocks {strategy_name} × {regime_key}\n"
+            f"  (operator rule, not outcome evidence; n={cell.get('n', 0)}). Set approved=false."
+        )
     if cell.get("blocked_by_regime"):
         return (
             f"BLOCKED: calibration marks {strategy_name} × {regime_key} as\n"
