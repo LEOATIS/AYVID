@@ -229,7 +229,7 @@ p.write_text(text)
   mkdir -p .deploy_state
   printf "%s\n" "${fresh}" > .deploy_state/api_key.txt
   chmod 600 .deploy_state/api_key.txt
-  log "API_KEY persisted: .deploy_state/api_key.txt (paste into Vercel as NEXT_PUBLIC_API_KEY)"
+  log "API_KEY persisted: .deploy_state/api_key.txt (set it in Vercel as the server-only AYVID_API_KEY)"
 }
 
 push_secret() {

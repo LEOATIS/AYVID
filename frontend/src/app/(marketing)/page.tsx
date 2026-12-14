@@ -5,6 +5,7 @@ import { ResearchLauncher } from "@/components/marketing/ResearchLauncher";
 import { StudioField } from "@/components/marketing/studio/StudioField";
 import { INTRO_BOOT } from "@/components/marketing/studio/boot";
 import { Reveal } from "@/components/marketing/studio/Reveal";
+import { caseDate, caseHref, getLiveCase, type LiveCase } from "@/lib/liveCase";
 import { OUTAGE_QUERY, PACKAGING_QUERY, researchHref } from "@/lib/queries";
 
 export const metadata = {
@@ -19,25 +20,28 @@ const SHOCK_CARDS = [
   { n: "03", k: "Shock Lab", v: "Paper trading only", d: "Replays past shocks to test the graph. It never places orders." },
 ];
 
-/** The Azure case as the hero card shows it: who the outage reaches first. */
-const HERO_EXPOSURE = [
-  { t: "GOOGL", role: "Rival cloud" },
-  { t: "AMZN", role: "Rival cloud" },
-  { t: "DDOG", role: "Monitoring" },
-  { t: "CRWD", role: "Security" },
-  { t: "NET", role: "Security" },
-];
+/** The live case first, then two standing examples (skipping one that matches the live root). */
+function liveCases(lc: LiveCase) {
+  const live = {
+    tag: `Live case · ${lc.kind}`,
+    title: lc.title,
+    path: `${lc.root} → ${lc.exposure.map((e) => e.ticker).join(" · ")}`,
+    body: lc.summary || `Who ${lc.short} reaches first, and what would prove each link wrong.`,
+    href: caseHref(lc),
+  };
+  return [live, ...STANDING_CASES.filter((c) => !c.path.startsWith(`${lc.root} `))].slice(0, 2);
+}
 
-const LIVE_CASES = [
+const STANDING_CASES = [
   {
-    tag: "Live case · Cloud outage",
+    tag: "Case · Cloud outage",
     title: "Microsoft Azure and Microsoft 365 outage",
     path: "MSFT → GOOGL · AMZN · DDOG · CRWD · NET",
     body: "Who picks up the slack: rival clouds, plus the monitoring and security vendors. Each link shows its timing and what would prove it wrong.",
     href: researchHref(OUTAGE_QUERY),
   },
   {
-    tag: "Live case · Semiconductors",
+    tag: "Case · Semiconductors",
     title: "TSMC advanced-packaging bottleneck",
     path: "TSM → NVDA · AVGO · MSFT",
     body: "How a squeeze on CoWoS capacity reaches NVIDIA's margins, Broadcom's custom chips and the hyperscalers that buy them.",
@@ -84,11 +88,16 @@ function Card({ children, className = "" }: { children: ReactNode; className?: s
   );
 }
 
-export default function HomePage() {
+export const revalidate = 300;
+
+export default async function HomePage() {
+  const lc = await getLiveCase();
+  const when = caseDate(lc);
+  const tape = `${lc.root} → ${lc.exposure.slice(0, 3).map((e) => e.ticker).join(" · ")}${lc.exposure.length > 3 ? ` +${lc.exposure.length - 3}` : ""}`;
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT }} />
-      <StudioField />
+      <StudioField root={lc.root} labels={lc.exposure.map((e) => e.ticker)} />
 
       <div className="relative z-10 -mt-20 md:-mt-24">
         <div className="studio-story">
@@ -101,32 +110,48 @@ export default function HomePage() {
             <aside
               className="intro studio-hero-card"
               style={{ ["--d" as string]: "0.6s", ["--y" as string]: "16px" }}
-              aria-label="Live case: Microsoft Azure outage"
+              aria-label={`Live case: ${lc.title}`}
             >
               <div className="flex items-center justify-between">
                 <p className="studio-hero-card-k">
                   <span className="studio-live-dot" aria-hidden />
-                  Live case · Cloud outage
+                  Live case · {lc.kind}
                 </p>
-                <span className="studio-hero-card-root">MSFT</span>
+                <span className="studio-hero-card-root">{lc.root}</span>
               </div>
-              <p className="mt-4 text-[19px] font-medium leading-tight tracking-[-0.01em] text-white">
-                Microsoft Azure outage
-              </p>
-              <p className="mt-1 text-[13px] text-white/55">Who it reaches first</p>
+              <p className="mt-4 text-[19px] font-medium leading-tight tracking-[-0.01em] text-white">{lc.title}</p>
+              <p className="mt-1 text-[13px] text-white/55">{when ? `${when} · who it reaches first` : "Who it reaches first"}</p>
+              {lc.moves.length > 0 && (
+                <p className="mt-3 flex flex-wrap gap-1.5">
+                  {lc.moves.map((m) => (
+                    <span key={m.label} className="studio-hero-card-move">
+                      {m.ticker} {m.label}
+                    </span>
+                  ))}
+                </p>
+              )}
               <ul className="mt-4">
-                {HERO_EXPOSURE.map((r) => (
-                  <li key={r.t} className="studio-hero-card-row">
-                    <span className="font-mono text-[13px] font-semibold tracking-[0.04em] text-white">{r.t}</span>
+                {lc.exposure.map((r) => (
+                  <li key={r.ticker} className="studio-hero-card-row">
+                    <span className="font-mono text-[13px] font-semibold tracking-[0.04em] text-white">{r.ticker}</span>
                     <span className="text-[12.5px] text-white/60">{r.role}</span>
                   </li>
                 ))}
               </ul>
               <div className="mt-4 flex items-center justify-between">
                 <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/45">
-                  Every number cites its source
+                  {lc.sources.length > 0 ? (
+                    <>
+                      Source:{" "}
+                      <a href={lc.sources[0].url} target="_blank" rel="noopener noreferrer" className="underline decoration-white/30 underline-offset-2 hover:text-white/80">
+                        {lc.sources[0].name}
+                      </a>
+                    </>
+                  ) : (
+                    "Every number cites its source"
+                  )}
                 </span>
-                <Link href={researchHref(OUTAGE_QUERY)} className="studio-hero-card-link">
+                <Link href={caseHref(lc)} className="studio-hero-card-link">
                   Open
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
                 </Link>
@@ -137,7 +162,7 @@ export default function HomePage() {
               <div className="flex flex-col items-start gap-3.5">
                 <p className="intro studio-tape" style={{ ["--d" as string]: "0.1s" }}>
                   <span className="studio-live-dot" aria-hidden />
-                  MSFT outage → GOOGL · AMZN · DDOG +2
+                  {tape}
                 </p>
                 <p
                   className="intro studio-label mb-4 md:mb-6"
@@ -163,7 +188,7 @@ export default function HomePage() {
                       <ArrowRight className="h-4 w-4" aria-hidden />
                     </span>
                   </Link>
-                  <Link href={researchHref(OUTAGE_QUERY)} className="studio-ghost">
+                  <Link href={caseHref(lc)} className="studio-ghost">
                     See a live case
                   </Link>
                 </div>
@@ -223,13 +248,13 @@ export default function HomePage() {
             </div>
             <div className="mt-16 max-w-sm self-end text-left md:text-right">
               <Reveal as="p" delay={0.15} className="studio-body">
-                Once the surface settles, the exposure shows up as a map. This one is the Azure outage: Microsoft at the
-                centre, rival clouds and security vendors one step out, and the companies behind them further along. Each
-                link is ranked by how much one company depends on the other.
+                Once the surface settles, the exposure shows up as a map. This one is {lc.short}: {lc.root} at the
+                centre, {lc.exposure.slice(0, 3).map((e) => e.ticker).join(", ")} and the rest one step out, and the
+                companies behind them further along. Each link is ranked by how much one company depends on the other.
               </Reveal>
               <Reveal delay={0.28} className="mt-7">
-                <Link href={researchHref(OUTAGE_QUERY)} className="studio-pill group">
-                  Trace the Azure outage
+                <Link href={caseHref(lc)} className="studio-pill group">
+                  Trace {lc.short}
                   <span className="studio-orb">
                     <ArrowUpRight className="h-4 w-4 transition-transform duration-500 group-hover:rotate-45" aria-hidden />
                   </span>
@@ -294,7 +319,7 @@ export default function HomePage() {
                 [ Live cases ]
               </Reveal>
               <ul className="mt-8 grid gap-4 md:grid-cols-2">
-                {LIVE_CASES.map((c, i) => (
+                {liveCases(lc).map((c, i) => (
                   <Reveal as="li" key={c.title} delay={i * 0.1} className="clip-pill">
                     <Link href={c.href} className="studio-card studio-card-solid group block h-full">
                       <div className="studio-card-inner !p-7 md:!p-9">

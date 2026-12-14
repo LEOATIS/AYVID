@@ -89,7 +89,9 @@ const LINE_Z = -1.4;
 const LINE_X0 = -11;
 const LINE_X1 = 11;
 const lineY = (x: number) => trend(x) + 0.12 + 0.05 * Math.sin(x * 2.7) + 0.025 * Math.sin(x * 6.1 + 0.8);
-const TIER1_LABELS = ["GOOGL", "AMZN", "DDOG", "CRWD", "NET"];
+/** Default case for the graph: the companies one step out from the root. */
+const DEFAULT_ROOT = "NVDA";
+const DEFAULT_LABELS = ["TSM", "SMCI", "AMD", "AVGO", "MSFT"];
 
 interface GraphNode {
   x: number;
@@ -98,9 +100,9 @@ interface GraphNode {
   label?: string;
 }
 
-function buildGraph() {
+function buildGraph(root: string, labels: string[]) {
   const rand = mulberry32(2026);
-  const nodes: GraphNode[] = [{ x: ORIGIN.x, z: ORIGIN.z, tier: 0, label: "MSFT" }];
+  const nodes: GraphNode[] = [{ x: ORIGIN.x, z: ORIGIN.z, tier: 0, label: root }];
   const tiers = [
     { n: 5, x: -2.3, z0: -6.4, z1: 1.6 },
     { n: 8, x: 1.7, z0: -8.6, z1: 2.4 },
@@ -115,7 +117,7 @@ function buildGraph() {
         x: tier.x + (rand() - 0.5) * 1.6,
         z: tier.z0 + (tier.z1 - tier.z0) * f + (rand() - 0.5) * 0.7,
         tier: ti + 1,
-        label: ti === 0 ? TIER1_LABELS[i] : undefined,
+        label: ti === 0 ? labels[i] : undefined,
       };
       row.push(node);
       nodes.push(node);
@@ -187,6 +189,8 @@ export async function createField(opts: {
   pointer: FieldPointer;
   onReady: () => void;
   reducedMotion?: boolean;
+  /** The live case: root ticker and the (up to five) companies one step out. */
+  graph?: { root: string; labels: string[] };
 }): Promise<FieldHandle> {
   const { canvas, container, control, pointer, onReady } = opts;
   const still = !!opts.reducedMotion;
@@ -233,7 +237,10 @@ export async function createField(opts: {
   const ro = new ResizeObserver(handleResize);
   ro.observe(container);
 
-  const { nodes, edges } = buildGraph();
+  const { nodes, edges } = buildGraph(
+    opts.graph?.root || DEFAULT_ROOT,
+    opts.graph?.labels?.length ? opts.graph.labels.slice(0, 5) : DEFAULT_LABELS,
+  );
   const nodeScreen = nodes.map(() => ({ x: 0, y: 0, z: 0 }));
 
   // Camera state.

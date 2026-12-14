@@ -1,0 +1,64 @@
+{
+  "_comment": "Hand-checked cases for the home page, newest first. The live-case service shows the newest of these unless it detects a newer market-moving headline. Every move and date here must come from the sources listed with it.",
+  "cases": [
+    {
+      "id": "nvda-ceo-2026-11",
+      "kind": "Leadership shock",
+      "title": "Nvidia removes Jensen Huang, then brings him back",
+      "short": "the Nvidia CEO reversal",
+      "root": "NVDA",
+      "event_date": "2026-11-23",
+      "summary": "Huang left as CEO on Nov 12 after reports of workplace relationships. The board reinstated him on Nov 23. NVDA fell nearly 28% to its Nov 20 low and rose 31% the day he returned.",
+      "exposure": [
+        { "ticker": "TSM", "role": "Makes its chips" },
+        { "ticker": "SMCI", "role": "Builds its servers" },
+        { "ticker": "AMD", "role": "GPU rival" },
+        { "ticker": "AVGO", "role": "Custom-chip rival" },
+        { "ticker": "MSFT", "role": "Largest buyer" }
+      ],
+      "moves": [
+        { "ticker": "NVDA", "label": "-28% to Nov 20 low" },
+        { "ticker": "NVDA", "label": "+31% on Nov 23" }
+      ],
+      "query": "How did Nvidia's CEO removal and reinstatement in November 2026 propagate to its suppliers, rivals and largest buyers (NVDA, TSM, SMCI, AMD, AVGO, MSFT)?",
+      "sources": [
+        { "name": "Quartz timeline", "url": "https://qz.com/how-nvidia-jensen-huang-crisis-unfolded" },
+        { "name": "Al Jazeera", "url": "https://www.aljazeera.com/features/2026/11/24/was-jensen-huang-too-big-to-fire-why-nvidia-trump-brought-him-back" }
+      ]
+    },
+    {
+      "id": "msft-azure-outage",
+      "kind": "Cloud outage",
+      "title": "Microsoft Azure and Microsoft 365 outage",
+      "short": "the Azure outage",
+      "root": "MSFT",
+      "event_date": null,
+      "summary": "A cascading Azure and Microsoft 365 outage pushes customers to hedge with rival clouds and lifts demand for independent monitoring and security.",
+      "exposure": [
+        { "ticker": "GOOGL", "role": "Rival cloud" },
+        { "ticker": "AMZN", "role": "Rival cloud" },
+        { "ticker": "DDOG", "role": "Monitoring" },
+        { "ticker": "CRWD", "role": "Security" },
+        { "ticker": "NET", "role": "Security" }
+      ],
+      "moves": [],
+      "query": "How does the Microsoft Azure and M365 cascading outage propagate across cloud, observability, and cybersecurity stocks (MSFT, GOOGL, AMZN, DDOG, CRWD, NET)?",
+      "sources": []
+    }
+  ],
+  "watchlist": ["NVDA", "MSFT", "AAPL", "AMZN", "GOOGL", "META", "TSLA", "TSM", "AVGO", "AMD", "JPM", "XOM"],
+  "exposure_map": {
+    "NVDA": [["TSM", "Makes its chips"], ["SMCI", "Builds its servers"], ["AMD", "GPU rival"], ["AVGO", "Custom-chip rival"], ["MSFT", "Largest buyer"]],
+    "MSFT": [["GOOGL", "Rival cloud"], ["AMZN", "Rival cloud"], ["DDOG", "Monitoring"], ["CRWD", "Security"], ["NET", "Security"]],
+    "AAPL": [["TSM", "Makes its chips"], ["QCOM", "Modem supplier"], ["AVGO", "RF supplier"], ["GOOGL", "Search deal"], ["SSNLF", "Phone rival"]],
+    "AMZN": [["MSFT", "Rival cloud"], ["GOOGL", "Rival cloud"], ["UPS", "Delivery partner"], ["SHOP", "Commerce rival"], ["NVDA", "GPU supplier"]],
+    "GOOGL": [["MSFT", "Rival cloud"], ["AMZN", "Rival cloud"], ["META", "Ad rival"], ["AAPL", "Search deal"], ["AVGO", "TPU partner"]],
+    "META": [["GOOGL", "Ad rival"], ["SNAP", "Social rival"], ["NVDA", "GPU supplier"], ["AVGO", "Custom-chip partner"], ["TTD", "Ad-tech peer"]],
+    "TSLA": [["PCRFY", "Battery cells"], ["ALB", "Lithium supplier"], ["RIVN", "EV rival"], ["BYDDY", "EV rival"], ["GM", "EV rival"]],
+    "TSM": [["NVDA", "Biggest AI customer"], ["AAPL", "Biggest phone customer"], ["AMD", "Customer"], ["AVGO", "Customer"], ["ASML", "Tool supplier"]],
+    "AVGO": [["GOOGL", "TPU customer"], ["META", "Custom-chip customer"], ["TSM", "Makes its chips"], ["NVDA", "AI-chip rival"], ["MRVL", "Custom-chip rival"]],
+    "AMD": [["TSM", "Makes its chips"], ["NVDA", "GPU rival"], ["INTC", "CPU rival"], ["MSFT", "Customer"], ["SMCI", "Server partner"]],
+    "JPM": [["BAC", "Bank peer"], ["C", "Bank peer"], ["WFC", "Bank peer"], ["GS", "Investment-bank rival"], ["MS", "Investment-bank rival"]],
+    "XOM": [["CVX", "Oil major peer"], ["COP", "Producer peer"], ["SLB", "Oilfield services"], ["HAL", "Oilfield services"], ["DAL", "Fuel buyer"]]
+  }
+}

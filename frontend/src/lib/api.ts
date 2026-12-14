@@ -16,14 +16,15 @@
 
 // Resolve the API base at build time. In local dev (`next dev`) we leave
 // it at `/api/v1` so Next's same-origin proxying / rewrites keep working.
-// In production the Vercel-hosted frontend lives at `ayvid.ai` and the
-// FastAPI backend at `api.ayvid.ai`, so `NEXT_PUBLIC_API_BASE` is set in
-// `frontend/.env.production` (and again in Vercel project env) to the
-// fully-qualified URL. Strip a trailing slash to keep concatenation
+// In production the browser also uses the same-origin `/api/v1` proxy:
+// middleware.ts checks access and adds the key, then next.config.ts
+// rewrites to AYVID_API_BASE (the Cloud Run backend). Override with
+// NEXT_PUBLIC_API_BASE only for a public, keyless API. Strip a trailing slash to keep concatenation
 // predictable: callers always pass paths starting with `/`.
 const _RAW_BASE = (process.env.NEXT_PUBLIC_API_BASE || "/api/v1").trim();
 const BASE = _RAW_BASE.endsWith("/") ? _RAW_BASE.slice(0, -1) : _RAW_BASE;
-const API_KEY = (process.env.NEXT_PUBLIC_API_KEY || "").trim();
+// No API key in the browser bundle: the same-origin proxy (middleware.ts)
+// adds it on the server from AYVID_API_KEY, after the access check.
 
 // Conservative defaults. Callers that need different values can
 // override per-request via `init` (AbortSignal) or via the
@@ -149,10 +150,6 @@ export async function getJSON<T>(
           headers[k] = v;
         });
       }
-      if (API_KEY) {
-        headers["X-API-Key"] = API_KEY;
-      }
-
       const res = await _fetchOnce(
         url,
         {

@@ -2204,6 +2204,16 @@ html.dark .wordmark-on-dark,
     letter-spacing: 0.18em;
     color: #a9bcff;
   }
+  .studio-hero-card-move {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: rgb(245 247 251 / 0.82);
+    padding: 0.18rem 0.5rem;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.07);
+    border: 1px solid rgb(255 255 255 / 0.1);
+  }
   .studio-hero-card-root {
     font-family: var(--font-mono), ui-monospace, monospace;
     font-size: 11px;

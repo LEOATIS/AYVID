@@ -13,7 +13,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from backend.core.security import verify_api_key
+from backend.core.security import verify_api_key, verify_api_key_strict
 from shared.exceptions import GraphStaleError, SequenceValidationError
 from shared.logger import get_logger
 
@@ -69,8 +69,9 @@ async def _run_manual_execute(req: TradeRequest) -> dict:
         log.warning(f"Trade rejected — bad input: {exc}")
         raise HTTPException(status_code=422, detail=str(exc))
     except Exception as exc:
+        # Keep broker and stack details in the server log, not the response.
         log.error(f"Trade execution failed: {exc}")
-        raise HTTPException(status_code=500, detail=str(exc))
+        raise HTTPException(status_code=500, detail="Trade execution failed; see server logs")
 
 
 @router.get("/portfolio")
@@ -100,13 +101,15 @@ async def get_risk():
     return snapshot.model_dump(mode="json")
 
 
-@router.post("/execute")
+# Order-placing routes never fall back to the dev-mode pass-through, even
+# when AYVID_REQUIRE_AUTH is off: a key must be registered and sent.
+@router.post("/execute", dependencies=[Depends(verify_api_key_strict)])
 async def execute_trade(req: TradeRequest):
     """Manually execute a trade signal (legacy route)."""
     return await _run_manual_execute(req)
 
 
-@router.post("/manual")
+@router.post("/manual", dependencies=[Depends(verify_api_key_strict)])
 async def execute_manual_trade(req: TradeRequest):
     """Operator-initiated trade — enforces the same graph-freshness and
     sequence-sync gates as autopilot trades.

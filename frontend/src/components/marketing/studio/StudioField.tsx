@@ -28,7 +28,7 @@ function readProgress(sections: HTMLElement[]): number {
  * pre-roll loader. The story sections themselves are server-rendered in
  * the page and marked with data-studio-section.
  */
-export function StudioField() {
+export function StudioField({ root, labels }: { root?: string; labels?: string[] } = {}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const control = useRef<FieldControl>({ progress: 0, started: false });
@@ -137,6 +137,7 @@ export function StudioField() {
             control: control.current,
             pointer: pointer.current,
             reducedMotion: reduced,
+            graph: root ? { root, labels: labels ?? [] } : undefined,
             onReady: () => {
               readyRef.current = true;
               root.dataset.field = "on";
