@@ -1,0 +1,47 @@
+name: Point-in-time graph extract
+
+# Manual only. Reads 10-K and 20-F filings from SEC EDGAR for the companies in
+# data_store/pit_graph/universe.json and uploads the supply-chain edges, each
+# with its filing date, accession number and excerpt. It commits nothing and
+# needs no secrets.
+on:
+  workflow_dispatch:
+    inputs:
+      tickers:
+        description: "Optional comma list of tickers (blank = whole universe)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Extract edges
+        env:
+          TICKERS: ${{ github.event.inputs.tickers }}
+        run: |
+          args=(--cache "$RUNNER_TEMP/edgar_cache" --out data_store/supply_edges_pit.jsonl --report "$RUNNER_TEMP/pit_report.json")
+          if [ -n "$TICKERS" ]; then args+=(--tickers "$TICKERS"); fi
+          python -m graph_intelligence.pit_extract "${args[@]}"
+          cp "$RUNNER_TEMP/pit_report.json" pit_report.json
+
+      - name: Upload edges
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pit-graph-edges
+          path: |
+            data_store/supply_edges_pit.jsonl
+            pit_report.json
+          if-no-files-found: warn
