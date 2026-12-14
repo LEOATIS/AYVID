@@ -2264,9 +2264,11 @@ html.dark .wordmark-on-dark,
     font-family: var(--font-mono), ui-monospace, monospace;
     font-size: 10.5px;
     letter-spacing: 0.08em;
-    color: rgb(245 247 251 / 0.82);
-    background: rgb(255 255 255 / 0.06);
-    border: 1px solid rgb(255 255 255 / 0.12);
+    color: rgb(245 247 251 / 0.92);
+    background: rgb(4 10 40 / 0.62);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
   }
   @media (min-width: 1024px) and (min-height: 820px) { .studio-tape { display: none; } }
   @media (prefers-reduced-motion: reduce) { .studio-live-dot { animation: none; } }
