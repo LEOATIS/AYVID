@@ -163,13 +163,6 @@ NAME_ALIASES: dict[str, str] = {
     "lam research": "LRCX",
 }
 
-# Edges whose source is upstream (supplies the destination). All other
-# curated seed edges are labelled CUSTOMER (source buys from destination).
-UPSTREAM_SUPPLIERS = {
-    "TSM", "ASML", "AMAT", "LRCX", "KLAC", "ENTG", "TER", "005930.KS", "UMC", "GFS",
-    "NVDA", "AMD", "AVGO", "QCOM",
-}
-
 # Microsoft cloud-outage propagation: who gains or loses when Azure / Microsoft 365
 # goes down. Analyst hypotheses (INFERRED), each with a lag window and a falsifier.
 # (src, dst, relationship, dependency % estimate, criticality, note)

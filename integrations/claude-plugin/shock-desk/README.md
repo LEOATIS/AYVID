@@ -21,7 +21,8 @@ size positions, and none of its tools can change data or place orders.
 
 ## Tools it uses
 
-All three are read-only (`readOnlyHint: true`) and come from the AYVID MCP server
+None of them changes your data. `trace_exposure` and `find_analog_shocks` are read-only;
+`get_metric` may refresh AYVID's cached company figures first. All three come from the AYVID MCP server
 in `integrations/mcp_server/`:
 
 - `trace_exposure(ticker, shock?, max_hops=2)`

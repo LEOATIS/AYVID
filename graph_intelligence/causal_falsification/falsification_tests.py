@@ -3,16 +3,17 @@ r"""Statistical falsification tests for candidate causal DAGs.
 Implements the three tests from *CausalFusion* (ICLR 2026 #19725):
 
     1. Conditional Independence (Local Markov Condition)
-       For each edge X → Y with parents Pa(Y), test whether Y is
-       indeed dependent on X after conditioning on Pa(Y) \ {X}. A
-       DAG edge is VALID if the conditional dependence is significant
-       (null hypothesis "they are independent given the conditioning
-       set" is rejected).
+       For each edge X → Y, test whether Y is dependent on X after
+       conditioning on X's own parents Pa(X): X must carry information
+       about Y beyond its own causes (otherwise the X–Y association is
+       inherited from upstream of X). A DAG edge is VALID if the
+       conditional dependence is significant (null hypothesis "they are
+       independent given the conditioning set" is rejected).
 
     2. Causal Minimality
-       For every edge X → Y, remove it and ask: is Y still
-       independent of X given the reduced parent set? If yes, the
-       edge is UNNECESSARY.
+       For every edge X → Y, remove it and ask: is Y independent of X
+       given Y's remaining parents Pa(Y) \ {X}? If yes, the other
+       parents already explain Y and the edge is UNNECESSARY.
 
     3. Random-Graph Benchmark (Markov Equivalence Class falsifiability)
        Randomly permute node labels K times and count the permuted
@@ -160,13 +161,17 @@ def test_conditional_independence(
     *,
     alpha: float = SIGNIFICANCE_ALPHA,
 ) -> CITestResult:
-    r"""Test whether src → dst is *dependent* given parents \ {src}.
+    r"""Test whether src → dst is *dependent* given a conditioning set.
 
-    Null hypothesis: src ⊥ dst | (parents \ {src}).
+    ``parents_of_dst`` is the conditioning set (src and dst themselves are
+    dropped from it). ``run_all_tests`` passes Pa(src) for the CI test and
+    :func:`test_causal_minimality` passes Pa(dst).
+
+    Null hypothesis: src ⊥ dst | (conditioning set \ {src, dst}).
     Reject when p < alpha → src and dst ARE dependent → edge is VALID.
     Fail to reject → edge is statistically unsupported → CI VIOLATION.
     """
-    cond_set = tuple(p for p in parents_of_dst if p != edge_src)
+    cond_set = tuple(p for p in parents_of_dst if p not in (edge_src, edge_dst))
     if edge_src not in returns or edge_dst not in returns:
         return CITestResult(edge_src, edge_dst, cond_set, 0.0, 1.0, True)
 
@@ -208,10 +213,10 @@ def test_causal_minimality(
     *,
     alpha: float = SIGNIFICANCE_ALPHA,
 ) -> MinimalityResult:
-    """Remove the edge and re-run CI with the reduced parent set.
+    """Remove the edge and re-run CI given dst's other parents.
 
-    Marks the edge ``unnecessary`` iff dst STILL looks independent of
-    src after removing src from Pa(dst). An edge contributing no new
+    Marks the edge ``unnecessary`` iff dst looks independent of src
+    given Pa(dst) minus src. An edge contributing no new
     information is — per Spirtes et al. — a candidate for pruning.
     """
     remaining_parents = [p for p in parents_of_dst if p != edge_src]
@@ -278,7 +283,10 @@ def random_graph_benchmark(
     baseline = _count_ci_violations(edges, returns)
     better = 0
     for _ in range(permutations):
-        permuted = {n: nodes[rng.integers(0, len(nodes))] for n in nodes}
+        # A true relabelling (bijection): sampling labels with replacement
+        # would collapse nodes and create self-loops.
+        order = rng.permutation(len(nodes))
+        permuted = {n: nodes[j] for n, j in zip(nodes, order)}
         permuted_edges = [(permuted.get(s, s), permuted.get(d, d)) for s, d in edges]
         v = _count_ci_violations(permuted_edges, returns)
         if v < baseline:
@@ -312,12 +320,16 @@ def run_all_tests(
     report = FalsificationReport(edges_tested=len(edges))
 
     # 1 + 2. Per-edge CI + causal-minimality tests.
+    # CI conditions on Pa(src); minimality on Pa(dst) \ {src}.
     for src, dst in edges:
-        parents = _parents_of(edges, dst)
-        ci = test_conditional_independence(src, dst, parents, returns, alpha=alpha)
+        ci = test_conditional_independence(
+            src, dst, _parents_of(edges, src), returns, alpha=alpha
+        )
         if ci.independent:
             report.ci_violations.append(ci)
-        minimality = test_causal_minimality(src, dst, parents, returns, alpha=alpha)
+        minimality = test_causal_minimality(
+            src, dst, _parents_of(edges, dst), returns, alpha=alpha
+        )
         if minimality.unnecessary:
             report.unnecessary_edges.append(minimality)
 

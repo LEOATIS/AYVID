@@ -5,8 +5,10 @@ sat) so the runner's auto-bootstrap path can import the constant
 without pulling in typer/rich/click. The CLI's ``ayvid graph seed``
 command continues to work — it now imports from this module too.
 
-Each tuple is (source_ticker, target_ticker, revenue_dependency_pct,
-criticality_score). ``revenue_dependency_pct`` of 0 means the edge is
+Each tuple is (supplier_ticker, buyer_ticker, revenue_dependency_pct,
+criticality_score) — always supplier → buyer, matching the stored
+``(supplier)-[:SUPPLIES_TO]->(buyer)`` edge (e.g. ``("2317.TW", "AAPL")``:
+Foxconn assembles for Apple). ``revenue_dependency_pct`` of 0 means the edge is
 informational only and gets filtered out by the seed call site. The
 data is curated, not auto-discovered — production graphs grow from
 here via the LLM edge-proposer pipeline.
@@ -44,15 +46,15 @@ GLOBAL_SUPPLY_CHAIN = [
     ("ENTG", "TSM", 0.10, 0.70),
     ("TER", "NVDA", 0.08, 0.60),
     # ── Consumer Electronics ──────────────────────────────────
-    ("AAPL", "2317.TW", 0.60, 0.95),
-    ("AAPL", "FLEX", 0.05, 0.40),
-    ("DELL", "INTC", 0.25, 0.70),
+    ("2317.TW", "AAPL", 0.60, 0.95),
+    ("FLEX", "AAPL", 0.05, 0.40),
+    ("INTC", "DELL", 0.25, 0.70),
     ("DELL", "AMZN", 0.08, 0.40),
-    ("HPQ", "INTC", 0.20, 0.65),
-    ("LNVGY", "INTC", 0.15, 0.60),
-    ("LNVGY", "AMD", 0.08, 0.45),
-    ("SONY", "TSM", 0.12, 0.70),
-    ("SONY", "AMD", 0.15, 0.65),
+    ("INTC", "HPQ", 0.20, 0.65),
+    ("INTC", "LNVGY", 0.15, 0.60),
+    ("AMD", "LNVGY", 0.08, 0.45),
+    ("TSM", "SONY", 0.12, 0.70),
+    ("AMD", "SONY", 0.15, 0.65),
     # ── Cloud / AI Infrastructure ─────────────────────────────
     ("NVDA", "MSFT", 0.20, 0.80),
     ("NVDA", "META", 0.15, 0.75),
@@ -73,25 +75,25 @@ GLOBAL_SUPPLY_CHAIN = [
     ("GOOG", "DDOG", 0.04, 0.30),
     ("ORCL", "SAP", 0.03, 0.25),
     # ── Automotive Supply Chain ───────────────────────────────
-    ("TSLA", "PANASONIC", 0.30, 0.90),
-    ("TSLA", "CATL", 0.25, 0.85),
-    ("TSLA", "NXPI", 0.08, 0.60),
-    ("TM", "DENSO", 0.15, 0.80),
-    ("TM", "AISIN", 0.10, 0.70),
-    ("BMW", "CATL", 0.12, 0.75),
-    ("BMW", "CONTINENTAL", 0.10, 0.65),
-    ("VW", "BOSCH", 0.15, 0.80),
-    ("VW", "CONTINENTAL", 0.12, 0.70),
-    ("GM", "LG_ENERGY", 0.20, 0.85),
-    ("F", "SK_INNOVATION", 0.15, 0.75),
-    ("RIVN", "005930.KS", 0.10, 0.60),
+    ("PANASONIC", "TSLA", 0.30, 0.90),
+    ("CATL", "TSLA", 0.25, 0.85),
+    ("NXPI", "TSLA", 0.08, 0.60),
+    ("DENSO", "TM", 0.15, 0.80),
+    ("AISIN", "TM", 0.10, 0.70),
+    ("CATL", "BMW", 0.12, 0.75),
+    ("CONTINENTAL", "BMW", 0.10, 0.65),
+    ("BOSCH", "VW", 0.15, 0.80),
+    ("CONTINENTAL", "VW", 0.12, 0.70),
+    ("LG_ENERGY", "GM", 0.20, 0.85),
+    ("SK_INNOVATION", "F", 0.15, 0.75),
+    ("005930.KS", "RIVN", 0.10, 0.60),
     # ── Energy & Commodities ──────────────────────────────────
     ("XOM", "CVX", 0.05, 0.20),
     ("SHEL", "BP", 0.04, 0.20),
     ("SHEL", "TOTALENERGIES", 0.05, 0.25),
     ("RIO", "BHP", 0.06, 0.25),
     ("RIO", "VALE", 0.08, 0.30),
-    ("BHP", "CATERPILLAR", 0.10, 0.50),
+    ("CATERPILLAR", "BHP", 0.10, 0.50),
     ("VALE", "TSLA", 0.05, 0.40),
     ("FREEPORT", "TSLA", 0.04, 0.35),
     ("ALBEMARLE", "TSLA", 0.08, 0.60),
@@ -133,9 +135,9 @@ GLOBAL_SUPPLY_CHAIN = [
     ("LMT", "US_DOD", 0.60, 0.95),
     ("NOC", "US_DOD", 0.55, 0.90),
     # ── Retail & Consumer ─────────────────────────────────────
-    ("WALMART", "PG", 0.08, 0.40),
-    ("WALMART", "NESTLE", 0.05, 0.30),
+    ("PG", "WALMART", 0.08, 0.40),
+    ("NESTLE", "WALMART", 0.05, 0.30),
     ("AMZN", "SHOPIFY", 0.04, 0.30),
-    ("COSTCO", "PG", 0.06, 0.35),
+    ("PG", "COSTCO", 0.06, 0.35),
 ]
 

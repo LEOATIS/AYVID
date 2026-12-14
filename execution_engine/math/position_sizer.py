@@ -246,6 +246,22 @@ def size_commodity_future(
     )
 
 
+def _fx_usd_values(ticker: str, price: float, pip_size: float) -> tuple[float, float]:
+    """(pip value, notional) of one standard lot, in USD.
+
+    XXXUSD pairs are already quoted in USD. For USDXXX pairs the quote currency is
+    converted back at the pair's own rate. Crosses with no USD leg fall back to the
+    flat $10 pip value, since no rate is available here to convert them.
+    """
+    pair = ticker.upper().replace("=X", "").replace("/", "")
+    units = _FX_STANDARD_LOT_UNITS
+    if len(pair) >= 6 and pair[3:6] == "USD":
+        return units * pip_size, units * price
+    if len(pair) >= 6 and pair[:3] == "USD" and price > 0:
+        return units * pip_size / price, float(units)
+    return _FX_PIP_VALUE_PER_STD_LOT, units * price
+
+
 def size_fx(
     *,
     ticker: str,
@@ -265,17 +281,18 @@ def size_fx(
             rationale=f"fx {ticker}: invalid pip_size / SL distance",
         )
     pips_sl = risk_per_unit / pip_size
-    risk_per_lot = max(pips_sl * _FX_PIP_VALUE_PER_STD_LOT, 1e-6)
+    pip_value_usd, notional_per_lot_usd = _fx_usd_values(ticker, entry_price, pip_size)
+    risk_per_lot = max(pips_sl * pip_value_usd, 1e-6)
     lots = round(risk_per_trade / risk_per_lot, 2)
     lots = max(lots, 0.0)
-    notional = lots * _FX_STANDARD_LOT_UNITS * entry_price
+    notional = lots * notional_per_lot_usd
     return PositionSize(
         quantity=lots,
         notional_value=round(notional, 2),
         risk_amount=round(lots * risk_per_lot, 2),
         kelly_fraction=kelly_fraction,
         lot_size=_FX_STANDARD_LOT_UNITS,
-        pip_value=_FX_PIP_VALUE_PER_STD_LOT,
+        pip_value=round(pip_value_usd, 4),
         rationale=(
             f"fx {ticker}: pips_sl={pips_sl:.0f}, per_lot=${risk_per_lot:.0f} "
             f"→ {lots:.2f} lots"

@@ -19,6 +19,7 @@ macro bets via futures and options, stock-level positions via equity.
 
 from __future__ import annotations
 
+import datetime as _dt
 import json
 import re
 from dataclasses import dataclass, field
@@ -231,7 +232,12 @@ INDEX_FUTURES_SPECS: dict[str, dict] = {
         "fut_expiry_rule": "3rd_fri",
         "opt_expiry_rule": "monthly",
     },
+    # ^GSPTSE is the S&P/TSX *Composite*; SXF is the TSX-60 future
+    # (different index, ~1/17th the level), so SXF's 200x multiplier on
+    # Composite prices overstates notional ~17x. The Composite's own
+    # contract (SCF mini) is not modelled, so F&O is disabled here.
     "^GSPTSE": {
+        "fno_supported": False,
         "future": "SXF",
         "name": "S&P/TSX 60 Future",
         "multiplier": 200,
@@ -243,7 +249,11 @@ INDEX_FUTURES_SPECS: dict[str, dict] = {
         "fut_expiry_rule": "3rd_fri",
         "opt_expiry_rule": "monthly",
     },
+    # 000001.SS is the SSE Composite, which has no listed future; IF
+    # is the CSI-300 contract (a different index and price level).
+    # Kept for spot/regime context only; F&O disabled.
     "000001.SS": {
+        "fno_supported": False,
         "future": "IF",
         "name": "CSI 300 Future",
         "multiplier": 300,
@@ -327,10 +337,35 @@ BLOCKED_STRATEGY_VARIANTS: set[str] = {
 }
 
 
-def is_strategy_variant_blocked(strategy_name: str) -> bool:
+# The blocklist above was derived from walkforward results covering
+# 2018-01-01 .. 2025-12-31, so it is only knowable from 2026-01-01 on.
+# Applying it to decisions dated inside the 2018-2025 span would leak
+# those results back into the backtests that produced them, so it is
+# date-gated: decisions with an ``as_of`` date before this are never
+# blocked by it. Live decisions (no ``as_of``) always apply it.
+BLOCKED_STRATEGY_VARIANTS_EFFECTIVE_FROM = _dt.date(2026, 1, 1)
+
+
+def is_fno_supported(symbol: str) -> bool:
+    """False for indices whose spec maps to a different index's contract
+    (``fno_supported: False``) or that have no spec at all."""
+    spec = INDEX_FUTURES_SPECS.get(symbol)
+    return bool(spec) and spec.get("fno_supported", True) is not False
+
+
+def is_strategy_variant_blocked(
+    strategy_name: str,
+    as_of: _dt.date | None = None,
+) -> bool:
     """Return True if this concrete per-future strategy variant is on
     the H-blocklist. Used by `index_fno_orchestrate` to skip emission
-    before any other gating fires."""
+    before any other gating fires.
+
+    ``as_of`` is the decision date (set by the backtester on the
+    MarketContext). Before ``BLOCKED_STRATEGY_VARIANTS_EFFECTIVE_FROM``
+    the blocklist did not exist yet, so it does not apply."""
+    if as_of is not None and as_of < BLOCKED_STRATEGY_VARIANTS_EFFECTIVE_FROM:
+        return False
     return bool(strategy_name) and strategy_name in BLOCKED_STRATEGY_VARIANTS
 
 
@@ -351,6 +386,10 @@ class MarketContext:
 
     ticker: str
     current_price: float = 0.0
+    # Decision date. Set by the backtester (simulated day); None in live
+    # trading. Used to date-gate evidence-derived blocklists so a
+    # backtest never applies a rule derived from its own future.
+    as_of: _dt.date | None = None
     volatility_regime: str = "NORMAL"  # LOW_VOL, NORMAL, HIGH_VOL, CRISIS
     trend_regime: str = "CHOPPY"  # STRONG_TREND, WEAK_TREND, MEAN_REVERTING, CHOPPY
     hurst: float = 0.5

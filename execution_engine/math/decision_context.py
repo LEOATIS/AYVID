@@ -125,7 +125,13 @@ def build_decision_context(
     vol_ratio = compute_volume_profile(volumes, 20)
 
     # ── Regime classification ─────────────────────────────────
-    vol_regime, rv, vol_pct = classify_volatility(log_returns)
+    # The vol regime is a percentile of current 20d vol within its own
+    # history and needs >= 60 returns (classify_volatility returns NORMAL
+    # below that), so it gets every return in ``bars``. Callers pass only
+    # bars up to the decision date, so this stays point-in-time. The
+    # 30-return window above is kept for the Hurst estimate.
+    all_log_returns = np.diff(np.log(closes))
+    vol_regime, rv, vol_pct = classify_volatility(all_log_returns)
     trend_regime, adx = classify_trend(highs, lows, closes, hurst)
 
     # Z-score on a 20-bar close window (matches legacy _build_ctx exactly
@@ -140,7 +146,7 @@ def build_decision_context(
     iv_rv_spread = iv_proxy - rv if rv > 0 else None
 
     rv_short, rv_long, vol_compression = compute_vol_windows(
-        log_returns,
+        all_log_returns,
         short=20,
         long=60,
     )

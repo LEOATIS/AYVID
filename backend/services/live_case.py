@@ -217,7 +217,9 @@ async def get_live_case(force: bool = False) -> dict[str, Any]:
             items = await _fetch_headlines(config.get("watchlist", []))
             imp = pick_impulse(items, config.get("watchlist", []))
             if imp is not None:
-                case = newest(case, detected_case(imp, config, _graph_edges(imp.root)))
+                # get_store() may seed SQLite under a threading.Lock — off the loop.
+                edges = await asyncio.to_thread(_graph_edges, imp.root)
+                case = newest(case, detected_case(imp, config, edges))
         except Exception as exc:  # never let the news feed break the home page
             log.warning(f"live case detection failed, showing curated case: {exc}")
         case["generated_at"] = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")

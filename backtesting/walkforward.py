@@ -279,6 +279,38 @@ class WalkForwardSummary:
         return d
 
 
+def _chain_non_overlapping(
+    periods: list[tuple[dt.date, dt.date, float]],
+) -> tuple[float, dt.date | None, dt.date | None, int]:
+    """Compound only periods that do not overlap in time.
+
+    ``periods`` holds ``(start, end, return_pct)``. Rolling windows
+    (step < window) and overlapping shock scenarios cover the same days
+    more than once, so chaining every period's return would compound
+    the same market moves several times. Greedily keep periods in start
+    order whose start is on/after the end of the last kept one (a shared
+    boundary day counts as non-overlapping: the earlier period closed
+    out on it).
+
+    Returns ``(growth_factor, first_start, last_end, n_chained)``; the
+    caller annualises over ``last_end - first_start``, the span the
+    chained capital was actually deployed across.
+    """
+    growth = 1.0
+    first_start: dt.date | None = None
+    last_end: dt.date | None = None
+    n = 0
+    for start, end, ret_pct in sorted(periods, key=lambda p: (p[0], p[1])):
+        if last_end is not None and start < last_end:
+            continue
+        growth *= 1.0 + ret_pct / 100.0
+        if first_start is None:
+            first_start = start
+        last_end = end
+        n += 1
+    return growth, first_start, last_end, n
+
+
 def _iter_windows(
     start: dt.date,
     end: dt.date,
@@ -339,10 +371,9 @@ async def run_walk_forward(
     )
 
     results: list[WindowResult] = []
-    compounded_equity = initial_equity
 
     # Per-window priors. Each window gets its own priors file built from
-    # outcomes whose timestamp is strictly before the window start. This
+    # outcomes whose exit date is strictly before the window start. This
     # is what makes the walk-forward genuinely out-of-sample with respect
     # to the priors layer; calibrating priors once on the full span (the
     # legacy behaviour) leaks future information into the gates.
@@ -368,12 +399,24 @@ async def run_walk_forward(
                     until=window_start_utc,
                 )
             except Exception as exc:
+                # Never fall back to the full-span priors.json: it was
+                # fitted on outcomes after this window starts. Run the
+                # window with empty priors instead.
                 log.warning(
                     f"per-window priors rebuild failed ({exc}); "
-                    f"window will use whatever priors.json existed."
+                    f"window will run with empty priors."
                 )
+                window_priors_path.unlink(missing_ok=True)
         except Exception as exc:
             log.warning(f"priors path setup failed: {exc}")
+        if not window_priors_path.exists():
+            try:
+                window_priors_path.write_text(
+                    json.dumps({"_rebuild_source": "empty_after_rebuild_failure", "priors": {}})
+                    + "\n"
+                )
+            except OSError as exc:
+                log.warning(f"could not write empty window priors: {exc}")
 
         try:
             ctx = (
@@ -414,7 +457,6 @@ async def run_walk_forward(
             continue
 
         tx = r.extra_stats.get("transaction_costs", {}) or {}
-        compounded_equity *= 1.0 + r.total_return_pct / 100.0
         # Bootstrap 95% CI on the annualised Sharpe. Windows whose CI
         # spans zero are flagged so the user can downweight them — the
         # point estimate is unreliable on those.
@@ -453,13 +495,21 @@ async def run_walk_forward(
     n_total_trades = sum(w.total_trades for w in valid)
     pooled_wins = sum(int(w.win_rate * w.total_trades / 100) for w in valid)
 
-    span_years = max((end_d - start_d).days / 365.25, 1e-6)
-    aggregate_compounded = (compounded_equity / initial_equity - 1.0) * 100.0
-    cagr = (
-        ((compounded_equity / initial_equity) ** (1.0 / span_years) - 1.0) * 100.0
-        if span_years > 0
-        else 0.0
+    # Compound only non-overlapping windows (rolling windows with
+    # step < window would otherwise chain the same days repeatedly) and
+    # annualise over the span those chained windows actually cover.
+    growth, chain_start, chain_end, _n_chained = _chain_non_overlapping(
+        [
+            (dt.date.fromisoformat(w.start_date), dt.date.fromisoformat(w.end_date), w.total_return_pct)
+            for w in valid
+        ]
     )
+    if chain_start is not None and chain_end is not None:
+        span_years = max((chain_end - chain_start).days / 365.25, 1e-6)
+    else:
+        span_years = max((end_d - start_d).days / 365.25, 1e-6)
+    aggregate_compounded = (growth - 1.0) * 100.0
+    cagr = (growth ** (1.0 / span_years) - 1.0) * 100.0 if growth > 0 else -100.0
 
     summary = WalkForwardSummary(
         start_date=start_d.isoformat(),
@@ -682,7 +732,6 @@ async def run_shock_driven_walkforward(
     log.info(f"Shock-driven walk-forward: {len(eligible)} scenarios in {span_start} → {span_end}")
 
     results: list[ShockResult] = []
-    portfolio_equity = initial_equity
 
     for i, (sid, scen) in enumerate(eligible, 1):
         cached_eq, cached_idx = _filter_to_cached(scen["tickers"], scen.get("indices", []))
@@ -755,7 +804,6 @@ async def run_shock_driven_walkforward(
             continue
 
         tx = r.extra_stats.get("transaction_costs", {}) or {}
-        portfolio_equity *= 1.0 + r.total_return_pct / 100.0
 
         # Extract per-trade detail for the scenario drill-down page.
         causal = scen.get("causal_intel", {}) or {}
@@ -857,9 +905,18 @@ async def run_shock_driven_walkforward(
     n_total_trades = sum(s.total_trades for s in valid)
     pooled_wins = sum(int(s.win_rate * s.total_trades / 100) for s in valid)
 
+    # Overlapping scenarios share calendar days (and often tickers), so
+    # only non-overlapping ones are chained; CAGR is annualised over the
+    # requested span (capital is idle between shocks).
+    growth, _chain_start, _chain_end, _n_chained = _chain_non_overlapping(
+        [
+            (dt.date.fromisoformat(s.start_date), dt.date.fromisoformat(s.end_date), s.total_return_pct)
+            for s in valid
+        ]
+    )
     span_years = max((span_end - span_start).days / 365.25, 1e-6)
-    aggregate_compounded = (portfolio_equity / initial_equity - 1.0) * 100.0
-    cagr = ((portfolio_equity / initial_equity) ** (1.0 / span_years) - 1.0) * 100.0
+    aggregate_compounded = (growth - 1.0) * 100.0
+    cagr = (growth ** (1.0 / span_years) - 1.0) * 100.0 if growth > 0 else -100.0
 
     # C1: Active-period Sharpe — annualised Sharpe using only the active
     # trading days across all scenarios (not the dead time between shocks).
@@ -867,7 +924,8 @@ async def run_shock_driven_walkforward(
         max((dt.date.fromisoformat(s.end_date) - dt.date.fromisoformat(s.start_date)).days, 1)
         for s in valid
     )
-    active_years = max(total_active_days / 252.0, 1e-6)
+    # total_active_days counts calendar days, so annualise with 365.25.
+    active_years = max(total_active_days / 365.25, 1e-6)
     if rets and len(rets) > 1:
         ret_mean = statistics.mean(rets) / 100.0
         ret_std = statistics.stdev(rets) / 100.0

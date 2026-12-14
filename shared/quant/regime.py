@@ -171,17 +171,18 @@ def classify_volatility(
         vol = compute_realized_volatility(returns)
         return VolatilityRegime.NORMAL, vol, 50.0
 
-    rolling_vols: list[float] = []
     window = 20
-    for i in range(window, len(returns)):
-        rv = np.std(returns[i - window : i], ddof=1) * np.sqrt(252)
-        rolling_vols.append(rv)
-
-    if not rolling_vols:
+    returns = np.asarray(returns, dtype=float)
+    if len(returns) <= window:
         return VolatilityRegime.NORMAL, 0.2, 50.0
+    # Rolling 20-return vol for windows returns[i-20:i], i in [20, n).
+    # Vectorised so callers can pass the full point-in-time history
+    # (years of bars) without an O(n) Python loop per decision.
+    windows = np.lib.stride_tricks.sliding_window_view(returns, window)[:-1]
+    rolling_vols = np.std(windows, axis=1, ddof=1) * np.sqrt(252)
 
     current_vol = rolling_vols[-1]
-    percentile = float(np.mean(np.array(rolling_vols) <= current_vol) * 100)
+    percentile = float(np.mean(rolling_vols <= current_vol) * 100)
 
     if percentile > 95:
         regime = VolatilityRegime.CRISIS

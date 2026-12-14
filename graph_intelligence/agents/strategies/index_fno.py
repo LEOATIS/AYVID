@@ -56,12 +56,15 @@ def orchestrate(ctx: MarketContext) -> TradeDecision:
         _settings,
         _skip,
         get_param,
+        is_fno_supported,
         is_strategy_regime_blocked,
         is_strategy_variant_blocked,
     )
 
     if ctx.ticker in BANNED_FNO_INDICES:
         return _skip(ctx, f"{ctx.ticker} banned — negative historical expectancy")
+    if ctx.ticker in INDEX_FUTURES_SPECS and not is_fno_supported(ctx.ticker):
+        return _skip(ctx, f"{ctx.ticker} has no correctly-specified futures contract")
 
     spec = INDEX_FUTURES_SPECS.get(ctx.ticker, {})
     if not spec:
@@ -82,7 +85,7 @@ def orchestrate(ctx: MarketContext) -> TradeDecision:
         # instead of the intended EXECUTE so the decision flows through
         # `rule_based_orchestrate`'s normal SKIP handling downstream.
         sname = kwargs.get("strategy_name", "")
-        if is_strategy_variant_blocked(sname):
+        if is_strategy_variant_blocked(sname, as_of=getattr(ctx, "as_of", None)):
             return _skip(
                 ctx,
                 f"{sname} on H-blocklist (historical WR ≤33% with n≥3)",

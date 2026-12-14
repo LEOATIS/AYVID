@@ -21,7 +21,7 @@ from __future__ import annotations
 import asyncio
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.core.observability import (
@@ -29,6 +29,7 @@ from backend.core.observability import (
     mark_ready,
     mark_shutting_down,
 )
+from backend.core.security import verify_api_key
 from shared.config import settings
 from shared.logger import get_logger
 
@@ -43,6 +44,15 @@ SHUTDOWN_TIMEOUT_SECONDS: float = 8.0
 
 _pipeline_task: asyncio.Task | None = None
 _risk_writer_task: asyncio.Task | None = None
+
+
+def _kill_switch_owned_by_sibling() -> bool:
+    try:
+        from execution_engine.watchdog.mmap_bridge import kill_switch_owned_elsewhere
+
+        return kill_switch_owned_elsewhere()
+    except Exception:
+        return False
 
 
 def _register_api_keys() -> None:
@@ -158,6 +168,14 @@ async def lifespan(app: FastAPI):
         components["kill_switch"] = _orch._watchdog_proc is not None
         if components["kill_switch"]:
             log.info("Kill switch armed: seqlock mmap + C++ watchdog + 10Hz writer loop")
+        elif _orch._mmap_bridge is None and _kill_switch_owned_by_sibling():
+            # Multi-worker uvicorn (Dockerfile --workers 2): RiskMmapBridge's
+            # owner lock lets only the first worker write the mmap and spawn
+            # the watchdog. This worker deliberately runs neither.
+            log.warning(
+                "Kill switch owned by a sibling worker; this worker runs no "
+                "second mmap writer or watchdog"
+            )
         else:
             log.error("Kill switch NOT armed: watchdog process failed to start")
     except Exception as exc:
@@ -278,7 +296,7 @@ async def health_check():
     }
 
 
-@app.get("/pipeline/status")
+@app.get("/pipeline/status", dependencies=[Depends(verify_api_key)])
 async def pipeline_status():
     from data_primitives.pipeline.continuous_worker import get_pipeline_status
 

@@ -123,7 +123,7 @@ def _tool_payload(result) -> dict:
     return json.loads(result[0].text if isinstance(result, list) else result.content[0].text)
 
 
-def test_server_registers_three_read_only_tools():
+def test_server_registers_three_tools_with_honest_hints():
     pytest.importorskip("mcp")
     from integrations.mcp_server.server import build_server
 
@@ -132,7 +132,9 @@ def test_server_registers_three_read_only_tools():
     assert {t.name for t in listed} == {"trace_exposure", "get_metric", "find_analog_shocks"}
     for t in listed:
         ann = t.annotations.model_dump(by_alias=True, exclude_none=True)
-        assert ann["readOnlyHint"] is True and ann["destructiveHint"] is False and ann["title"]
+        # get_metric refreshes cached fundamentals on the backend, so it is not read-only.
+        assert ann["readOnlyHint"] is (t.name != "get_metric")
+        assert ann["destructiveHint"] is False and ann["title"]
         assert len(t.name) <= 64 and t.description
 
 

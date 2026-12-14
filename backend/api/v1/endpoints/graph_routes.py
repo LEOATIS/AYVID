@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
 from backend.core.security import verify_api_key
@@ -48,7 +48,8 @@ async def graph_stats():
         stats = await get_graph_stats()
         return stats
     except Exception as exc:
-        raise HTTPException(status_code=503, detail=f"Neo4j unavailable: {exc}")
+        log.exception("graph stats failed")
+        raise HTTPException(status_code=503, detail="Graph database unavailable") from exc
 
 
 @router.post("/analyze-shock")
@@ -62,8 +63,8 @@ async def analyze_shock(req: ShockRequest):
             return signal.model_dump(mode="json")
         return {"status": "no_signal", "message": "No actionable trade found"}
     except Exception as exc:
-        log.error(f"Shock analysis failed: {exc}")
-        raise HTTPException(status_code=500, detail=str(exc))
+        log.exception("Shock analysis failed")
+        raise HTTPException(status_code=500, detail="Shock analysis failed") from exc
 
 
 @router.post("/ingest-edge")
@@ -82,7 +83,8 @@ async def ingest_edge(req: SupplyEdgeRequest):
         await upsert_supply_edge(edge)
         return {"status": "ok", "edge": f"{req.source_ticker} -> {req.target_ticker}"}
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc))
+        log.exception("Edge ingest failed")
+        raise HTTPException(status_code=500, detail="Edge ingest failed") from exc
 
 
 @router.post("/propose-edges")
@@ -119,8 +121,8 @@ async def propose_edges_for_ticker(req: ProposeEdgesRequest):
             "ingestion": ingestion,
         }
     except Exception as exc:
-        log.error(f"Edge proposer failed: {exc}")
-        raise HTTPException(status_code=500, detail=str(exc))
+        log.exception("Edge proposer failed")
+        raise HTTPException(status_code=500, detail="Edge proposer failed") from exc
 
 
 @router.post("/propose-edges/batch")
@@ -137,8 +139,8 @@ async def propose_edges_batch(req: ProposeEdgesAllRequest):
         )
         return summary
     except Exception as exc:
-        log.error(f"Batch edge proposer failed: {exc}")
-        raise HTTPException(status_code=500, detail=str(exc))
+        log.exception("Batch edge proposer failed")
+        raise HTTPException(status_code=500, detail="Batch edge proposer failed") from exc
 
 
 @router.get("/edge-proposals/recent")
@@ -152,11 +154,12 @@ async def edge_proposals_recent(last_n: int = 50):
         rows = read_audit_trail(last_n=last_n)
         return {"count": len(rows), "rows": rows}
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc))
+        log.exception("Edge proposal audit read failed")
+        raise HTTPException(status_code=500, detail="Edge proposal audit unavailable") from exc
 
 
 @router.post("/find-victims/{shock_ticker}")
-async def find_victims(shock_ticker: str, max_depth: int = 4):
+async def find_victims(shock_ticker: str, max_depth: int = Query(4, ge=1, le=6)):
     """Find hidden N-th order victims via Systemic Importance Masking."""
     try:
         from graph_intelligence.tools.neo4j_tools import find_hidden_victims
@@ -164,4 +167,5 @@ async def find_victims(shock_ticker: str, max_depth: int = 4):
         paths = await find_hidden_victims(shock_ticker, max_depth=max_depth)
         return [p.model_dump(mode="json") for p in paths]
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc))
+        log.exception("find_victims failed")
+        raise HTTPException(status_code=500, detail="Victim search failed") from exc

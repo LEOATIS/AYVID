@@ -38,11 +38,13 @@ def _server_class() -> tuple[type, int]:
         return FastMCP, 1
 
 
-def _annotations(title: str, *, open_world: bool) -> Any:
+def _annotations(title: str, *, open_world: bool, read_only: bool = True) -> Any:
     from mcp.types import ToolAnnotations
 
+    # idempotentHint stays True: a repeat call with the same arguments
+    # changes nothing further (a cache top-up converges on the same data).
     return ToolAnnotations(
-        title=title, readOnlyHint=True, destructiveHint=False, idempotentHint=True,
+        title=title, readOnlyHint=read_only, destructiveHint=False, idempotentHint=True,
         openWorldHint=open_world,
     )
 
@@ -90,8 +92,9 @@ def build_server(client: AyvidClient | None = None) -> Any:
         name="get_metric",
         title="Get cited financial metric",
         description=tools.GET_METRIC_DESC,
-        # May top up AYVID's SEC EDGAR cache, so it can reach an outside system.
-        annotations=_annotations("Get cited financial metric", open_world=True),
+        # May top up AYVID's SEC EDGAR cache, so it can reach an outside system
+        # and the backend route rewrites stored observations: not read-only.
+        annotations=_annotations("Get cited financial metric", open_world=True, read_only=False),
     )
     async def get_metric(
         ticker: Annotated[str, Field(description="Company ticker, e.g. TSM")],

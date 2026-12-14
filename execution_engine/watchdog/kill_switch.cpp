@@ -79,16 +79,22 @@
  *
  *   [ uint64 seq_begin ][ RiskStatePayload (72B) ][ uint64 seq_end ]
  *
- * Writer protocol:
- *   1. write frame with seq_begin = ODD  (write-in-progress marker)
- *   2. flush
- *   3. overwrite seq_begin and seq_end with the SAME even counter
+ * Writer protocol (RiskMmapBridge.update, in this order):
+ *   1. seq_begin := ODD   (write-in-progress marker)
+ *   2. payload   := new
+ *   3. seq_end   := EVEN
+ *   4. seq_begin := EVEN  (commit; same value as seq_end)
  *
  * Reader contract (this process):
  *   - load-acquire seq_begin  → if odd, a writer is mid-update, retry
  *   - memcpy the payload
  *   - acquire fence
- *   - load-acquire seq_end    → if != seq_begin, we raced a writer, retry
+ *   - load-acquire seq_end, then re-load seq_begin
+ *   - accept only if begin(before) == begin(after) == seq_end and even.
+ *     Comparing against seq_end alone is not enough: the writer bumps
+ *     seq_end only at step 3, so a reader that raced steps 1-2 would
+ *     still see the old (matching) seq_end over a half-new payload.
+ *     The second seq_begin load catches any write that started.
  *
  * The struct layout MUST match `_PAYLOAD_FORMAT = "=5d q 2i 2d"` +
  * leading/trailing `=Q` in mmap_bridge.py. `#pragma pack(1)` removes
@@ -167,7 +173,12 @@ static bool read_risk_state_seqlock(
         std::memcpy(&out, &frame->payload, sizeof(RiskStatePayload));
         std::atomic_thread_fence(std::memory_order_acquire);
         uint64_t s2 = __atomic_load_n(&frame->seq_end, __ATOMIC_ACQUIRE);
-        if (s1 == s2 && (s2 & 1ULL) == 0) {
+        /* Re-read seq_begin: the Python writer flips it to odd (step 1)
+         * before touching the payload, but only updates seq_end at
+         * step 3. If seq_begin is unchanged since s1, no write started
+         * while we copied, so the payload is consistent. */
+        uint64_t s3 = __atomic_load_n(&frame->seq_begin, __ATOMIC_ACQUIRE);
+        if (s1 == s3 && s1 == s2 && (s1 & 1ULL) == 0) {
             return true;
         }
         std::this_thread::yield();

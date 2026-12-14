@@ -118,7 +118,7 @@ def _open_position_count() -> int:
 
 
 @router.get("/pipeline")
-async def get_pipeline_status() -> dict[str, Any]:
+def get_pipeline_status() -> dict[str, Any]:
     """Snapshot of what the AYVID pipeline is doing right now.
 
     Combines:
@@ -208,7 +208,7 @@ async def build_info() -> dict[str, Any]:
 
 
 @public_router.get("/runner-info")
-async def runner_info() -> dict[str, Any]:
+def runner_info() -> dict[str, Any]:
     """Identity of the paper runner that's writing live/* files.
 
     Backed by ``live/deploy_marker.json`` which the runner writes at
@@ -245,7 +245,7 @@ async def runner_info() -> dict[str, Any]:
 
 
 @public_router.get("/snapshot-info")
-async def snapshot_info() -> dict[str, Any]:
+def snapshot_info() -> dict[str, Any]:
     """Liveness heartbeat for the paper runner — public on purpose.
 
     The CI smoke test in ``deploy-gcp.yml`` polls this after every

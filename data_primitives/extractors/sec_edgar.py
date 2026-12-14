@@ -9,6 +9,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+import time
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +26,8 @@ _COMPANY_TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
 _CIK_CACHE_PATH = Path(__file__).resolve().parent.parent.parent / "data_store" / "cik_cache.json"
 
 _cik_map: dict[str, str] | None = None
+# Tickers move between filers (re-listings, mergers); refresh the on-disk map daily.
+_CIK_CACHE_TTL_S = 24 * 3600
 
 
 def _get_headers() -> dict[str, str]:
@@ -52,6 +55,13 @@ def _load_cik_cache() -> dict[str, str]:
     return {}
 
 
+def _cik_cache_fresh() -> bool:
+    try:
+        return time.time() - _CIK_CACHE_PATH.stat().st_mtime < _CIK_CACHE_TTL_S
+    except OSError:
+        return False
+
+
 def _save_cik_cache(cache: dict[str, str]) -> None:
     try:
         _CIK_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -67,13 +77,20 @@ async def _fetch_full_ticker_map() -> dict[str, str]:
         return _cik_map
 
     cached = _load_cik_cache()
-    if cached:
+    if cached and _cik_cache_fresh():
         _cik_map = cached
         return _cik_map
 
-    async with httpx.AsyncClient(headers=_get_headers(), timeout=30) as client:
-        resp = await client.get(_COMPANY_TICKERS_URL)
-        resp.raise_for_status()
+    try:
+        async with httpx.AsyncClient(headers=_get_headers(), timeout=30) as client:
+            resp = await client.get(_COMPANY_TICKERS_URL)
+            resp.raise_for_status()
+    except httpx.HTTPError as exc:
+        if not cached:
+            raise
+        log.warning(f"Could not refresh SEC ticker map ({exc}); using stale CIK cache")
+        _cik_map = cached
+        return _cik_map
 
     data: dict[str, dict[str, Any]] = resp.json()
     _cik_map = {
@@ -101,12 +118,22 @@ async def fetch_recent_filings(
     if form_types is None:
         form_types = ["10-K", "10-Q", "8-K"]
 
+    # Full-text search for '"TICKER"' matches any filing that mentions the
+    # ticker, so every hit must belong to the ticker's own CIK. Without a
+    # resolved CIK we cannot tell whose filing a hit is — return nothing.
+    target_cik = await lookup_cik(ticker)
+    if not target_cik:
+        log.warning(f"No SEC CIK for {ticker}; skipping EDGAR full-text search")
+        return []
+    target_cik = target_cik.zfill(10)
+
     end_dt = dt.date.today()
     start_dt = end_dt - dt.timedelta(days=365)
     forms_joined = ",".join(form_types)
 
     params = {
         "q": f'"{ticker}"',
+        "ciks": target_cik,
         "forms": forms_joined,
         "dateRange": "custom",
         "startdt": start_dt.isoformat(),
@@ -121,8 +148,13 @@ async def fetch_recent_filings(
     hits = data.get("hits", {}).get("hits", [])
 
     filings: list[dict[str, Any]] = []
-    for hit in hits[:limit]:
+    for hit in hits:
+        if len(filings) >= limit:
+            break
         source = hit.get("_source", {})
+        hit_ciks = [str(c).zfill(10) for c in source.get("ciks") or []]
+        if target_cik not in hit_ciks:
+            continue  # another company's filing that merely mentions the ticker
         file_num = source.get("file_num", "")
         # EFTS renamed its fields (accession_no→adsh, form_type→form, file_name→_id suffix);
         # read the current names first and keep the legacy ones as fallback.
@@ -131,11 +163,16 @@ async def fetch_recent_filings(
         accession = accession_dashed.replace("-", "")
         form_type = source.get("form") or source.get("form_type", "")
         filing_date = source.get("file_date", "")
-        display_names = source.get("display_names", [])
-        company_name = display_names[0] if display_names else ticker
+        display_names = source.get("display_names") or []
+        idx = hit_ciks.index(target_cik)
+        company_name = (
+            display_names[idx] if idx < len(display_names) and len(display_names) == len(hit_ciks)
+            else (display_names[0] if display_names else ticker)
+        )
 
-        cik = await lookup_cik(ticker) or source.get("entity_id", "")
-        cik_stripped = cik.lstrip("0") or "0"
+        # The accession lives under the hit's own filer CIK (which we just
+        # matched), never a CIK borrowed from a different filer.
+        cik_stripped = target_cik.lstrip("0") or "0"
 
         primary_doc = source.get("file_name") or (hit_id.split(":", 1)[1] if ":" in hit_id else "")
         url = ""

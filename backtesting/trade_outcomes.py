@@ -171,12 +171,17 @@ def _result_to_outcome_rows(
         exit_ = getattr(eq, "exit_price", 0.0) or 0.0
         # Sign-correct realised R for SHORT trades (price down = win).
         r_sign = 1.0 if direction_str == "LONG" else -1.0
-        # Approximate realised R off stop distance: (pct_move / stop_pct)
-        # where stop_pct is derived from the saved stop price.
-        stop_px = getattr(eq, "stop_loss_price", 0.0) or 0.0
-        stop_pct = abs(entry - stop_px) / entry if entry > 0 else 0.0
-        realised_pct = (exit_ - entry) / entry if entry > 0 else 0.0
-        realized_r = (realised_pct * r_sign) / stop_pct if stop_pct > 1e-6 else 0.0
+        # Realised R = signed price move / 1R, where 1R is the risk per
+        # share pinned at entry (|entry - initial stop|). The live
+        # ``stop_loss_price`` has usually been trailed to (or past)
+        # breakeven by exit time, which made take-profit exits log ~0R.
+        # Legacy trades without ``initial_risk_per_share`` fall back to
+        # the stored stop.
+        one_r = float(getattr(eq, "initial_risk_per_share", 0.0) or 0.0)
+        if one_r <= 1e-9:
+            stop_px = getattr(eq, "stop_loss_price", 0.0) or 0.0
+            one_r = abs(entry - stop_px)
+        realized_r = ((exit_ - entry) * r_sign) / one_r if entry > 0 and one_r > 1e-9 else 0.0
         yield {
             "source": source,
             "scenario_id": scenario_id,
@@ -200,6 +205,31 @@ def _result_to_outcome_rows(
 # ── Reading the outcomes log ────────────────────────────────────────
 
 
+def _as_utc(value: dt.datetime) -> dt.datetime:
+    return value if value.tzinfo is not None else value.replace(tzinfo=dt.UTC)
+
+
+def _row_event_time(row: dict[str, Any]) -> dt.datetime | None:
+    """When the trade's outcome became known: its ``exit_date``.
+
+    ``timestamp`` is the wall-clock time the row was *logged* (every
+    backtest row gets ``now()``), so filtering on it put every
+    historical trade after any historical window start. It is only used
+    for rows that carry no ``exit_date``. Naive values are taken as UTC
+    and bare dates as midnight UTC.
+    """
+    for key in ("exit_date", "timestamp"):
+        raw = row.get(key)
+        if not raw:
+            continue
+        try:
+            parsed = dt.datetime.fromisoformat(str(raw))
+        except ValueError:
+            continue
+        return _as_utc(parsed)
+    return None
+
+
 def read_outcomes(
     outcomes_path: Path = DEFAULT_OUTCOMES_PATH,
     since: dt.datetime | None = None,
@@ -207,11 +237,12 @@ def read_outcomes(
 ) -> list[dict[str, Any]]:
     """Read every outcome row from the JSONL log.
 
-    When ``since`` is provided, rows with a ``timestamp`` strictly
+    When ``since`` is provided, rows whose trade exited strictly
     earlier than it are filtered out. When ``until`` is provided, rows
-    with a ``timestamp`` on-or-after it are filtered out — this is the
-    knob that walk-forward uses to fit priors only on the strictly
-    pre-window outcomes. Malformed lines are silently skipped — we
+    that exited on-or-after it are filtered out — this is the knob that
+    walk-forward uses to fit priors only on the strictly pre-window
+    outcomes. The event time is ``exit_date`` (``timestamp``, the
+    logging time, only when ``exit_date`` is missing). Malformed lines are silently skipped — we
     prefer a partial view of reality over crashing the recalibrator on
     a single bad row.
     """
@@ -231,16 +262,13 @@ def read_outcomes(
                 f"trade_outcomes: skipping malformed JSONL line in {outcomes_path}: {exc}"
             )
             continue
-        ts_raw = row.get("timestamp") if (since is not None or until is not None) else None
-        if ts_raw:
-            try:
-                ts = dt.datetime.fromisoformat(ts_raw)
-                if since is not None and ts < since:
+        if since is not None or until is not None:
+            ts = _row_event_time(row)
+            if ts is not None:
+                if since is not None and ts < _as_utc(since):
                     continue
-                if until is not None and ts >= until:
+                if until is not None and ts >= _as_utc(until):
                     continue
-            except ValueError:
-                pass
         rows.append(row)
     return rows
 

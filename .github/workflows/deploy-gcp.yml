@@ -397,9 +397,11 @@ jobs:
               calibration/ "gs://$BUCKET/$PREFIX/calibration/"
           gsutil -m -q rsync -r -x "(^|.*/)\.|.*\.pyc$|.*__pycache__.*" \
               document/  "gs://$BUCKET/$PREFIX/document/"
-          # data_store: only seed entries (signal_book, scenarios, priors).
-          # Exclude live OHLCV / intraday — those belong to the runner.
-          gsutil -m -q rsync -r -x "ohlcv/.*|intraday/.*|.*__pycache__.*" \
+          # data_store: only seed entries (scenarios, priors, PIT graph).
+          # Exclude live OHLCV / intraday and the runner-owned signal book /
+          # history — the runner rewrites those in GCS; the git copies would
+          # clobber live state on every deploy.
+          gsutil -m -q rsync -r -x "ohlcv/.*|intraday/.*|.*__pycache__.*|(^|.*/)signal_book\.json(\.bak)?$|(^|.*/)signal_history\.jsonl$" \
               data_store/ "gs://$BUCKET/$PREFIX/data_store/"
           echo "Synced calibration/, document/, data_store/ seeds to gs://$BUCKET/$PREFIX/"
 
@@ -468,8 +470,10 @@ jobs:
           LIVE=$(echo "$STATUS" | python3 -c "import json,sys; print(json.load(sys.stdin)['live_confirmed'])")
           echo "auto_execute=$AUTO execution_mode=$MODE live_confirmed=$LIVE"
           fail=0
-          if [ "$AUTO" != "True" ]; then
-            echo "::error::auto_execute=$AUTO (expected True) — Cloud Run env drift"
+          # Cloud Run pins AUTO_EXECUTE=false (cloudrun.tf + the deploy step
+          # above); only the runner VM ever executes orders.
+          if [ "$AUTO" != "False" ]; then
+            echo "::error::auto_execute=$AUTO (expected False) — Cloud Run env drift"
             fail=1
           fi
           if [ "$MODE" != "ib_paper" ]; then

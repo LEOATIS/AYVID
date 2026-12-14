@@ -8,6 +8,7 @@ forwards (``backend.core.workspace_auth``).
 
 from __future__ import annotations
 
+import asyncio
 import inspect
 import sqlite3
 import threading
@@ -241,7 +242,8 @@ async def research_query(
     store: ResearchStore = Store,
     actor: Actor = Who,
 ) -> dict[str, Any]:
-    _query_limiter.check(store, actor.workspace_id)
+    # The limiter does a SQLite BEGIN IMMEDIATE write; keep it off the loop.
+    await asyncio.to_thread(_query_limiter.check, store, actor.workspace_id)
     return await ResearchOrchestrator(store).run(
         actor, body.query,
         simulate_failure=simulate_provider_failure or body.simulate_provider_failure,

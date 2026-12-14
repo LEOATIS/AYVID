@@ -51,6 +51,28 @@ def new_id(prefix: str) -> str:
     return f"{prefix}_{uuid.uuid4().hex[:12]}"
 
 
+# Year-over-year comparisons: a prior period must end one year (± this many
+# days, for 52/53-week fiscal years) before the current one.
+YOY_TOLERANCE_DAYS = 20
+
+
+def period_kind(fiscal_period: str | None) -> str:
+    """``"Q"`` for quarterly labels (``Q2-FY2026``), ``"FY"`` for annual, else ``""``."""
+    p = (fiscal_period or "").upper()
+    return "Q" if p.startswith("Q") else ("FY" if p.startswith("FY") else "")
+
+
+def is_prior_year(current_end: str | None, prior_end: str | None,
+                  tolerance_days: int = YOY_TOLERANCE_DAYS) -> bool:
+    """True iff ``prior_end`` ≈ ``current_end`` − 1 year (ISO dates)."""
+    try:
+        cur = datetime.fromisoformat(str(current_end)[:10])
+        pri = datetime.fromisoformat(str(prior_end)[:10])
+    except (TypeError, ValueError):
+        return False
+    return abs((cur - pri).days - 365) <= tolerance_days
+
+
 _JSON_COLUMNS = {
     "instrument_ids",
     "assumptions",

@@ -36,8 +36,13 @@ resource "google_cloud_run_v2_service" "backend" {
 
       # Inject every Secret Manager secret as a Cloud Run env var. The
       # backend reads them via shared.config.Settings just like in dev.
+      # `auto-execute` is skipped: the runner VM reads that secret, but
+      # Cloud Run pins AUTO_EXECUTE as a plain env below (re-asserted by
+      # deploy-gcp.yml --update-env-vars). Mapping both would declare the
+      # same name twice with two types. PAPER_TRADING stays secret-only
+      # here (no plain env), so it is single-typed already.
       dynamic "env" {
-        for_each = google_secret_manager_secret.ayvid
+        for_each = { for k, v in google_secret_manager_secret.ayvid : k => v if k != "auto-execute" }
         content {
           name = upper(replace(env.key, "-", "_"))
           value_source {

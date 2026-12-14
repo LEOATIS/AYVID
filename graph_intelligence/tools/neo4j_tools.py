@@ -520,6 +520,10 @@ async def upsert_proposed_edge(
     If the edge ALREADY exists:
         NEVER overwrite a higher confidence. We only record provenance
         (``r.last_proposed_at``, ``r.proposed_by``, ``r.source_filing``).
+        Existence is ``r IS NOT NULL`` — a curated seed edge with NULL
+        confidence counts as existing — and ``r.source_filing`` is left
+        untouched on such an edge so it does not start passing the
+        traversal floor.
         Returns ``{"created": False,
                    "confidence_before": <existing>,
                    "confidence_after": <existing>}``.
@@ -541,15 +545,19 @@ async def upsert_proposed_edge(
         pre = await session.run(
             """
             OPTIONAL MATCH (a:Company {ticker: $src})-[r:SUPPLIES_TO]->(b:Company {ticker: $dst})
-            RETURN r.confidence AS conf,
+            RETURN r IS NOT NULL AS exists,
+                   r.confidence AS conf,
                    r.confidence_method AS method
             """,
             src=src,
             dst=dst,
         )
         pre_record = await pre.single()
-        had_edge = pre_record is not None and pre_record["conf"] is not None
-        confidence_before = float(pre_record["conf"]) if had_edge else None
+        # Curated seed edges exist with confidence NULL — still "existing".
+        had_edge = pre_record is not None and bool(pre_record["exists"])
+        confidence_before = (
+            float(pre_record["conf"]) if had_edge and pre_record["conf"] is not None else None
+        )
 
         result = await session.run(
             """
@@ -571,7 +579,11 @@ async def upsert_proposed_edge(
                 r.created_via = 'llm_10k_proposal'
             ON MATCH SET
                 r.last_proposed_at = datetime(),
-                r.source_filing = COALESCE(r.source_filing, $source_filing),
+                // An unvalidated (NULL-confidence) edge must not become
+                // traversable just because a proposal stamped a filing on it:
+                // cypher_edge_floor lets NULL confidence + source_filing pass.
+                r.source_filing = CASE WHEN r.confidence IS NULL THEN r.source_filing
+                                       ELSE COALESCE(r.source_filing, $source_filing) END,
                 r.proposed_by = COALESCE(r.proposed_by, $proposed_by)
             RETURN r.confidence AS conf
             """,

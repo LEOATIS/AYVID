@@ -592,7 +592,9 @@ async def pre_compute_signals(equity_tickers: list[str] | None = None) -> int:
         try:
             from data_primitives.extractors.openbb_client import fetch_ohlcv
 
-            bars = await fetch_ohlcv(ticker, days=120)
+            # ~1y+ of bars: the vol-regime percentile needs >= 60 returns
+            # and a meaningful history to rank current vol against.
+            bars = await fetch_ohlcv(ticker, days=400)
             if len(bars) < 30:
                 continue
 
@@ -610,7 +612,9 @@ async def pre_compute_signals(equity_tickers: list[str] | None = None) -> int:
             trend = compute_trend_strength(closes, short=10, long=30)
             vol_ratio = compute_volume_profile(volumes, 20)
 
-            vol_regime, rv, _ = classify_volatility(log_returns)
+            # Full history (only bars up to now): classify_volatility
+            # returns NORMAL whenever it gets fewer than 60 returns.
+            vol_regime, rv, _ = classify_volatility(np.diff(np.log(closes)))
             trend_regime, _ = classify_trend(highs, lows, closes, hurst)
 
             price = float(closes[-1])
@@ -1027,7 +1031,8 @@ async def _emergency_recompute_single(
     )
 
     # --- Fetch OHLCV for technical context ---
-    bars = await fetch_ohlcv(ticker, days=120)
+    # ~1y+ of bars so the vol-regime percentile has >= 60 returns.
+    bars = await fetch_ohlcv(ticker, days=400)
     if len(bars) < 30:
         log.warning(f"Emergency recompute: {ticker} has only {len(bars)} bars")
         return
@@ -1044,7 +1049,8 @@ async def _emergency_recompute_single(
     trend = compute_trend_strength(closes, short=10, long=30)
     vol_ratio = compute_volume_profile(volumes, 20)
 
-    vol_regime, rv, _ = classify_volatility(log_returns)
+    # Full history: classify_volatility returns NORMAL below 60 returns.
+    vol_regime, rv, _ = classify_volatility(np.diff(np.log(closes)))
     trend_regime, _ = classify_trend(highs, lows, closes, hurst)
 
     price = float(closes[-1])

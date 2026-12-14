@@ -22,12 +22,18 @@ from backend.services.research_calc import (
     market_stats,
     ratio_pct,
 )
-from backend.services.research_store import Actor, ResearchStore, utcnow
+from backend.services.research_store import (
+    Actor,
+    ResearchStore,
+    is_prior_year,
+    period_kind,
+    utcnow,
+)
 from shared.logger import get_logger
 
 log = get_logger("research.seed")
 
-SEED_VERSION = "2026-11-13.1"
+SEED_VERSION = "2026-12-14.1"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OHLCV_DIR = REPO_ROOT / "data_store" / "ohlcv"
 EDGE_PROPOSALS = REPO_ROOT / "calibration" / "edge_proposals.jsonl"
@@ -254,8 +260,14 @@ def seed_derived(store: ResearchStore, instrument_ids: list[str]) -> None:
                 except CalculationError:
                     continue
                 derived.append(_derived_row(iid, out_code, period, rev, calc))
-        fy = [p for p in periods if p.startswith("FY") and ("REVENUE", p) in by_key]
-        for prior, current in zip(fy, fy[1:]):
+        fy = [p for p in periods if period_kind(p) == "FY" and ("REVENUE", p) in by_key]
+        for current in fy:
+            cur_end = by_key[("REVENUE", current)].get("period_end")
+            # Only the fiscal year ending ~one year earlier — never across a gap.
+            prior = next((p for p in fy if p != current and is_prior_year(
+                cur_end, by_key[("REVENUE", p)].get("period_end"))), None)
+            if prior is None:
+                continue
             try:
                 calc = growth_pct("g", fx.METRIC_LABELS["REVENUE_GROWTH_PCT"],
                                   by_key[("REVENUE", current)], by_key[("REVENUE", prior)])
@@ -300,11 +312,11 @@ def _seed_edges(store: ResearchStore, mapping: dict[str, str]) -> None:
     for src, dst, dep, crit in GLOBAL_SUPPLY_CHAIN:
         if dep <= 0:
             continue
-        rel = "SUPPLIER" if src in fx.UPSTREAM_SUPPLIERS else "CUSTOMER"
+        # Every curated seed tuple is supplier → buyer (see seed_supply_chain.py).
         edges[f"{src}>{dst}"] = {
             "edge_id": f"EDGE-{src}-{dst}", "src_instrument_id": mapping.get(src),
             "dst_instrument_id": mapping.get(dst), "src_symbol": src, "dst_symbol": dst,
-            "relationship_type": rel, "revenue_dependency_pct": round(dep * 100, 2),
+            "relationship_type": "SUPPLIER", "revenue_dependency_pct": round(dep * 100, 2),
             "criticality_score": crit, "source_id": "SRC-GRAPH-SEED", "evidence_status": "INFERRED",
             "uncertainty_note": (
                 "Curated seed edge. Dependency % is an analyst estimate of the downstream party's "

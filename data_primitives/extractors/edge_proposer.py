@@ -421,10 +421,10 @@ def _walk_filing_payload(
                     "raw_entity": entity,
                 }
             )
-        elif rel in ("supplier", "partner") or not rel:
-            # Default assumption: filing lists entity as something source
-            # *depends on* (i.e., supplier of source). Partners are weaker
-            # but still directional in filings.
+        elif rel == "supplier":
+            # Filing lists entity as something source *depends on* (a
+            # supplier of source). Missing relationship defaults to
+            # "supplier" above; partners are skipped (no direction).
             out.append(
                 {
                     "src_raw": entity,

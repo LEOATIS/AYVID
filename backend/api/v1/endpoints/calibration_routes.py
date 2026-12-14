@@ -74,7 +74,7 @@ def _file_exists_any(path: Path) -> bool:
 
 
 @router.get("/priors")
-async def priors_file() -> dict[str, Any]:
+def priors_file() -> dict[str, Any]:
     """Full ``calibration/priors.json`` — strategy × regime × optimal params.
 
     Consumed by the console's Priors viewer tile. Returns the raw
@@ -112,14 +112,14 @@ async def priors_file() -> dict[str, Any]:
 
 
 @router.get("/priors/{strategy}/{regime}")
-async def priors_cell(strategy: str, regime: str) -> dict[str, Any]:
+def priors_cell(strategy: str, regime: str) -> dict[str, Any]:
     """Single (strategy, regime) priors cell — for drill-down UI.
 
     Returns 404 when the cell does not exist (i.e. calibration has
     never seen a trade in this bucket), which the frontend can
     render as "no historical prior, using defaults".
     """
-    doc = await priors_file()
+    doc = priors_file()
     cells = doc.get("priors", {}).get(strategy, {})
     cell = cells.get(regime)
     if cell is None:
@@ -131,7 +131,7 @@ async def priors_cell(strategy: str, regime: str) -> dict[str, Any]:
 
 
 @router.get("/refined-dag")
-async def refined_dag() -> dict[str, Any]:
+def refined_dag() -> dict[str, Any]:
     """Last ``ayvid graph refine`` snapshot — edges + LLM rationale trail.
 
     404 when the refinery has never run (authoritative confidence
@@ -150,7 +150,7 @@ async def refined_dag() -> dict[str, Any]:
 
 
 @router.get("/edge-proposals")
-async def edge_proposals(last_n: int = 100) -> dict[str, Any]:
+def edge_proposals(last_n: int = 100) -> dict[str, Any]:
     """Tail of ``calibration/edge_proposals.jsonl`` for the console UI.
 
     Every row records one LLM-proposed supply-chain edge: where the
@@ -201,7 +201,7 @@ async def edge_proposals(last_n: int = 100) -> dict[str, Any]:
 
 
 @router.get("/roadmap-status")
-async def roadmap_status() -> dict[str, Any]:
+def roadmap_status() -> dict[str, Any]:
     """High-level roadmap feature-flag status for the console UI.
 
     Returns a boolean per Phase indicating whether its artefacts are

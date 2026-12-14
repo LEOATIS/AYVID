@@ -22,6 +22,7 @@ pipeline it audits.
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import re
 import time
@@ -38,6 +39,7 @@ COMPANYFACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
 DEFAULT_SEC_EDGAR_EMAIL = "research@ayvid.ai"  # mirrors shared.config.Settings.SEC_EDGAR_EMAIL
 HTTP_TIMEOUT_SEC = 30.0
 TWO_DP = Decimal("0.01")
+YOY_TOLERANCE_DAYS = 20  # 52/53-week fiscal years
 PCT = Decimal(100)
 
 VERIFIED, MISMATCH, UNVERIFIABLE, NOT_CHECKED = "verified", "mismatch", "unverifiable", "not_checked"
@@ -222,8 +224,43 @@ def _comparability(operation: str, inputs: list[dict[str, Any]]) -> str | None:
     pa, pb = (a.get("period") or {}).get("fiscal_period"), (b.get("period") or {}).get("fiscal_period")
     if operation in ("ratio_pct", "difference") and pa != pb:
         return f"fiscal period mismatch {pa} vs {pb}"
-    if operation == "growth_pct" and a.get("metric_code") != b.get("metric_code"):
-        return "growth across different metrics"
+    if operation == "growth_pct":
+        if a.get("metric_code") != b.get("metric_code"):
+            return "growth across different metrics"
+        return _yoy_problem(a.get("period") or {}, b.get("period") or {})
+    return None
+
+
+def _period_kind(label: str | None) -> str:
+    p = (label or "").upper()
+    return "Q" if p.startswith("Q") else ("FY" if p.startswith("FY") else "")
+
+
+def _label_year(label: str | None) -> int | None:
+    m = re.search(r"(\d{4})", label or "")
+    return int(m.group(1)) if m else None
+
+
+def _yoy_problem(cur: dict[str, Any], prior: dict[str, Any]) -> str | None:
+    """Growth inputs must be the same kind of period, the prior one ending one
+    year (± YOY_TOLERANCE_DAYS) before the current one."""
+    pa, pb = cur.get("fiscal_period"), prior.get("fiscal_period")
+    if _period_kind(pa) != _period_kind(pb):
+        return f"growth across period types {pa} vs {pb}"
+    ea, eb = cur.get("end"), prior.get("end")
+    if ea and eb:
+        try:
+            gap = (dt.date.fromisoformat(str(ea)[:10]) - dt.date.fromisoformat(str(eb)[:10])).days
+        except ValueError:
+            return f"unparseable period end {ea} / {eb}"
+        if abs(gap - 365) > YOY_TOLERANCE_DAYS:
+            return f"prior period {pb} (ends {eb}) is not one year before {pa} (ends {ea})"
+        return None
+    # No period ends recorded: fall back to the labels (FY2024 → FY2025, Q2-FY2025 → Q2-FY2026).
+    ya, yb = _label_year(pa), _label_year(pb)
+    same_quarter = (pa or "").split("-")[0] == (pb or "").split("-")[0] if _period_kind(pa) == "Q" else True
+    if ya is not None and yb is not None and (ya - yb != 1 or not same_quarter):
+        return f"prior period {pb} is not one year before {pa}"
     return None
 
 

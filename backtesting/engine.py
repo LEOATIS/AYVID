@@ -1223,28 +1223,29 @@ def _compute_metrics(
     equity_curve: list[float],
     initial_equity: float,
     days: int,
+    span_days: float | None = None,
 ) -> dict[str, float]:
-    if not trades:
-        return {
-            "total_return_pct": 0,
-            "annualized_return_pct": 0,
-            "sharpe_ratio": 0,
-            "max_drawdown_pct": 0,
-            "win_rate": 0,
-            "avg_win_pct": 0,
-            "avg_loss_pct": 0,
-            "avg_hold_days": 0,
-            "profit_factor": 0,
-        }
+    """Trade stats from ``trades``; curve stats (return, Sharpe, max DD)
+    from ``equity_curve`` regardless of whether there are equity trades,
+    so F&O-only runs still get real curve metrics.
 
+    ``span_days`` is the calendar span the curve actually covers (first
+    to last curve date). When given it annualises the return instead of
+    ``days``, which is only the trailing-lookback knob and is ignored by
+    start/end-date runs.
+    """
     closed = [t for t in trades if t.is_closed]
     winners = [t for t in closed if t.pnl > 0]
     losers = [t for t in closed if t.pnl <= 0]
 
     final_eq = equity_curve[-1] if equity_curve else initial_equity
-    total_return = (final_eq / initial_equity - 1) * 100
-    years = max(days / 365.25, 0.01)
-    ann_return = ((final_eq / initial_equity) ** (1 / years) - 1) * 100
+    total_return = (final_eq / initial_equity - 1) * 100 if initial_equity > 0 else 0.0
+    period_days = span_days if span_days is not None and span_days > 0 else days
+    years = max(period_days / 365.25, 0.01)
+    if initial_equity > 0 and final_eq > 0:
+        ann_return = ((final_eq / initial_equity) ** (1 / years) - 1) * 100
+    else:
+        ann_return = -100.0 if initial_equity > 0 else 0.0
 
     if len(equity_curve) > 1:
         daily_returns = np.diff(equity_curve) / np.array(equity_curve[:-1])
@@ -1261,7 +1262,7 @@ def _compute_metrics(
 
     gross_win = sum(t.pnl for t in winners)
     gross_loss = abs(sum(t.pnl for t in losers))
-    profit_factor = gross_win / max(gross_loss, 1e-10)
+    profit_factor = gross_win / max(gross_loss, 1e-10) if closed else 0
 
     return {
         "total_return_pct": total_return,
@@ -1899,13 +1900,19 @@ async def run_backtest(
             # gate therefore holds unless a live run supplies intel.
             "confidence": 0.0,
         }
-        return build_decision_context(
+        ctx = build_decision_context(
             ticker=ticker,
             bars=bars_list,
             asset_class=asset_class,
             shock_context=shock_ctx,
             final_state=backtest_final_state,
         )
+        if ctx is not None:
+            # Simulated decision date: date-gates evidence-derived
+            # blocklists (e.g. BLOCKED_STRATEGY_VARIANTS) so they only
+            # apply after the date they were derived.
+            ctx.as_of = bars_list[-1].timestamp.date()
+        return ctx
 
     def _settle_fno(day: dt.date) -> None:
         """Book every F&O trade exiting on ``day`` into Track 1 cash."""
@@ -2215,6 +2222,12 @@ async def run_backtest(
             if decision.action == "SKIP":
                 signals_filtered += 1
                 continue
+            if INDEX_FUTURES_SPECS.get(idx_sym, {}).get("fno_supported", True) is False:
+                # Spec maps to another index's contract (e.g. ^GSPTSE ->
+                # TSX-60 SXF); any orchestrator, baseline included, is
+                # refused F&O on it.
+                signals_filtered += 1
+                continue
 
             r_distribution["accepted"].append(decision.expected_r)
             signals_generated += 1
@@ -2352,12 +2365,15 @@ async def run_backtest(
                         exit_reason = "profit_target"
                         break
                 else:
-                    exp_bars = _get_bars_up_to(
-                        index_data, idx_sym, sorted_dates[min(exit_idx, len(sorted_dates) - 1)]
-                    )
+                    no_break_exit_date = sorted_dates[min(exit_idx, len(sorted_dates) - 1)]
+                    exp_bars = _get_bars_up_to(index_data, idx_sym, no_break_exit_date)
                     if exp_bars:
                         spot_exit = exp_bars[-1].close
-                        fut_exit_price = spot_exit
+                        # Same cost-of-carry basis as the entry price and
+                        # the daily marks (mid_fut): converges to spot
+                        # only when the exit day is the expiry.
+                        dte_left = max((expiry_date - no_break_exit_date).days, 0)
+                        fut_exit_price = spot_exit * (1.0 + r_rate * dte_left / 365.0)
 
                 if decision.direction == "LONG":
                     pnl_pts = fut_exit_price - fut_entry_price
@@ -2465,7 +2481,7 @@ async def run_backtest(
                         continue
                 hold_d = exit_idx - day_idx
 
-                T = days_to_expiry / 252.0
+                T = days_to_expiry / 365.0  # calendar days -> years
                 r_rate = 0.05
                 sigma = max(rv, 0.12)
                 strike = decision.strike or price
@@ -2508,7 +2524,7 @@ async def run_backtest(
                         continue
                     S_mid = check_bars[-1].close
                     dte_remaining = max((expiry_date - check_date).days, 0)
-                    T_mid = max(dte_remaining, 1) / 252.0
+                    T_mid = max(dte_remaining, 1) / 365.0
                     mid_prem = black_scholes(S_mid, strike, T_mid, r_rate, sigma, opt_type)
                     _marks[check_date] = (mid_prem - entry_premium) * multiplier * usd_rate * lots
 
@@ -2563,7 +2579,7 @@ async def run_backtest(
                             # value. Pricing it at intrinsic understated exits.
                             dte_left = max((expiry_date - sorted_dates[exit_idx]).days, 1)
                             exit_premium = black_scholes(
-                                S_exit, strike, dte_left / 252.0, r_rate, sigma, opt_type
+                                S_exit, strike, dte_left / 365.0, r_rate, sigma, opt_type
                             )
 
                 pnl_usd = (exit_premium - entry_premium) * multiplier * usd_rate * lots
@@ -2675,7 +2691,7 @@ async def run_backtest(
                     signals_filtered += 1
                     continue
 
-                T_entry = days_to_expiry / 252.0
+                T_entry = days_to_expiry / 365.0  # calendar days -> years
                 entry_value = _spread_value(legs, price, T_entry, r_rate, sigma)
                 # entry_value > 0: net debit paid; < 0: net credit received.
                 if abs(entry_value) < 0.5:
@@ -2726,7 +2742,7 @@ async def run_backtest(
                         continue
                     S_mid = check_bars[-1].close
                     dte_remaining = max((expiry_date - check_date).days, 0)
-                    T_mid = max(dte_remaining, 1) / 252.0
+                    T_mid = max(dte_remaining, 1) / 365.0
                     mid_value = _spread_value(legs, S_mid, T_mid, r_rate, sigma)
                     pnl_pts_now = mid_value - entry_value
                     _marks[check_date] = (
@@ -2781,7 +2797,7 @@ async def run_backtest(
                         else:
                             dte_left = max((expiry_date - sorted_dates[exit_idx]).days, 1)
                             exit_value = _spread_value(
-                                legs, S_exit, dte_left / 252.0, r_rate, sigma
+                                legs, S_exit, dte_left / 365.0, r_rate, sigma
                             )
                         locked_pnl_pts += (exit_value - entry_value) * qty_remaining
 
@@ -3243,7 +3259,10 @@ async def run_backtest(
     eq_winners = len([t for t in all_closed_equity if t.pnl > 0])
     total_winners = fno_winners + eq_winners
 
-    metrics = _compute_metrics(all_closed_equity, equity_curve, initial_equity, days)
+    curve_span_days = float((sorted_dates[-1] - sorted_dates[0]).days) if sorted_dates else 0.0
+    metrics = _compute_metrics(
+        all_closed_equity, equity_curve, initial_equity, days, span_days=curve_span_days
+    )
     if total_trades > 0:
         metrics["win_rate"] = total_winners / total_trades * 100
 

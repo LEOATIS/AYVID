@@ -13,6 +13,7 @@ through so local development keeps working.
 
 from __future__ import annotations
 
+import asyncio
 import json
 from pathlib import Path
 from typing import Any
@@ -85,7 +86,7 @@ def _read_jsonl(path: Path, limit: int | None = None, tail: bool = True) -> list
 
 
 @router.get("/equity")
-async def equity_curve(
+def equity_curve(
     limit: int = Query(500, ge=1, le=10000, description="Tail window of snapshots"),
 ) -> dict[str, Any]:
     """Live paper-trading equity curve snapshots.
@@ -140,7 +141,7 @@ def _read_meta() -> dict[str, Any] | None:
 
 
 @router.get("/runner-status")
-async def runner_status() -> dict[str, Any]:
+def runner_status() -> dict[str, Any]:
     """Paper runner status — uptime, last snapshot age, mode."""
     import datetime as dt
 
@@ -236,7 +237,7 @@ def _normalize_trade_row(row: dict[str, Any]) -> dict[str, Any]:
 
 
 @router.get("/trades")
-async def trades(
+def trades(
     limit: int = Query(200, ge=1, le=5000),
 ) -> dict[str, Any]:
     """Live paper-trading fills (one row per fill).
@@ -249,7 +250,7 @@ async def trades(
 
 
 @router.get("/positions")
-async def positions() -> dict[str, Any]:
+def positions() -> dict[str, Any]:
     """Currently-open positions snapshot.
 
     The paper runner historically stored positions as a ``dict`` keyed
@@ -402,7 +403,7 @@ def _signal_to_dto(raw: dict[str, Any]) -> dict[str, Any]:
 
 
 @router.get("/signals")
-async def signals() -> dict[str, Any]:
+def signals() -> dict[str, Any]:
     """Latest pre-computed signal book entries with readiness state.
 
     Source: ``data_store/signal_book.json``. Each entry carries
@@ -465,7 +466,7 @@ async def signals() -> dict[str, Any]:
 
 
 @router.get("/signals/history")
-async def signals_history(
+def signals_history(
     start: str | None = Query(None, description="ISO timestamp lower bound"),
     end: str | None = Query(None, description="ISO timestamp upper bound"),
     ticker: str | None = Query(None),
@@ -598,7 +599,7 @@ def _list_backtest_files_gcs() -> list[tuple[str, str]]:
 
 
 @router.get("/backtests")
-async def backtests_index() -> dict[str, Any]:
+def backtests_index() -> dict[str, Any]:
     """List every backtest report on disk with summary metadata."""
     valid_kinds = {"walkforward", "shock_driven", "single_window"}
     reports: list[dict[str, Any]] = []
@@ -703,7 +704,7 @@ def _summarize_backtest(data: dict[str, Any]) -> dict[str, Any]:
 
 
 @router.get("/backtests/{name}")
-async def backtest_detail(name: str) -> dict[str, Any]:
+def backtest_detail(name: str) -> dict[str, Any]:
     """Full JSON of a named backtest report."""
     safe_name = name.replace("/", "").replace("..", "")
     path = BACKTESTS_DIR / f"{safe_name}.json"
@@ -758,13 +759,13 @@ async def system_status() -> dict[str, Any]:
 
     # Paper runner — already a pure file read, can't really fail
     try:
-        runner = await runner_status()
+        runner = await asyncio.to_thread(runner_status)
     except Exception as exc:  # pragma: no cover — defensive
         runner = {"is_alive": False, "error": str(exc)[:200]}
 
     # Backtests index
     try:
-        bt = await backtests_index()
+        bt = await asyncio.to_thread(backtests_index)
         latest_bt = bt["reports"][0] if bt["reports"] else None
     except Exception as exc:  # pragma: no cover
         latest_bt = {"error": str(exc)[:200]}
@@ -836,11 +837,11 @@ async def system_status() -> dict[str, Any]:
 
 
 @router.get("/allocation")
-async def get_allocation():
+def get_allocation():
     """Current asset-class allocation breakdown."""
     positions = {}
     pos_path = LIVE_DIR / "positions.json"
-    raw = await _read_text_any(pos_path)
+    raw = _read_text_any(pos_path)
     if raw:
         positions = json.loads(raw)
 
@@ -869,7 +870,7 @@ async def get_allocation():
 
 
 @router.get("/win-rates")
-async def get_win_rates():
+def get_win_rates():
     """Win rates per strategy from the latest backtest report."""
     latest_bt = None
     for bt_dir in sorted(BACKTESTS_DIR.glob("*"), reverse=True):
@@ -929,7 +930,7 @@ async def signals_stream():
         last_states: dict[str, str] = {}
         # Send a snapshot of current readiness on connect so the UI
         # can flash any signals that are already READY.
-        snapshot = await signals()
+        snapshot = await _asyncio.to_thread(signals)
         for sig in snapshot.get("signals", []):
             ticker = sig.get("ticker") or ""
             fp = sig.get("regime_fingerprint") or ""
@@ -964,7 +965,7 @@ async def signals_stream():
         while True:
             await _asyncio.sleep(2.0)
             try:
-                snap = await signals()
+                snap = await _asyncio.to_thread(signals)
             except Exception as exc:
                 log.warning(f"signals_stream snapshot failed: {exc}")
                 continue

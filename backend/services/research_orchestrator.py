@@ -24,7 +24,14 @@ from backend.services.research_resolver import (
     resolve_query,
     screen_query,
 )
-from backend.services.research_store import MARKET_PROVIDERS, Actor, ResearchStore, new_id, utcnow
+from backend.services.research_store import (
+    MARKET_PROVIDERS,
+    Actor,
+    ResearchStore,
+    new_id,
+    period_kind,
+    utcnow,
+)
 from shared.config import settings
 from shared.logger import get_logger
 
@@ -52,6 +59,9 @@ MECHANISM = {
     "GEOGRAPHIC_CHOKEPOINT": "{src} concentrates capacity {dst} depends on in one region.",
     "COMMODITY_INPUT": "{src} provides a commodity input priced into {dst}'s costs.",
 }
+# Relationships where src is an input into dst — the only ones that are an
+# upstream (supply-side) dependency of dst.
+SUPPLY_RELATIONSHIPS = {"SUPPLIER", "COMMODITY_INPUT", "GEOGRAPHIC_CHOKEPOINT"}
 
 
 @dataclass
@@ -426,6 +436,8 @@ class ResearchOrchestrator:
         if intent != "EVENT_IMPACT":
             for sym in symbols:
                 for edge in self.store.query("SELECT * FROM supply_chain_edges WHERE dst_symbol = ?", (sym,)):
+                    if edge["relationship_type"] not in SUPPLY_RELATIONSHIPS:
+                        continue
                     add(edge, 1, [edge["src_symbol"], sym], "UPSTREAM", (edge["criticality_score"] or 0.5))
 
         # Downstream propagation (BFS), product of dependency × criticality per hop.
@@ -482,12 +494,15 @@ class ResearchOrchestrator:
                 claim(f"Most recent gross margin: {_fmt(gm['value'], 'PERCENT')} ({gm['fiscal_period']}) "
                       f"[{refs['GROSS_MARGIN_PCT']}].", "REPORTED" if gm["status"] == "REPORTED" else "CALCULATED",
                       [refs["GROSS_MARGIN_PCT"]], obs=[gm])
-                gm_series = self.store.observations(iid, "GROSS_MARGIN_PCT")
-                low = min(gm_series, key=lambda o: float(o["value"]))
+                # Compare like with like: quarterly margins swing more than annual ones.
+                gm_series = [o for o in self.store.observations(iid, "GROSS_MARGIN_PCT")
+                             if period_kind(o["fiscal_period"]) == period_kind(gm["fiscal_period"])]
+                low = min(gm_series, key=lambda o: float(o["value"])) if gm_series else gm
                 if float(low["value"]) < float(gm["value"]) - 5:
                     low_ref = run.cite(self.store.get_source(low["source_id"]))
                     claim(f"Margins are not stable: gross margin fell to {_fmt(low['value'], 'PERCENT')} in "
-                          f"{low['fiscal_period']} [{low_ref}] before recovering.", "REPORTED", [low_ref], bear,
+                          f"{low['fiscal_period']} [{low_ref}] before recovering.",
+                          "REPORTED" if low["status"] == "REPORTED" else "CALCULATED", [low_ref], bear,
                           obs=[low])
                 monitor.append({
                     "metric_code": "GROSS_MARGIN_PCT", "instrument_id": iid, "operator": "<",

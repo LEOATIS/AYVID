@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import fcntl
 import mmap
 import os
 import signal
@@ -7,7 +8,7 @@ import struct
 import subprocess
 import time
 from pathlib import Path
-from typing import Any
+from typing import IO, Any
 
 from shared.logger import get_logger
 
@@ -35,6 +36,54 @@ KILL_SWITCH_BINARY_ENV = "AYVID_KILL_SWITCH_BINARY"
 _PREBUILT_DEFAULT = Path("/usr/local/bin/ayvid-kill-switch")
 
 
+class KillSwitchOwnedElsewhere(RuntimeError):
+    """Another live process already owns this mmap path and its watchdog.
+
+    Raised by :class:`RiskMmapBridge` when a sibling (e.g. another uvicorn
+    worker in the same container) holds the owner lock. Exactly one
+    process may write the frame and spawn the watchdog: two writers with
+    independent seq counters corrupt each other's frames, and two
+    watchdogs would each run the IB REST flatten.
+    """
+
+
+def _owner_lock_path(path: Path) -> Path:
+    return path.with_name(path.name + ".lock")
+
+
+def _acquire_owner_lock(path: Path) -> IO[bytes]:
+    """Take the exclusive, non-blocking owner lock for ``path``.
+
+    flock() is released by the kernel when the holder exits, so a crashed
+    owner never leaves a stale lock behind. The lock file itself is never
+    unlinked (unlinking lock files reintroduces the race).
+    """
+    fh = open(_owner_lock_path(path), "a+b")
+    try:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        fh.close()
+        raise KillSwitchOwnedElsewhere(
+            f"{path} is owned by another process; not starting a second writer/watchdog"
+        ) from None
+    except BaseException:
+        fh.close()
+        raise
+    return fh
+
+
+def kill_switch_owned_elsewhere(path: str = _MMAP_PATH_DEFAULT) -> bool:
+    """True if another live process currently holds the owner lock."""
+    try:
+        fh = _acquire_owner_lock(Path(path))
+    except KillSwitchOwnedElsewhere:
+        return True
+    except OSError:
+        return False
+    fh.close()
+    return False
+
+
 class RiskMmapBridge:
     """Read/write bridge to the shared-memory risk file consumed by the C++ watchdog.
 
@@ -47,9 +96,16 @@ class RiskMmapBridge:
 
     def __init__(self, path: str = _MMAP_PATH_DEFAULT) -> None:
         self._path = Path(path)
-        self._path.write_bytes(b"\x00" * _STRUCT_SIZE)
-        self._fd = open(self._path, "r+b")
-        self._mm = mmap.mmap(self._fd.fileno(), _STRUCT_SIZE)
+        # Single-owner guard: take the lock *before* truncating the file so
+        # a second worker can't zero the owner's live frame.
+        self._lock_fh: IO[bytes] | None = _acquire_owner_lock(self._path)
+        try:
+            self._path.write_bytes(b"\x00" * _STRUCT_SIZE)
+            self._fd = open(self._path, "r+b")
+            self._mm = mmap.mmap(self._fd.fileno(), _STRUCT_SIZE)
+        except BaseException:
+            self._lock_fh.close()
+            raise
         self._seq: int = 0
         log.info(f"[bold]mmap bridge[/bold] initialised at {self._path} ({_STRUCT_SIZE} bytes)")
 
@@ -160,6 +216,9 @@ class RiskMmapBridge:
             self._fd.close()
         if self._path.exists():
             self._path.unlink(missing_ok=True)
+        lock_fh = getattr(self, "_lock_fh", None)
+        if lock_fh is not None and not lock_fh.closed:
+            lock_fh.close()  # releases the owner lock
         log.info("[bold]mmap bridge[/bold] closed")
 
     def __enter__(self) -> RiskMmapBridge:

@@ -90,6 +90,13 @@ class ShadowState:
     # Track signal-book keys already consumed so one signal
     # produces exactly one fill across the runner's lifetime.
     consumed_signals: set[str] = field(default_factory=set)
+    # Risk-gate baselines for PortfolioRiskManager: high-water mark of
+    # marked equity (drawdown halt) and the marked equity at the start
+    # of the current UTC day (daily-P&L halt). 0.0 / "" = not yet set;
+    # older snapshots without these keys load with safe defaults.
+    peak_equity: float = 0.0
+    day_start_equity: float = 0.0
+    day_start_date: str = ""
 
 
 def _save_shadow_state(state: ShadowState) -> None:
@@ -105,6 +112,9 @@ def _save_shadow_state(state: ShadowState) -> None:
         "cycle": state.cycle,
         "cumulative_pnl": round(state.cumulative_pnl, 4),
         "last_equity": round(state.last_equity, 4),
+        "peak_equity": round(state.peak_equity, 4),
+        "day_start_equity": round(state.day_start_equity, 4),
+        "day_start_date": state.day_start_date,
         # Sets aren't JSON-native — sorted list keeps diffs stable across
         # snapshots, which makes the GCS object's version history readable.
         "consumed_signals": sorted(state.consumed_signals),
@@ -135,6 +145,7 @@ def _load_shadow_state(initial_equity: float) -> ShadowState:
             initial_equity=initial_equity,
             cash=initial_equity,
             last_equity=initial_equity,
+            peak_equity=initial_equity,
         )
     try:
         data = json.loads(text)
@@ -144,16 +155,26 @@ def _load_shadow_state(initial_equity: float) -> ShadowState:
             initial_equity=initial_equity,
             cash=initial_equity,
             last_equity=initial_equity,
+            peak_equity=initial_equity,
         )
     saved_initial = float(data.get("initial_equity") or initial_equity)
+    saved_last = float(data.get("last_equity") or saved_initial)
     state = ShadowState(
         initial_equity=saved_initial,
         cash=float(data.get("cash") or saved_initial),
         positions=dict(data.get("positions") or {}),
         cycle=int(data.get("cycle") or 0),
         cumulative_pnl=float(data.get("cumulative_pnl") or 0.0),
-        last_equity=float(data.get("last_equity") or saved_initial),
+        last_equity=saved_last,
         consumed_signals=set(data.get("consumed_signals") or []),
+        # Pre-risk-gate snapshots lack these: seed the peak from the
+        # best we know (never below the last marked equity) and leave
+        # the day baseline to be set on the first cycle.
+        peak_equity=max(
+            float(data.get("peak_equity") or 0.0), saved_last, saved_initial
+        ),
+        day_start_equity=float(data.get("day_start_equity") or 0.0),
+        day_start_date=str(data.get("day_start_date") or ""),
     )
     log.info(
         f"shadow_state resumed cycle={state.cycle} cash=${state.cash:,.2f} "
@@ -517,7 +538,95 @@ _INSTRUMENT_TO_ASSET_CLASS = {
     "CRYPTO": "CRYPTO",
     "BOND": "BOND",
     "OPTION": "OPTION",
+    "INDEX_CALL": "OPTION",
+    "INDEX_PUT": "OPTION",
+    "INDEX_SPREAD": "OPTION",
 }
+
+# Instrument types that name a derivative. They decide the execution
+# path even when ``asset_class`` names the underlying (the worker tags
+# every index ticker asset_class="INDEX", so an INDEX_PUT would
+# otherwise be bought as the index itself).
+_DERIVATIVE_INSTRUMENT_TYPES = frozenset({
+    "INDEX_CALL",
+    "INDEX_PUT",
+    "INDEX_SPREAD",
+    "OPTION",
+    "INDEX_FUTURE",
+    "RATE_FUTURE",
+    "COMMODITY_FUTURE",
+    "FUTURE",
+})
+
+
+def _route_asset_class(sig: dict[str, Any]) -> tuple[str, str]:
+    """Return ``(execution_asset_class, risk_asset_class)`` for a signal.
+
+    Derivative ``instrument_type`` wins (options -> OPTION path,
+    futures -> FUTURE/COMMODITY path); otherwise the explicit
+    ``asset_class`` is used, falling back to ``instrument_type`` for
+    older book entries. The risk class keeps the instrument type so
+    PortfolioRiskManager buckets INDEX_PUT as OPTION, INDEX_FUTURE as
+    INDEX, etc.
+    """
+    inst = str(sig.get("instrument_type") or "").upper()
+    if inst in _DERIVATIVE_INSTRUMENT_TYPES:
+        return _INSTRUMENT_TO_ASSET_CLASS[inst], inst
+    ac_raw = str(sig.get("asset_class") or inst or "EQUITY").upper()
+    ac = _INSTRUMENT_TO_ASSET_CLASS.get(ac_raw, ac_raw)
+    return ac, ac_raw
+
+
+# ── FX: quote-currency → USD ─────────────────────────────────────
+#
+# A pair's P&L, notional and margin come out in the QUOTE currency
+# (USDJPY: yen). The shadow ledger is in USD, so convert: XXXUSD is
+# already USD; USDXXX divides by the pair's own rate. Crosses with no
+# USD leg need a second rate the shadow runner doesn't carry, so the
+# FX executor refuses to open them.
+
+_FX_DEFAULT_LOT_UNITS = 100_000.0
+
+
+def _fx_pair(ticker: str) -> tuple[str, str] | None:
+    t = ticker.upper().replace("=X", "")
+    for ch in ("/", "-", "_"):
+        t = t.replace(ch, "")
+    if len(t) == 6 and t.isalpha():
+        return t[:3], t[3:]
+    return None
+
+
+def _fx_has_usd_leg(ticker: str) -> bool:
+    pair = _fx_pair(ticker)
+    return pair is not None and "USD" in pair
+
+
+def _fx_quote_to_usd(ticker: str, amount: float, rate: float) -> float:
+    """Convert an amount in the pair's quote currency to USD at ``rate``
+    (the pair's own price). Unknown shapes/crosses are returned as-is."""
+    pair = _fx_pair(ticker)
+    if pair is None or rate <= 0:
+        return amount
+    base, quote = pair
+    if quote == "USD":
+        return amount
+    if base == "USD":
+        return amount / rate
+    return amount
+
+
+def _position_pnl_usd(pos: dict[str, Any], sym: str, mark: float) -> float:
+    """Unrealised/realised P&L in USD for a linear (non-option) position:
+    signed qty × (mark − entry) × multiplier, FX converted from the
+    quote currency."""
+    qty = float(pos.get("qty", pos.get("shares", 0.0)) or 0.0)
+    entry = float(pos.get("entry_price") or mark)
+    mult = float(pos.get("contract_multiplier") or 1.0)
+    pnl = qty * (mark - entry) * mult
+    if str(pos.get("asset_class") or "").upper() == "FX":
+        pnl = _fx_quote_to_usd(sym, pnl, mark)
+    return pnl
 
 _SLIPPAGE_BPS = {
     "EQUITY": 0.0005,
@@ -564,7 +673,11 @@ def _build_position_record(
         "take_profit_price": sig.get("take_profit_price"),
         "stop_loss_pct": sig.get("stop_loss_pct"),
         "take_profit_pct": sig.get("take_profit_pct"),
-        "contract_multiplier": float(sig.get("contract_multiplier") or 1.0),
+        # Same precedence as PrecomputedSignal: FX signals carry the lot
+        # size (100k units) but no contract_multiplier.
+        "contract_multiplier": float(
+            sig.get("contract_multiplier") or sig.get("lot_size") or 1.0
+        ),
         "pip_value": float(sig.get("pip_value") or 0.0),
         "entered_at": dt.datetime.now(dt.UTC).isoformat(),
         "rationale": str(sig.get("rationale") or "signal_book entry"),
@@ -682,11 +795,19 @@ def _execute_fx(
     *, sig: dict, mark: float, side: str, state: ShadowState,
     key: str, cycle: int,
 ) -> dict | None:
-    """FX pairs. Quantity is in standard lots (100k units)."""
+    """FX pairs. Quantity is in lots of ``lot_size`` units (100k std).
+
+    Notional and margin are converted from the quote currency to USD.
+    """
+    ticker = str(sig.get("ticker", "")).upper()
+    if not _fx_has_usd_leg(ticker):
+        log.info(f"shadow: skipping FX cross {ticker} (no USD leg to convert P&L)")
+        return None
     lots = _sized_qty(sig, state.cash, mark)
     if lots <= 0:
         return None
-    notional = lots * 100_000.0 * mark
+    lot_units = float(sig.get("lot_size") or sig.get("contract_multiplier") or _FX_DEFAULT_LOT_UNITS)
+    notional = _fx_quote_to_usd(ticker, lots * lot_units * mark, mark)
     margin = float(sig.get("margin_required") or notional * 0.02)
     if margin > state.cash:
         return None
@@ -695,10 +816,11 @@ def _execute_fx(
     entry = mark * slip
     state.cash -= margin
     pos, trade = _build_position_record(
-        ticker=str(sig.get("ticker", "")).upper(), asset_class="FX", side=side,
+        ticker=ticker, asset_class="FX", side=side,
         qty=lots, entry_price=entry, notional=notional, margin_used=margin,
         sig=sig, key=key, cycle=cycle,
     )
+    pos["contract_multiplier"] = lot_units
     state.positions[trade["ticker"]] = pos
     return trade
 
@@ -731,24 +853,129 @@ def _execute_crypto(
     return trade
 
 
+_OPTION_PREMIUM_KEYS = ("option_premium", "premium", "entry_premium")
+
+
+def _option_premium(sig: dict[str, Any]) -> float | None:
+    """Per-unit option premium carried on the signal, or None.
+
+    ``entry_price`` / ``entry_price_at_compute`` are the UNDERLYING's
+    price, never the option's, so they are not a fallback.
+    """
+    for k in _OPTION_PREMIUM_KEYS:
+        try:
+            v = float(sig.get(k) or 0.0)
+        except (TypeError, ValueError):
+            continue
+        if v > 0:
+            return v
+    return None
+
+
+def _option_contract(sig: dict[str, Any], ticker: str) -> tuple[float, float]:
+    """``(multiplier, usd_rate)`` for an option on ``ticker``.
+
+    Signal fields win; index options fall back to the index's contract
+    spec (lot size and currency, as the backtester prices them); US
+    single-name options default to 100 / USD.
+    """
+    usd_rate = float(sig.get("usd_rate") or 0.0)
+    mult = float(sig.get("contract_multiplier") or sig.get("lot_size") or 0.0)
+    spec: dict[str, Any] = {}
+    try:
+        from graph_intelligence.agents.strategy_orchestrator import INDEX_FUTURES_SPECS
+
+        spec = INDEX_FUTURES_SPECS.get(ticker, {}) or {}
+    except Exception:  # pragma: no cover — import-time failure only
+        spec = {}
+    if mult <= 0:
+        mult = float(spec.get("multiplier") or 100.0)
+    if usd_rate <= 0:
+        usd_rate = float(spec.get("usd_rate") or 1.0)
+    return mult, usd_rate
+
+
+def _option_expiry(sig: dict[str, Any]) -> dt.date | None:
+    """Expiry from the signal, else entry + ``horizon_days``."""
+    raw = str(sig.get("expiry_date") or "").strip()
+    if raw:
+        try:
+            return dt.date.fromisoformat(raw[:10])
+        except ValueError:
+            pass
+    try:
+        horizon = int(float(sig.get("horizon_days") or 0))
+    except (TypeError, ValueError):
+        horizon = 0
+    if horizon > 0:
+        return dt.datetime.now(dt.UTC).date() + dt.timedelta(days=horizon)
+    return None
+
+
+def _option_intrinsic(option_type: str, strike: float, leg_2_strike: float | None, spot: float) -> float:
+    """Per-unit expiry value of a single option or a vertical spread.
+
+    For a vertical (``leg_2_strike`` set) this is the spread's value,
+    owned by a debit buyer and owed by a credit seller.
+    """
+    def _one(k: float) -> float:
+        return max(spot - k, 0.0) if option_type == "CALL" else max(k - spot, 0.0)
+
+    if leg_2_strike:
+        return abs(_one(strike) - _one(float(leg_2_strike)))
+    return _one(strike)
+
+
 def _execute_option(
     *, sig: dict, mark: float, side: str, state: ShadowState,
     key: str, cycle: int,
 ) -> dict | None:
-    """Options. Multiplier 100; premium drives cash impact."""
+    """Options. Premium drives cash impact; settled at expiry.
+
+    Requires a real option premium on the signal and an expiry (or a
+    ``horizon_days``); without them the position is not opened, since
+    neither can be inferred from the underlying's price.
+    """
+    ticker = str(sig.get("ticker", "")).upper()
     qty = float(sig.get("quantity") or 0.0)
     if qty < 1:
         return None
     qty = float(int(qty))
-    premium = float(sig.get("entry_price") or sig.get("entry_price_at_compute") or mark)
-    multiplier = 100.0
-    cost_basis = premium * qty * multiplier
+    premium = _option_premium(sig)
+    if premium is None:
+        log.info(f"shadow: not opening option on {ticker}: signal carries no option premium")
+        return None
+    expiry = _option_expiry(sig)
+    if expiry is None:
+        log.info(f"shadow: not opening option on {ticker}: no expiry_date or horizon_days")
+        return None
+    strike = float(sig.get("strike") or 0.0)
+    option_type = str(sig.get("option_type") or "").upper()
+    if not option_type:
+        inst = str(sig.get("instrument_type") or "").upper()
+        option_type = "PUT" if inst == "INDEX_PUT" else "CALL" if inst == "INDEX_CALL" else ""
+    if strike <= 0 or option_type not in ("CALL", "PUT"):
+        log.info(f"shadow: not opening option on {ticker}: missing strike/option_type")
+        return None
+
+    multiplier, usd_rate = _option_contract(sig, ticker)
+    cost_basis = premium * qty * multiplier * usd_rate
     strategy = str(sig.get("strategy_name") or "").lower()
     is_credit = "iron_condor" in strategy or "credit" in strategy
+    leg_2 = sig.get("leg_2_strike")
     if is_credit:
-        # Selling premium → cash credit; max-loss reserved as margin
-        max_loss = float(sig.get("max_loss") or cost_basis * 2.0)
-        state.cash += cost_basis  # credit received
+        # Selling premium → cash credit; the max loss is reserved out of
+        # cash as margin until settlement.
+        max_loss = float(sig.get("max_loss") or 0.0)
+        if max_loss <= 0 and leg_2:
+            width = abs(strike - float(leg_2))
+            max_loss = max(width * qty * multiplier * usd_rate - cost_basis, 0.0)
+        if max_loss <= 0:
+            max_loss = cost_basis * 2.0
+        if max_loss > state.cash + cost_basis:
+            log.info(f"shadow: insufficient margin for credit option on {ticker}")
+            return None
+        state.cash += cost_basis - max_loss
         margin_used = max_loss
     else:
         # Buying option → debit
@@ -757,17 +984,65 @@ def _execute_option(
         state.cash -= cost_basis
         margin_used = cost_basis
     pos, trade = _build_position_record(
-        ticker=str(sig.get("ticker", "")).upper(), asset_class="OPTION",
+        ticker=ticker, asset_class="OPTION",
         side="SELL" if is_credit else "BUY", qty=qty, entry_price=premium,
         notional=cost_basis, margin_used=margin_used, sig=sig, key=key, cycle=cycle,
     )
-    pos["option_type"] = sig.get("option_type")
-    pos["strike"] = sig.get("strike")
-    pos["expiry_date"] = sig.get("expiry_date")
-    pos["leg_2_strike"] = sig.get("leg_2_strike")
+    pos["contract_multiplier"] = multiplier
+    pos["usd_rate"] = usd_rate
+    pos["option_type"] = option_type
+    pos["strike"] = strike
+    pos["expiry_date"] = expiry.isoformat()
+    pos["leg_2_strike"] = leg_2
     pos["is_credit"] = is_credit
     state.positions[f"{trade['ticker']}_OPT"] = pos
     return trade
+
+
+def _settle_option(
+    state: ShadowState, sym: str, pos: dict[str, Any], spot: float, *, cycle: int,
+) -> dict[str, Any]:
+    """Settle an expired option position at intrinsic value (cash and
+    the trade row); the caller removes it from ``state.positions``."""
+    qty = abs(float(pos.get("qty", pos.get("shares", 0.0)) or 0.0))
+    mult = float(pos.get("contract_multiplier") or 100.0)
+    usd_rate = float(pos.get("usd_rate") or 1.0)
+    cost_basis = float(pos.get("notional") or 0.0)
+    margin_used = float(pos.get("margin_used") or 0.0)
+    value = _option_intrinsic(
+        str(pos.get("option_type") or "").upper(),
+        float(pos.get("strike") or 0.0),
+        pos.get("leg_2_strike"),
+        spot,
+    ) * qty * mult * usd_rate
+    if pos.get("is_credit"):
+        payout = min(value, margin_used + cost_basis)
+        state.cash += margin_used - payout
+        pnl = cost_basis - payout
+        side = "BUY"
+    else:
+        state.cash += value
+        pnl = value - cost_basis
+        side = "SELL"
+    return {
+        "timestamp": dt.datetime.now(dt.UTC).isoformat(),
+        "mode": "shadow",
+        "ticker": sym,
+        "asset_class": "OPTION",
+        "side": side,
+        "qty": qty,
+        "fill_price": round(value / max(qty * mult * usd_rate, 1e-9), 6),
+        "underlying_price": round(spot, 6),
+        "notional": round(value, 2),
+        "realized_pnl": round(pnl, 2),
+        "reason": "option_expiry",
+        "strategy": pos.get("strategy"),
+        "source": "option_expiry",
+        "signal_key": pos.get("signal_key"),
+        "intent_id": pos.get("intent_id"),
+        "cycle": cycle,
+        "status": "FILLED",
+    }
 
 
 def _check_sl_tp_exits(
@@ -775,25 +1050,38 @@ def _check_sl_tp_exits(
     latest_close: dict[str, float],
     *,
     cycle: int,
+    today: dt.date | None = None,
 ) -> list[dict[str, Any]]:
     """Close any open position that breached its stored SL or TP.
 
     Runs every cycle for every asset class. The position record carries
     ``stop_loss_price`` / ``take_profit_price`` (set when the signal
     fills) and ``direction`` (LONG vs SHORT) so this check works for
-    long shorts symmetrically. Options skip price-based SL/TP and rely
-    on the readiness checker / external monitor (handled in
-    `_execute_option`'s margin reservation).
+    long shorts symmetrically. Options have no option marks in shadow
+    mode, so they skip price-based SL/TP and are settled at intrinsic
+    value against the underlying once their expiry date has passed.
     """
     if not state.positions:
         return []
 
+    today = today or dt.datetime.now(dt.UTC).date()
     closed: list[dict[str, Any]] = []
     to_close: list[tuple[str, dict, float, str]] = []
     for sym, pos in state.positions.items():
         ac = str(pos.get("asset_class") or "EQUITY").upper()
         if ac == "OPTION":
-            continue  # premium-based exits live elsewhere
+            try:
+                expiry = dt.date.fromisoformat(str(pos.get("expiry_date") or "")[:10])
+            except ValueError:
+                expiry = None
+            if expiry is None or today <= expiry:
+                continue
+            spot = latest_close.get(sym.replace("_OPT", ""))
+            if spot is None or spot <= 0:
+                log.info(f"shadow: option {sym} expired {expiry} but no underlying mark yet")
+                continue
+            to_close.append((sym, pos, float(spot), "option_expiry"))
+            continue
         # FX symbols (e.g. EURUSD) are not always in latest_close;
         # without a fresh mark we cannot safely evaluate exit gates.
         mark = latest_close.get(sym.replace("_OPT", ""))
@@ -818,19 +1106,29 @@ def _check_sl_tp_exits(
 
     for sym, pos, mark, reason in to_close:
         ac = str(pos.get("asset_class") or "EQUITY").upper()
+        if ac == "OPTION":
+            row = _settle_option(state, sym, pos, mark, cycle=cycle)
+            closed.append(row)
+            log.info(
+                f"shadow exit (OPTION): {sym} expired, underlying={mark:.4f} "
+                f"pnl={row['realized_pnl']:+,.2f}"
+            )
+            _clear_open_thesis_for(pos, sym)
+            del state.positions[sym]
+            continue
         qty = float(pos.get("qty", pos.get("shares", 0.0)) or 0.0)
         entry = float(pos.get("entry_price") or mark)
         multiplier = float(pos.get("contract_multiplier") or 1.0)
         margin_used = float(pos.get("margin_used") or 0.0)
-        # P&L: signed-qty × (mark − entry) × multiplier. Equity uses
-        # multiplier=1; futures use the contract multiplier embedded
-        # at fill time.
-        pnl = qty * (mark - entry) * multiplier
+        # P&L: signed-qty × (mark − entry) × multiplier, in USD (FX is
+        # converted from the quote currency). Equity uses multiplier=1;
+        # futures/FX use the multiplier / lot size embedded at fill.
+        pnl = _position_pnl_usd(pos, sym, mark)
         # Cash impact:
         #   * Equity / crypto: reverse the entry — credit notional back
         #     (less the realised P&L sign convention is already in pnl).
         #   * Futures / FX: release margin, add P&L.
-        #   * Options: handled separately above (excluded from this loop).
+        #   * Options: settled at expiry above.
         if ac in ("EQUITY", "ETF", "BOND", "INDEX", "CRYPTO"):
             # Long close = sell |qty|@mark (credit). Short close = buy
             # |qty|@mark (debit). Realised P&L is implicit in the
@@ -850,7 +1148,12 @@ def _check_sl_tp_exits(
             "side": "SELL" if qty > 0 else "BUY",
             "qty": abs(qty),
             "fill_price": round(mark, 6),
-            "notional": round(abs(qty) * mark * multiplier, 2),
+            "notional": round(
+                _fx_quote_to_usd(sym, abs(qty) * mark * multiplier, mark)
+                if ac == "FX"
+                else abs(qty) * mark * multiplier,
+                2,
+            ),
             "realized_pnl": round(pnl, 2),
             "reason": reason,
             "strategy": pos.get("strategy"),
@@ -865,17 +1168,76 @@ def _check_sl_tp_exits(
             f"(entry={entry:.4f}, pnl={pnl:+,.2f})"
         )
         # Free the open thesis so a new signal can land next cycle.
-        try:
-            from execution_engine.signal_book import get_signal_book
-            sb = get_signal_book()
-            intent = pos.get("intent_id")
-            if intent:
-                sb.close_open_thesis(intent)
-        except Exception as exc:  # pragma: no cover — defensive
-            log.debug(f"close_open_thesis failed for {sym}: {exc}")
+        _clear_open_thesis_for(pos, sym)
         del state.positions[sym]
 
     return closed
+
+
+def _clear_open_thesis_for(pos: dict[str, Any], sym: str) -> None:
+    """Release the signal-book open-thesis pin for a closed position."""
+    try:
+        from execution_engine.signal_book import get_signal_book
+        sb = get_signal_book()
+        intent = pos.get("intent_id")
+        if intent:
+            sb.clear_open_thesis(intent)
+    except Exception as exc:  # pragma: no cover — defensive
+        log.debug(f"clear_open_thesis failed for {sym}: {exc}")
+
+
+def _roll_risk_baselines(state: ShadowState, equity: float, today: str | None = None) -> None:
+    """Advance the drawdown high-water mark and, on a new UTC day, the
+    start-of-day equity used for the daily-P&L halt."""
+    today = today or dt.datetime.now(dt.UTC).date().isoformat()
+    if equity > 0 and state.day_start_date != today:
+        state.day_start_date = today
+        state.day_start_equity = equity
+    state.peak_equity = max(state.peak_equity, equity)
+
+
+def _shadow_risk_manager(state: ShadowState) -> Any:
+    """Refresh the PortfolioRiskManager singleton from the shadow book.
+
+    Equity is the last marked equity (cash + marked positions from the
+    previous cycle); fills since then are equity-neutral apart from
+    costs. Peak and start-of-day equity come from the persisted state.
+    """
+    from execution_engine.math.portfolio_risk import get_portfolio_risk_manager
+
+    equity = state.last_equity if state.last_equity > 0 else state.cash
+    _roll_risk_baselines(state, equity)
+    daily_pnl_pct = (
+        (equity / state.day_start_equity - 1.0) * 100.0 if state.day_start_equity > 0 else 0.0
+    )
+    risk_mgr = get_portfolio_risk_manager()
+    risk_mgr.update_portfolio_state(
+        positions=state.positions,
+        total_equity=equity,
+        peak_equity=state.peak_equity,
+        daily_pnl_pct=daily_pnl_pct,
+    )
+    return risk_mgr
+
+
+def _proposed_notional_usd(sig: dict[str, Any], asset_class: str, mark: float) -> float:
+    """Gross USD exposure a signal would add, for the risk gate."""
+    qty = float(sig.get("quantity") or 0.0)
+    ticker = str(sig.get("ticker") or "").upper()
+    if asset_class == "OPTION":
+        premium = _option_premium(sig)
+        if premium is None or qty <= 0:
+            return 0.0
+        mult, usd_rate = _option_contract(sig, ticker)
+        return premium * qty * mult * usd_rate
+    if asset_class == "FX":
+        lot_units = float(sig.get("lot_size") or sig.get("contract_multiplier") or _FX_DEFAULT_LOT_UNITS)
+        return _fx_quote_to_usd(ticker, qty * lot_units * mark, mark)
+    notional = float(sig.get("notional_value") or 0.0)
+    if notional > 0:
+        return notional
+    mult = float(sig.get("contract_multiplier") or sig.get("lot_size") or 1.0)
+    return qty * mark * mult
 
 
 def _consume_signal_book(
@@ -887,8 +1249,9 @@ def _consume_signal_book(
     """Turn live signal-book entries into shadow fills.
 
     Routes by asset class to per-class executors. The router handles
-    dedupe, readiness gating, HOLD short-circuit, open-thesis pinning,
-    and signal-book registration. Per-class executors only decide
+    dedupe, readiness gating (READY only), the portfolio risk gate,
+    HOLD short-circuit, open-thesis pinning, and signal-book
+    registration. Per-class executors only decide
     qty/notional/cash semantics.
     """
     if not _SIGNAL_BOOK_PATH.exists():
@@ -907,6 +1270,7 @@ def _consume_signal_book(
 
     sb = get_signal_book()
     sb_open_tickers = sb.open_thesis_tickers()
+    risk_mgr: Any = None  # built lazily for the first candidate
 
     fills: list[dict[str, Any]] = []
     for key, sig in book.items():
@@ -915,15 +1279,10 @@ def _consume_signal_book(
         if key in state.consumed_signals:
             continue
 
-        # Asset-class normalisation. Prefer the explicit asset_class
-        # field (set by the worker for every new signal); fall back to
-        # instrument_type for backward compat with older book entries.
-        ac_raw = str(
-            sig.get("asset_class")
-            or sig.get("instrument_type")
-            or "EQUITY"
-        ).upper()
-        asset_class = _INSTRUMENT_TO_ASSET_CLASS.get(ac_raw, ac_raw)
+        # Asset-class routing: a derivative instrument_type (INDEX_PUT,
+        # INDEX_FUTURE, …) picks the path; otherwise the explicit
+        # asset_class, then instrument_type for older book entries.
+        asset_class, risk_asset_class = _route_asset_class(sig)
         if asset_class not in {"EQUITY", "ETF", "FX", "COMMODITY", "CRYPTO", "FUTURE", "BOND", "INDEX", "OPTION"}:
             continue
 
@@ -942,14 +1301,16 @@ def _consume_signal_book(
             )
             continue
 
+        # Only READY signals fill. WAITING means a TradeReadinessChecker
+        # hard gate is unmet (no live mark, price outside the entry
+        # zone, HOLD, duplicate position, portfolio risk or capital
+        # limit) or the checker hasn't evaluated it yet; EXPIRED /
+        # CANCELLED / FILLED are terminal.
         readiness_status = str(sig.get("readiness_status", "WAITING")).upper()
-        if readiness_status in ("EXPIRED", "CANCELLED"):
+        if readiness_status != "READY":
+            if readiness_status == "WAITING":
+                log.debug(f"shadow: not filling {ticker}: readiness WAITING")
             continue
-        if readiness_status == "WAITING":
-            log.debug(
-                f"shadow: filling {ticker} despite WAITING readiness "
-                f"(checker may not have evaluated yet)"
-            )
 
         direction = str(sig.get("direction", "LONG")).upper()
         if direction == "HOLD":
@@ -963,6 +1324,27 @@ def _consume_signal_book(
         )
         if mark <= 0:
             continue
+
+        # Portfolio-level risk gate (drawdown / daily-P&L halts, gross
+        # and per-class exposure, position counts, single-name cap).
+        if risk_mgr is None:
+            risk_mgr = _shadow_risk_manager(state)
+        proposed_notional = _proposed_notional_usd(sig, asset_class, mark)
+        risk_check = risk_mgr.check_risk(
+            ticker=ticker,
+            asset_class=risk_asset_class,
+            proposed_notional=proposed_notional,
+        )
+        if not risk_check.allowed:
+            log.info(f"[RISK-GATE] {ticker} blocked: {risk_check.reason}")
+            continue
+        if risk_check.size_reduction < 1.0:
+            sig = dict(sig)
+            base_qty = float(sig.get("quantity") or 0.0) or _sized_qty(sig, state.cash, mark)
+            sig["quantity"] = base_qty * risk_check.size_reduction
+            log.info(
+                f"[RISK-GATE] {ticker} size x{risk_check.size_reduction:.2f}: {risk_check.reason}"
+            )
 
         try:
             if asset_class in ("EQUITY", "ETF", "BOND", "INDEX"):
@@ -994,6 +1376,7 @@ def _consume_signal_book(
 
         if trade is None:
             continue
+        risk_mgr.register_position(position_key, risk_asset_class, float(trade.get("notional") or 0.0))
 
         signature = compose_thesis_signature(sig.get("causal_intel"))
         sb.register_open_thesis(
@@ -1011,6 +1394,37 @@ def _consume_signal_book(
         )
 
     return fills
+
+
+def _shadow_position_value(state: ShadowState, latest_close: dict[str, float]) -> float:
+    """Mark every open position to ``latest_close`` (USD).
+
+    EQUITY/ETF/CRYPTO/BOND: last × signed qty. FUTURE/COMMODITY/FX:
+    locked margin + unrealised P&L (FX converted from the quote
+    currency). OPTION: no option marks in shadow mode, so debit
+    positions carry their premium paid and credit positions their
+    reserved margin net of the premium received (the liability).
+    """
+    position_value = 0.0
+    for sym, pos in state.positions.items():
+        ac = str(pos.get("asset_class") or "EQUITY").upper()
+        signed_qty = float(pos.get("shares", pos.get("qty", 0.0)) or 0.0)
+        last = latest_close.get(sym) or float(pos.get("entry_price", 0.0))
+        if ac in ("FUTURE", "COMMODITY", "FX"):
+            margin_used = float(pos.get("margin_used") or 0.0)
+            position_value += margin_used + _position_pnl_usd(pos, sym, last)
+        elif ac == "OPTION":
+            notional = float(pos.get("notional") or 0.0)
+            if "usd_rate" not in pos:
+                # Pre-fix record: no margin was reserved at entry.
+                position_value += notional * (1 if signed_qty > 0 else -1)
+            elif pos.get("is_credit"):
+                position_value += float(pos.get("margin_used") or 0.0) - notional
+            else:
+                position_value += notional
+        else:
+            position_value += last * signed_qty
+    return position_value
 
 
 async def _shadow_cycle(state: ShadowState) -> EquitySnapshot:
@@ -1177,6 +1591,7 @@ async def _shadow_cycle(state: ShadowState) -> EquitySnapshot:
     #    margin and clears the open-thesis pin so a fresh signal in
     #    the same regime can replace the stopped trade in the same
     #    tick.
+    _roll_risk_baselines(state, state.last_equity if state.last_equity > 0 else state.cash)
     exit_fills = _check_sl_tp_exits(state, latest_close, cycle=state.cycle)
     new_fills.extend(exit_fills)
 
@@ -1235,17 +1650,7 @@ async def _shadow_cycle(state: ShadowState) -> EquitySnapshot:
 
         # Portfolio-level risk gate. Run BEFORE per-class sizing so we
         # can reject quickly if the portfolio is already at limits.
-        from execution_engine.math.portfolio_risk import get_portfolio_risk_manager
-
-        risk_mgr = get_portfolio_risk_manager()
-        risk_mgr.update_portfolio_state(
-            positions=state.positions,
-            total_equity=state.cash + sum(
-                p.get("shares", 0) * p.get("entry_price", 0)
-                for p in state.positions.values()
-            ),
-            peak_equity=getattr(state, "peak_equity", state.cash),
-        )
+        risk_mgr = _shadow_risk_manager(state)
         proposed_notional = compute_position_size(state.cash, 0.05, last_bar.close) * last_bar.close
         risk_check = risk_mgr.check_risk(
             ticker=sym,
@@ -1370,23 +1775,7 @@ async def _shadow_cycle(state: ShadowState) -> EquitySnapshot:
     #        (entry already debited cash, mark gives current value)
     #      FUTURE / FX            : margin_used + (last - entry) × signed_qty × multiplier
     #        (entry only locked margin; equity reflects unrealised P&L)
-    position_value = 0.0
-    for sym, pos in state.positions.items():
-        ac = str(pos.get("asset_class") or "EQUITY").upper()
-        signed_qty = float(pos.get("shares", pos.get("qty", 0.0)) or 0.0)
-        # Look up under both raw and de-suffixed key for options.
-        last = latest_close.get(sym) or latest_close.get(sym.replace("_OPT", "")) or float(pos.get("entry_price", 0.0))
-        if ac in ("FUTURE", "COMMODITY", "FX"):
-            entry_p = float(pos.get("entry_price", 0.0))
-            mult = float(pos.get("contract_multiplier") or 1.0)
-            margin_used = float(pos.get("margin_used") or 0.0)
-            position_value += margin_used + (last - entry_p) * signed_qty * mult
-        elif ac == "OPTION":
-            # Premium-based; mark-to-market needs option chain data we
-            # don't fetch in shadow mode. Carry at entry cost basis.
-            position_value += float(pos.get("notional") or 0.0) * (1 if signed_qty > 0 else -1)
-        else:
-            position_value += last * signed_qty
+    position_value = _shadow_position_value(state, latest_close)
 
     for fill in new_fills:
         _append_jsonl(TRADES_PATH, fill)
@@ -1467,6 +1856,7 @@ async def _shadow_cycle(state: ShadowState) -> EquitySnapshot:
     daily_pnl = equity - state.last_equity if state.last_equity > 0 else 0.0
     state.cumulative_pnl = equity - state.initial_equity
     state.last_equity = equity
+    _roll_risk_baselines(state, equity)
 
     return EquitySnapshot(
         timestamp=dt.datetime.now(dt.UTC).isoformat(),

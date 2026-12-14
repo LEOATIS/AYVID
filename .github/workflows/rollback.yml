@@ -22,6 +22,9 @@ env:
   GCP_REGION:  ${{ secrets.GCP_REGION }}
   GCP_ZONE:    ${{ secrets.GCP_ZONE }}
   REGISTRY:    ${{ secrets.GCP_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT }}/ayvid
+  # Untrusted dispatch input: passed through env (never interpolated into
+  # shell with ${{ }}) and validated as a hex SHA before any use.
+  TARGET_SHA:  ${{ inputs.target_sha }}
 
 jobs:
   rollback-backend:
@@ -38,26 +41,34 @@ jobs:
 
       - uses: google-github-actions/setup-gcloud@v2
 
+      - name: Validate target SHA
+        run: |
+          if ! [[ "$TARGET_SHA" =~ ^[0-9a-f]{7,40}$ ]]; then
+            echo "::error::target_sha must be 7-40 lowercase hex characters" >&2
+            exit 1
+          fi
+
       - name: Verify image exists at target SHA
         run: |
           gcloud artifacts docker images describe \
-            "${{ env.REGISTRY }}/ayvid-backend:${{ inputs.target_sha }}" \
+            "${{ env.REGISTRY }}/ayvid-backend:$TARGET_SHA" \
             --quiet >/dev/null
 
       - name: Re-tag SHA as :latest (so VM picks it up at next pull)
         run: |
           gcloud artifacts docker tags add \
-            "${{ env.REGISTRY }}/ayvid-execution:${{ inputs.target_sha }}" \
+            "${{ env.REGISTRY }}/ayvid-execution:$TARGET_SHA" \
             "${{ env.REGISTRY }}/ayvid-execution:latest" --quiet
           gcloud artifacts docker tags add \
-            "${{ env.REGISTRY }}/ayvid-backend:${{ inputs.target_sha }}" \
+            "${{ env.REGISTRY }}/ayvid-backend:$TARGET_SHA" \
             "${{ env.REGISTRY }}/ayvid-backend:latest" --quiet
 
       - name: Roll Cloud Run to the SHA
         run: |
           gcloud run services update ayvid-backend \
             --region=${{ env.GCP_REGION }} \
-            --image=${{ env.REGISTRY }}/ayvid-backend:${{ inputs.target_sha }} \
+            --image="${{ env.REGISTRY }}/ayvid-backend:$TARGET_SHA" \
+            --update-env-vars="BUILD_SHA=$TARGET_SHA" \
             --quiet
 
       - name: Wait for revision Ready
@@ -88,12 +99,19 @@ jobs:
 
       - uses: google-github-actions/setup-gcloud@v2
 
+      - name: Validate target SHA
+        run: |
+          if ! [[ "$TARGET_SHA" =~ ^[0-9a-f]{7,40}$ ]]; then
+            echo "::error::target_sha must be 7-40 lowercase hex characters" >&2
+            exit 1
+          fi
+
       - name: Roll VM container to the SHA
         run: |
           gcloud compute ssh ayvid-execution \
             --tunnel-through-iap \
             --zone=${{ env.GCP_ZONE }} \
-            --command="bash -s ${{ env.GCP_REGION }} ${{ env.GCP_PROJECT }} ${{ inputs.target_sha }}" \
+            --command="bash -s ${{ env.GCP_REGION }} ${{ env.GCP_PROJECT }} $TARGET_SHA" \
             --quiet \
             < scripts/vm_redeploy.sh
 
@@ -126,7 +144,7 @@ jobs:
         run: |
           BACKEND="${{ needs.rollback-backend.result }}"
           VM="${{ needs.rollback-vm.result }}"
-          echo "Rollback to ${{ inputs.target_sha }}: backend=$BACKEND vm=$VM"
+          echo "Rollback to $TARGET_SHA: backend=$BACKEND vm=$VM"
           if [ "$BACKEND" != "success" ] || [ "$VM" != "success" ]; then
             exit 1
           fi

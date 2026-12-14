@@ -64,6 +64,10 @@ SUBMISSIONS_URL = "https://data.sec.gov/submissions/{name}"
 ARCHIVE_DOC_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{acc}/{doc}"
 DEFAULT_FORMS = ("10-K", "20-F")
 EXCERPT_MAX = 300
+# /Archives/ documents are immutable and cached forever; everything else
+# (submissions/CIK*.json, company_tickers.json) changes as companies file, so
+# online runs refetch it once the cached copy is older than this.
+MUTABLE_CACHE_TTL_S = 24 * 3600
 
 
 # ── HTTP with cache + rate limit ───────────────────────────────────────────
@@ -71,7 +75,8 @@ EXCERPT_MAX = 300
 
 class EdgarClient:
     """Minimal EDGAR fetcher: declared User-Agent, <= 1/min_interval req/s,
-    every response cached on disk keyed by host/path."""
+    every response cached on disk keyed by host/path (immutable /Archives/
+    docs forever; submissions and ticker maps for MUTABLE_CACHE_TTL_S online)."""
 
     def __init__(
         self,
@@ -94,13 +99,28 @@ class EdgarClient:
         safe = re.sub(r"[^A-Za-z0-9._/-]", "_", u.path.lstrip("/"))
         return self.cache_dir / u.netloc / safe
 
+    @staticmethod
+    def is_immutable(url: str) -> bool:
+        return urlparse(url).path.startswith("/Archives/")
+
+    def _cache_fresh(self, url: str, path: Path) -> bool:
+        if self.offline or self.is_immutable(url):
+            return True
+        return time.time() - path.stat().st_mtime < MUTABLE_CACHE_TTL_S
+
     def get(self, url: str) -> bytes:
         path = self.cache_path(url)
-        if path.exists():
+        cached = path.exists()
+        if cached and self._cache_fresh(url, path):
             return path.read_bytes()
         if self.offline:
             raise FileNotFoundError(f"not cached (offline): {url}")
-        body = self._fetch(url)
+        try:
+            body = self._fetch(url)
+        except (urllib.error.URLError, OSError):
+            if cached:  # stale beats nothing when SEC is unreachable
+                return path.read_bytes()
+            raise
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(path.suffix + ".part")
         tmp.write_bytes(body)
@@ -345,6 +365,28 @@ _NOT_REV_SHARE = re.compile(
     re.I,
 )
 _REV_WORD = re.compile(_REV, re.I)
+# A share-of-revenue verb ("Apple accounted for net sales of 45%") — without it
+# a percentage near the word "revenue" is just as likely a growth rate.
+_SHARE_CUE = re.compile(
+    r"\b(?:accounted for|account for|accounts for|represent(?:ed|s|ing)?|comprised|constituted|made up)\b",
+    re.I,
+)
+# "revenue increased 45%", "grew 45% year over year": a change, not a share.
+_GROWTH_BEFORE = re.compile(
+    r"\b(?:increased?|increases|increasing|decreased?|decreases|decreasing|grew|grow|grows|growth|"
+    r"rose|rise|rises|fell|fall|falls|declined?|declines|declining|up|down)\b"
+    r"(?:\s+(?:by|of|to|from|approximately|about|nearly|roughly|over|more than|almost))*\s*$",
+    re.I,
+)
+_GROWTH_AFTER = re.compile(
+    r"^\s*(?:year[- ]over[- ]year|y/y|yoy|sequentially|(?:increase|decrease|growth|decline|rise)\b)",
+    re.I,
+)
+
+
+def _is_growth_pct(text: str, start: int, end: int) -> bool:
+    return bool(_GROWTH_BEFORE.search(text[max(0, start - 40) : start])
+                or _GROWTH_AFTER.match(text[end : end + 40]))
 _CUST_CUE = re.compile(
     r"\b(?:accounted for|represented|comprised|constituted|made up|sales to|revenues? from|"
     r"net sales to|customers?)\b",
@@ -428,9 +470,10 @@ def _rev_pct_after(sentence: str, pos: int, stop: int) -> tuple[float, int] | No
     window = sentence[pos:stop]
     for pm in _PCT.finditer(window):
         tail = window[pm.end() : pm.end() + 140]
-        if _NOT_REV_SHARE.match(tail):
+        if _NOT_REV_SHARE.match(tail) or _is_growth_pct(window, pm.start(), pm.end()):
             continue
-        if _PCT_OF_REV.match(tail) or _REV_WORD.search(window[: pm.start()]):
+        before = window[: pm.start()]
+        if _PCT_OF_REV.match(tail) or (_SHARE_CUE.search(before) and _REV_WORD.search(before)):
             val = float(pm.group(1))
             if 0 < val <= 100:
                 return val / 100.0, pos + pm.start()
@@ -443,6 +486,8 @@ def _rev_pct_before(sentence: str, start: int, pos: int) -> tuple[float, int] | 
     found = None
     for pm in _PCT.finditer(window):
         tail = window[pm.end() :]
+        if _is_growth_pct(window, pm.start(), pm.end()):
+            continue
         if _PCT_OF_REV.match(tail) and re.search(
             r"\b(?:from|to|by|attributable to)\b[^%]{0,60}$", tail, re.I
         ):

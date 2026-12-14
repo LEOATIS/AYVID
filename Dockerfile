@@ -88,4 +88,7 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=5 \
     CMD curl -fsS http://localhost:8000/health || exit 1
 
 ENTRYPOINT ["/usr/bin/tini", "--"]
+# Two workers share /tmp/ayvid_risk.mmap: RiskMmapBridge takes an flock
+# owner lock, so only the first worker writes the risk frame and spawns the
+# C++ watchdog; the other skips kill-switch init (no second writer/flatten).
 CMD ["uvicorn", "backend.core.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
