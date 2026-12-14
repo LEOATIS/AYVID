@@ -19,6 +19,15 @@ const SHOCK_CARDS = [
   { n: "03", k: "Shock Lab", v: "Paper trading only", d: "Replays past shocks to test the graph. It never places orders." },
 ];
 
+/** The Azure case as the hero card shows it: who the outage reaches first. */
+const HERO_EXPOSURE = [
+  { t: "GOOGL", role: "Rival cloud" },
+  { t: "AMZN", role: "Rival cloud" },
+  { t: "DDOG", role: "Monitoring" },
+  { t: "CRWD", role: "Security" },
+  { t: "NET", role: "Security" },
+];
+
 const LIVE_CASES = [
   {
     tag: "Live case · Cloud outage",
@@ -84,9 +93,52 @@ export default function HomePage() {
       <div className="relative z-10 -mt-20 md:-mt-24">
         <div className="studio-story">
           {/* 01 / Hero */}
-          <section data-studio-section="0" className="flex min-h-[100svh] items-end px-6 pb-12 md:px-12 md:pb-14">
+          <section
+            data-studio-section="0"
+            className="relative flex min-h-[100svh] items-end px-6 pb-12 md:px-12 md:pb-14"
+          >
+            {/* A live case, so the first screen shows what AYVID actually returns. */}
+            <aside
+              className="intro studio-hero-card"
+              style={{ ["--d" as string]: "0.6s", ["--y" as string]: "16px" }}
+              aria-label="Live case: Microsoft Azure outage"
+            >
+              <div className="flex items-center justify-between">
+                <p className="studio-hero-card-k">
+                  <span className="studio-live-dot" aria-hidden />
+                  Live case · Cloud outage
+                </p>
+                <span className="studio-hero-card-root">MSFT</span>
+              </div>
+              <p className="mt-4 text-[19px] font-medium leading-tight tracking-[-0.01em] text-white">
+                Microsoft Azure outage
+              </p>
+              <p className="mt-1 text-[13px] text-white/55">Who it reaches first</p>
+              <ul className="mt-4">
+                {HERO_EXPOSURE.map((r) => (
+                  <li key={r.t} className="studio-hero-card-row">
+                    <span className="font-mono text-[13px] font-semibold tracking-[0.04em] text-white">{r.t}</span>
+                    <span className="text-[12.5px] text-white/60">{r.role}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-4 flex items-center justify-between">
+                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/45">
+                  Every number cites its source
+                </span>
+                <Link href={researchHref(OUTAGE_QUERY)} className="studio-hero-card-link">
+                  Open
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                </Link>
+              </div>
+            </aside>
+
             <div className="flex w-full flex-col justify-between gap-8 md:flex-row md:items-end">
               <div className="flex flex-col items-start gap-3.5">
+                <p className="intro studio-tape" style={{ ["--d" as string]: "0.1s" }}>
+                  <span className="studio-live-dot" aria-hidden />
+                  MSFT outage → GOOGL · AMZN · DDOG +2
+                </p>
                 <p
                   className="intro studio-label mb-4 md:mb-6"
                   style={{ ["--d" as string]: "0.15s", ["--y" as string]: "14px" }}

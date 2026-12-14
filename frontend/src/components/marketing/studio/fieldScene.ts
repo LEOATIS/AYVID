@@ -1,5 +1,5 @@
 /**
- * The AYVID "market surface": a halftone field of points that reads as a live
+ * The AYVID "market surface": a halftone field of dots that reads as a live
  * price surface and follows the home page's story as you scroll.
  *
  *   progress 0 → hero     a calm surface that breathes like a quiet market
@@ -9,29 +9,10 @@
  *                         itself one, two and three steps out from the shock
  *   progress 3 → release  the noise flattens and one rising line is left
  *
- * Custom shaders keep it to a few draw calls (surface points, graph lines,
- * graph nodes, the trend ribbon) plus a handful of label sprites, so it stays
- * smooth on laptop GPUs and phones.
- *
- * Three.js is loaded at runtime from a pinned CDN build instead of being
- * bundled, so the library never touches the rest of the site's JavaScript and
- * a failed load simply leaves the static gradient in place.
+ * Drawn with the 2D canvas, projected by hand from a small 3D world. It needs
+ * no WebGL and no third-party library, so it renders on every browser,
+ * including the ones where WebGL is switched off or blocked.
  */
-
-const THREE_URL = "https://unpkg.com/three@0.160.0/build/three.module.js";
-
-type Three = any;
-
-let threePromise: Promise<Three> | null = null;
-function loadThree(): Promise<Three> {
-  if (!threePromise) {
-    threePromise = import(/* webpackIgnore: true */ THREE_URL).catch((err: unknown) => {
-      threePromise = null;
-      throw err;
-    });
-  }
-  return threePromise;
-}
 
 export interface FieldControl {
   /** Float "section index" driven by scroll: 0 hero, 1 shock, 2 thesis, 3 release. */
@@ -50,11 +31,10 @@ export interface FieldHandle {
   dispose(): void;
 }
 
-/** Returns false when WebGL is not available, so callers can skip the scene. */
-export function webglAvailable(): boolean {
+/** True when the browser can draw on a 2D canvas (practically always). */
+export function canvasAvailable(): boolean {
   try {
-    const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+    return !!document.createElement("canvas").getContext("2d");
   } catch {
     return false;
   }
@@ -103,192 +83,12 @@ function mulberry32(seed: number) {
 /** The settled "conviction" trend. Kept identical to trend() in the GLSL. */
 const trend = (x: number) => 0.1 * x + 0.16 * Math.sin(x * 0.42 + 1.2);
 
-const GLSL_COMMON = /* glsl */ `
-  float sq(float x) { return x * x; }
-  float trend(float x) { return 0.1 * x + 0.16 * sin(x * 0.42 + 1.2); }
-  const vec3 C_LOW  = vec3(0.184, 0.412, 1.000); // #2F69FF
-  const vec3 C_MID  = vec3(0.318, 0.459, 1.000); // #5175FF
-  const vec3 C_HIGH = vec3(0.961, 0.969, 0.984); // #F5F7FB
-  const vec3 C_ROSE = vec3(1.000, 0.302, 0.427); // #FF4D6D
-  const vec3 C_LIME = vec3(0.843, 1.000, 0.353); // #D7FF5A
-`;
-
-// ── Surface ──────────────────────────────────────────────────────────────
-const SURFACE_VERT = /* glsl */ `
-  ${GLSL_COMMON}
-  uniform float uTime;
-  uniform float uIntro;
-  uniform float uShock;
-  uniform float uGraph;
-  uniform float uSettle;
-  uniform float uPixel;
-  uniform float uSize;
-  uniform vec2 uOrigin;
-  uniform vec3 uPointer; // x, z on the plane; strength in .z
-  varying vec3 vColor;
-  varying float vAlpha;
-
-  float terrain(vec2 p, float t) {
-    float h = 0.42 * sin(p.x * 0.38 + t * 0.32) * cos(p.y * 0.52 - t * 0.21);
-    h += 0.22 * sin((p.x + p.y) * 0.9 + t * 0.55);
-    h += 0.09 * sin(p.x * 2.1 - t * 0.9) * sin(p.y * 1.7 + t * 0.6);
-    return h;
-  }
-
-  void main() {
-    vec2 p = position.xz;
-    float t = uTime;
-    float h = terrain(p, t);
-
-    // The shock: a crater at the origin and two rings that keep spreading.
-    float d = distance(p, uOrigin);
-    float crater = exp(-d * d / 5.0);
-    float r1 = mod(t * 3.4, 18.0);
-    float r2 = mod(t * 3.4 + 9.0, 18.0);
-    float ring = exp(-sq((d - r1) * 1.5)) * (1.0 - r1 / 18.0)
-               + exp(-sq((d - r2) * 1.5)) * (1.0 - r2 / 18.0);
-    float chop = 0.16 * sin(p.x * 3.7 + p.y * 2.3 + t * 5.0) * exp(-d * 0.22);
-    h += uShock * (-1.9 * crater + 0.5 * ring + chop);
-
-    // The thesis: the surface stills so the graph reads.
-    h *= 1.0 - 0.82 * uGraph;
-
-    // Release: the noise gives way to one rising trend.
-    h = mix(h, trend(p.x) + 0.03 * sin(p.y * 1.3 + t * 0.4), uSettle);
-
-    // A soft lens under the cursor.
-    float dp = distance(p, uPointer.xy);
-    float lens = exp(-dp * dp / 1.6) * uPointer.z;
-    h += 0.5 * lens;
-
-    // Rise-in after the loader, sweeping left to right.
-    float k = clamp(uIntro * 1.8 - (p.x / ${W.toFixed(1)} + 0.5) * 0.8, 0.0, 1.0);
-    k = k * k * (3.0 - 2.0 * k);
-
-    vec4 mv = modelViewMatrix * vec4(p.x, mix(-2.2, h, k), p.y, 1.0);
-    gl_Position = projectionMatrix * mv;
-
-    float peak = smoothstep(-0.6, 0.7, h);
-    gl_PointSize = uSize * uPixel * (0.55 + 1.05 * peak + 0.8 * lens) * (7.0 / -mv.z);
-
-    vec3 col = mix(C_LOW, C_HIGH, peak);
-    col = mix(col, C_ROSE, uShock * clamp(crater * 1.2 + ring * 0.8, 0.0, 1.0));
-    col = mix(col, C_HIGH, lens * 0.6);
-    vColor = col;
-
-    float far = smoothstep(${Z_FAR.toFixed(1)}, -7.5, p.y);
-    float near = 1.0 - smoothstep(2.6, ${Z_NEAR.toFixed(1)}, p.y);
-    float side = 1.0 - smoothstep(9.0, 13.0, abs(p.x));
-    vAlpha = far * near * side * k * (0.35 + 0.65 * peak) * (1.0 - 0.45 * uGraph);
-  }
-`;
-
-const SURFACE_FRAG = /* glsl */ `
-  varying vec3 vColor;
-  varying float vAlpha;
-  void main() {
-    float d = length(gl_PointCoord - 0.5);
-    float a = smoothstep(0.5, 0.32, d) * vAlpha;
-    if (a < 0.01) discard;
-    gl_FragColor = vec4(vColor, a);
-  }
-`;
-
-// ── Exposure graph: edges ────────────────────────────────────────────────
-const EDGE_VERT = /* glsl */ `
-  attribute float aT;
-  attribute float aStart;
-  attribute float aKind;
-  varying float vT;
-  varying float vStart;
-  varying float vKind;
-  void main() {
-    vT = aT;
-    vStart = aStart;
-    vKind = aKind;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const EDGE_FRAG = /* glsl */ `
-  ${GLSL_COMMON}
-  uniform float uTime;
-  uniform float uGraph;
-  varying float vT;
-  varying float vStart;
-  varying float vKind;
-  void main() {
-    float local = mod(uTime, ${CYCLE.toFixed(1)}) * 1.1;
-    float s = local - vStart;
-    float pulse = (1.0 - vKind) * exp(-sq((vT - s) * 6.0)) * step(-0.2, s) * step(s, 1.3);
-    float reveal = clamp((uGraph * 3.4 - (vStart + vT)) * 8.0, 0.0, 1.0);
-    float a = (mix(0.5, 0.2, vKind) + 0.9 * pulse) * reveal * min(1.0, uGraph * 1.5);
-    if (a < 0.005) discard;
-    gl_FragColor = vec4(mix(C_MID, C_LIME, pulse), a);
-  }
-`;
-
-// ── Exposure graph: nodes ────────────────────────────────────────────────
-const NODE_VERT = /* glsl */ `
-  ${GLSL_COMMON}
-  attribute float aTier;
-  attribute float aRoot;
-  uniform float uTime;
-  uniform float uGraph;
-  uniform float uPixel;
-  varying float vFlash;
-  varying float vRoot;
-  varying float vAlpha;
-  void main() {
-    float local = mod(uTime, ${CYCLE.toFixed(1)}) * 1.1;
-    vFlash = exp(-sq((local - aTier) * 3.0));
-    vRoot = aRoot;
-    vAlpha = clamp((uGraph * 3.4 - aTier) * 6.0, 0.0, 1.0) * min(1.0, uGraph * 1.5);
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    gl_Position = projectionMatrix * mv;
-    gl_PointSize = uPixel * mix(15.0, 26.0, aRoot) * (1.0 + 0.35 * vFlash) * (7.0 / -mv.z);
-  }
-`;
-
-const NODE_FRAG = /* glsl */ `
-  ${GLSL_COMMON}
-  varying float vFlash;
-  varying float vRoot;
-  varying float vAlpha;
-  void main() {
-    float d = length(gl_PointCoord - 0.5);
-    float core = smoothstep(0.2, 0.14, d);
-    float ring = smoothstep(0.5, 0.44, d) * smoothstep(0.34, 0.4, d);
-    vec3 col = mix(mix(C_HIGH, C_LIME, vFlash), C_ROSE, vRoot);
-    float a = (core + ring * (0.45 + 0.55 * max(vFlash, vRoot))) * vAlpha;
-    if (a < 0.01) discard;
-    gl_FragColor = vec4(col, a);
-  }
-`;
 
 // ── Conviction line ──────────────────────────────────────────────────────
-const LINE_VERT = /* glsl */ `
-  attribute float aT;
-  varying float vT;
-  void main() {
-    vT = aT;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const LINE_FRAG = /* glsl */ `
-  ${GLSL_COMMON}
-  uniform float uDraw;
-  varying float vT;
-  void main() {
-    float vis = 1.0 - smoothstep(uDraw - 0.004, uDraw, vT);
-    float head = exp(-sq((vT - uDraw) * 40.0));
-    float a = (vis * (0.55 + 0.45 * vT) + head * 0.6) * step(0.001, uDraw);
-    if (a < 0.01) discard;
-    gl_FragColor = vec4(mix(C_HIGH, C_LIME, 0.35 + 0.65 * vT), a);
-  }
-`;
-
+const LINE_Z = -1.4;
+const LINE_X0 = -11;
+const LINE_X1 = 11;
+const lineY = (x: number) => trend(x) + 0.12 + 0.05 * Math.sin(x * 2.7) + 0.025 * Math.sin(x * 6.1 + 0.8);
 const TIER1_LABELS = ["GOOGL", "AMZN", "DDOG", "CRWD", "NET"];
 
 interface GraphNode {
@@ -338,57 +138,47 @@ function buildGraph() {
   return { nodes, edges };
 }
 
-/** A small monospaced ticker label, drawn once to a canvas. */
-function makeLabel(THREE: Three, text: string, root: boolean) {
-  const cvs = document.createElement("canvas");
-  const scale = 2;
-  cvs.width = 160 * scale;
-  cvs.height = 48 * scale;
-  const ctx = cvs.getContext("2d");
-  if (ctx) {
-    ctx.scale(scale, scale);
-    ctx.font = `600 20px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = root ? "#FF8DA1" : "rgba(245,247,251,0.92)";
-    ctx.fillText(text, 80, 24);
-  }
-  const tex = new THREE.CanvasTexture(cvs);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, opacity: 0 });
-  const sprite = new THREE.Sprite(mat);
-  sprite.scale.set(1.25, 0.375, 1);
-  return { sprite, mat, tex };
+
+// ── Palette ──────────────────────────────────────────────────────────────
+type RGB = [number, number, number];
+const C_LOW: RGB = [47, 105, 255]; // #2F69FF
+const C_HIGH: RGB = [245, 247, 251]; // #F5F7FB
+const C_ROSE: RGB = [255, 77, 109]; // #FF4D6D
+const LIME = "#D7FF5A";
+const PEAK_STEPS = 16;
+const ROSE_STEPS = 8;
+const mixc = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const css = (c: RGB) => `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
+/** palette[peak][rose]: dot colours, built once so the loop never makes strings. */
+const PALETTE: string[][] = Array.from({ length: PEAK_STEPS }, (_, i) =>
+  Array.from({ length: ROSE_STEPS }, (_, j) =>
+    css(mixc(mixc(C_LOW, C_HIGH, i / (PEAK_STEPS - 1)), C_ROSE, j / (ROSE_STEPS - 1))),
+  ),
+);
+
+const sq = (x: number) => x * x;
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+function terrain(x: number, z: number, t: number) {
+  let h = 0.42 * Math.sin(x * 0.38 + t * 0.32) * Math.cos(z * 0.52 - t * 0.21);
+  h += 0.22 * Math.sin((x + z) * 0.9 + t * 0.55);
+  h += 0.09 * Math.sin(x * 2.1 - t * 0.9) * Math.sin(z * 1.7 + t * 0.6);
+  return h;
 }
 
-/** A soft lime glow for the head of the conviction line. */
-function makeGlow(THREE: Three) {
-  const cvs = document.createElement("canvas");
-  cvs.width = cvs.height = 64;
-  const ctx = cvs.getContext("2d");
-  if (ctx) {
-    const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g.addColorStop(0, "rgba(239,255,190,1)");
-    g.addColorStop(0.25, "rgba(215,255,90,0.85)");
-    g.addColorStop(1, "rgba(215,255,90,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 64, 64);
-  }
-  const tex = new THREE.CanvasTexture(cvs);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  const mat = new THREE.SpriteMaterial({
-    map: tex,
-    transparent: true,
-    depthWrite: false,
-    depthTest: false,
-    blending: THREE.AdditiveBlending,
-    opacity: 0,
-  });
-  const sprite = new THREE.Sprite(mat);
-  sprite.scale.set(0.55, 0.55, 1);
-  return { sprite, mat, tex };
-}
+type V3 = { x: number; y: number; z: number };
+const v3 = (x: number, y: number, z: number): V3 => ({ x, y, z });
+const SHOTS = {
+  base: { pos: v3(0, 2.5, 9.2), look: v3(0, 0.2, -2.5) },
+  shock: { pos: v3(-1.4, 1.8, 8.3), look: v3(-3.6, -0.5, -2.6) },
+  graph: { pos: v3(0, 7.4, 6.2), look: v3(-0.3, 0, -2.8) },
+  settle: { pos: v3(0, 2.3, 9.4), look: v3(0, 0.7, -2) },
+};
+const lerp3 = (out: V3, b: V3, t: number) => {
+  out.x += (b.x - out.x) * t;
+  out.y += (b.y - out.y) * t;
+  out.z += (b.z - out.z) * t;
+};
 
 export async function createField(opts: {
   canvas: HTMLCanvasElement;
@@ -396,252 +186,313 @@ export async function createField(opts: {
   control: FieldControl;
   pointer: FieldPointer;
   onReady: () => void;
-  onStatus?: (status: string) => void;
+  reducedMotion?: boolean;
 }): Promise<FieldHandle> {
-  const THREE = await loadThree();
   const { canvas, container, control, pointer, onReady } = opts;
-  const report = opts.onStatus ?? (() => {});
+  const still = !!opts.reducedMotion;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("2D canvas unavailable");
 
-  const small = Math.min(window.innerWidth, window.innerHeight) < 700;
-  const maxDpr = small ? 1.5 : 2;
-
-  // ── Renderer / camera ───────────────────────────────────────────────
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(35, container.clientWidth / Math.max(1, container.clientHeight), 0.1, 80);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setClearColor(0x000000, 0);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
-  renderer.setSize(container.clientWidth, container.clientHeight, false);
-  renderer.debug.onShaderError = (gl: any, program: any, vs: any, fs: any) => {
-    const log = (sh: any) => (gl.getShaderInfoLog(sh) || "").trim().slice(0, 300);
-    report(`shader-error vs=[${log(vs)}] fs=[${log(fs)}] prog=[${(gl.getProgramInfoLog(program) || "").trim().slice(0, 200)}]`);
-  };
-
-  const disposables: { dispose(): void }[] = [];
-
-  // ── Surface ─────────────────────────────────────────────────────────
-  const COLS = small ? 150 : 240;
-  const ROWS = small ? 110 : 150;
-  const positions = new Float32Array(COLS * ROWS * 3);
-  let i3 = 0;
-  // Far rows first, so points draw back to front without sorting.
-  for (let r = 0; r < ROWS; r++) {
-    const z = Z_FAR + ((Z_NEAR - Z_FAR) * r) / (ROWS - 1);
-    for (let c = 0; c < COLS; c++) {
-      positions[i3++] = -W / 2 + (W * c) / (COLS - 1);
-      positions[i3++] = 0;
-      positions[i3++] = z;
-    }
-  }
-  const surfaceGeo = new THREE.BufferGeometry();
-  surfaceGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  surfaceGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, -4), 40);
-  const surfaceUniforms = {
-    uTime: { value: 0 },
-    uIntro: { value: 0 },
-    uShock: { value: 0 },
-    uGraph: { value: 0 },
-    uSettle: { value: 0 },
-    uPixel: { value: renderer.getPixelRatio() },
-    uSize: { value: small ? 2.8 : 2.5 },
-    uOrigin: { value: new THREE.Vector2(ORIGIN.x, ORIGIN.z) },
-    uPointer: { value: new THREE.Vector3(99, 99, 0) },
-  };
-  const surfaceMat = new THREE.ShaderMaterial({
-    vertexShader: SURFACE_VERT,
-    fragmentShader: SURFACE_FRAG,
-    uniforms: surfaceUniforms,
-    transparent: true,
-    depthWrite: false,
-    depthTest: false,
-  });
-  const surface = new THREE.Points(surfaceGeo, surfaceMat);
-  surface.renderOrder = 0;
-  surface.frustumCulled = false;
-  scene.add(surface);
-  disposables.push(surfaceGeo, surfaceMat);
-
-  // ── Exposure graph ──────────────────────────────────────────────────
-  const { nodes, edges } = buildGraph();
-  const edgePos = new Float32Array(edges.length * 6);
-  const edgeT = new Float32Array(edges.length * 2);
-  const edgeStart = new Float32Array(edges.length * 2);
-  const edgeKind = new Float32Array(edges.length * 2);
-  edges.forEach((e, k) => {
-    edgePos.set([e.a.x, GRAPH_Y, e.a.z, e.b.x, GRAPH_Y, e.b.z], k * 6);
-    edgeT.set([0, 1], k * 2);
-    const start = e.kind === 1 ? 1 : e.a.tier;
-    edgeStart.set([start, start], k * 2);
-    edgeKind.set([e.kind, e.kind], k * 2);
-  });
-  const edgeGeo = new THREE.BufferGeometry();
-  edgeGeo.setAttribute("position", new THREE.BufferAttribute(edgePos, 3));
-  edgeGeo.setAttribute("aT", new THREE.BufferAttribute(edgeT, 1));
-  edgeGeo.setAttribute("aStart", new THREE.BufferAttribute(edgeStart, 1));
-  edgeGeo.setAttribute("aKind", new THREE.BufferAttribute(edgeKind, 1));
-  const graphUniforms = { uTime: surfaceUniforms.uTime, uGraph: surfaceUniforms.uGraph, uPixel: surfaceUniforms.uPixel };
-  const edgeMat = new THREE.ShaderMaterial({
-    vertexShader: EDGE_VERT,
-    fragmentShader: EDGE_FRAG,
-    uniforms: graphUniforms,
-    transparent: true,
-    depthWrite: false,
-    depthTest: false,
-    blending: THREE.AdditiveBlending,
-  });
-  const edgeLines = new THREE.LineSegments(edgeGeo, edgeMat);
-  edgeLines.renderOrder = 1;
-  scene.add(edgeLines);
-  disposables.push(edgeGeo, edgeMat);
-
-  const nodePos = new Float32Array(nodes.length * 3);
-  const nodeTier = new Float32Array(nodes.length);
-  const nodeRoot = new Float32Array(nodes.length);
-  nodes.forEach((n, k) => {
-    nodePos.set([n.x, GRAPH_Y, n.z], k * 3);
-    nodeTier[k] = n.tier;
-    nodeRoot[k] = n.tier === 0 ? 1 : 0;
-  });
-  const nodeGeo = new THREE.BufferGeometry();
-  nodeGeo.setAttribute("position", new THREE.BufferAttribute(nodePos, 3));
-  nodeGeo.setAttribute("aTier", new THREE.BufferAttribute(nodeTier, 1));
-  nodeGeo.setAttribute("aRoot", new THREE.BufferAttribute(nodeRoot, 1));
-  const nodeMat = new THREE.ShaderMaterial({
-    vertexShader: NODE_VERT,
-    fragmentShader: NODE_FRAG,
-    uniforms: graphUniforms,
-    transparent: true,
-    depthWrite: false,
-    depthTest: false,
-    blending: THREE.AdditiveBlending,
-  });
-  const nodePoints = new THREE.Points(nodeGeo, nodeMat);
-  nodePoints.renderOrder = 2;
-  scene.add(nodePoints);
-  disposables.push(nodeGeo, nodeMat);
-
-  const labels = nodes
-    .filter((n) => n.label)
-    .map((n) => {
-      const l = makeLabel(THREE, n.label as string, n.tier === 0);
-      l.sprite.position.set(n.x, GRAPH_Y + 0.42, n.z);
-      l.sprite.renderOrder = 3;
-      scene.add(l.sprite);
-      disposables.push(l.mat, l.tex);
-      return { ...l, tier: n.tier };
-    });
-
-  // ── Conviction line: a thin ribbon that draws itself left to right ─────
-  const LINE_N = 220;
-  const LINE_Z = -1.4;
-  const HALF = 0.013;
-  const X0 = -11;
-  const X1 = 11;
-  const lineY = (x: number) => trend(x) + 0.12 + 0.05 * Math.sin(x * 2.7) + 0.025 * Math.sin(x * 6.1 + 0.8);
-  const linePos = new Float32Array(LINE_N * 2 * 3);
-  const lineT = new Float32Array(LINE_N * 2);
-  const lineIdx: number[] = [];
-  for (let k = 0; k < LINE_N; k++) {
-    const t = k / (LINE_N - 1);
-    const x = X0 + (X1 - X0) * t;
-    const y = lineY(x);
-    linePos.set([x, y + HALF, LINE_Z, x, y - HALF, LINE_Z], k * 6);
-    lineT.set([t, t], k * 2);
-    if (k < LINE_N - 1) {
-      const a = k * 2;
-      lineIdx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
-    }
-  }
-  const lineGeo = new THREE.BufferGeometry();
-  lineGeo.setAttribute("position", new THREE.BufferAttribute(linePos, 3));
-  lineGeo.setAttribute("aT", new THREE.BufferAttribute(lineT, 1));
-  lineGeo.setIndex(lineIdx);
-  const lineUniforms = { uDraw: { value: 0 } };
-  const lineMat = new THREE.ShaderMaterial({
-    vertexShader: LINE_VERT,
-    fragmentShader: LINE_FRAG,
-    uniforms: lineUniforms,
-    transparent: true,
-    depthWrite: false,
-    depthTest: false,
-    side: THREE.DoubleSide,
-    blending: THREE.AdditiveBlending,
-  });
-  const line = new THREE.Mesh(lineGeo, lineMat);
-  line.renderOrder = 4;
-  scene.add(line);
-  disposables.push(lineGeo, lineMat);
-
-  const glow = makeGlow(THREE);
-  glow.sprite.renderOrder = 5;
-  scene.add(glow.sprite);
-  disposables.push(glow.mat, glow.tex);
-
-  // ── Camera path ─────────────────────────────────────────────────────
-  const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-  const SHOTS = {
-    base: { pos: V(0, 2.5, 9.2), look: V(0, 0.2, -2.5) },
-    shock: { pos: V(-1.4, 1.8, 8.3), look: V(-3.6, -0.5, -2.6) },
-    graph: { pos: V(0, 7.4, 6.2), look: V(-0.3, 0, -2.8) },
-    settle: { pos: V(0, 2.3, 9.4), look: V(0, 0.7, -2) },
-  };
+  let width = 1;
+  let height = 1;
+  let dpr = 1;
+  let focal = 1;
   let distanceScale = 1;
-  const shot = (w: ReturnType<typeof weights>, pos: Three, look: Three) => {
-    look.copy(SHOTS.base.look).lerp(SHOTS.shock.look, w.shock).lerp(SHOTS.graph.look, w.graph).lerp(SHOTS.settle.look, w.settle);
-    pos
-      .copy(SHOTS.base.pos)
-      .lerp(SHOTS.shock.pos, w.shock)
-      .lerp(SHOTS.graph.pos, w.graph)
-      .lerp(SHOTS.settle.pos, w.settle)
-      .sub(look)
-      .multiplyScalar(distanceScale)
-      .add(look);
+  let small = false;
+  let cols = 0;
+  let rows = 0;
+  let gx = new Float32Array(0);
+  let gz = new Float32Array(0);
+
+  const buildGrid = () => {
+    cols = small ? 104 : 156;
+    rows = small ? 70 : 88;
+    gx = new Float32Array(cols);
+    gz = new Float32Array(rows);
+    for (let c = 0; c < cols; c++) gx[c] = -W / 2 + (W * c) / (cols - 1);
+    // Far rows first, so nearer dots paint over farther ones.
+    for (let r = 0; r < rows; r++) gz[r] = Z_FAR + ((Z_NEAR - Z_FAR) * r) / (rows - 1);
   };
-  const camPos = new THREE.Vector3();
-  const camLook = new THREE.Vector3();
-  const tmpPos = new THREE.Vector3();
-  const tmpLook = new THREE.Vector3();
-  const parallax = new THREE.Vector2(0, 0);
 
-  // ── Pointer → a point on the surface plane ──────────────────────────
-  const raycaster = new THREE.Raycaster();
-  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-  const hit = new THREE.Vector3();
-  const ndc = new THREE.Vector2();
-  const pointerXZ = new THREE.Vector2(99, 99);
-  let pointerStrength = 0;
-
-  // ── Resize ──────────────────────────────────────────────────────────
   const handleResize = () => {
-    const w = container.clientWidth;
-    const h = Math.max(1, container.clientHeight);
-    const aspect = w / h;
-    camera.aspect = aspect;
-    camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
-    renderer.setSize(w, h, false);
-    surfaceUniforms.uPixel.value = renderer.getPixelRatio();
+    width = Math.max(1, container.clientWidth);
+    height = Math.max(1, container.clientHeight);
+    const wasSmall = small;
+    small = Math.min(width, height) < 700;
+    dpr = Math.min(window.devicePixelRatio || 1, small ? 2 : 1.75);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    // 35° vertical field of view.
+    focal = height / 2 / Math.tan((35 * Math.PI) / 360);
+    const aspect = width / height;
     // Pull back on tall screens so the surface still fills the width.
     distanceScale = aspect < 0.8 ? 1.55 : aspect < 1.25 ? 1.25 : 1;
+    if (!cols || wasSmall !== small) buildGrid();
   };
   handleResize();
   const ro = new ResizeObserver(handleResize);
   ro.observe(container);
 
-  // ── Loop ────────────────────────────────────────────────────────────
+  const { nodes, edges } = buildGraph();
+  const nodeScreen = nodes.map(() => ({ x: 0, y: 0, z: 0 }));
+
+  // Camera state.
+  const camPos = v3(0, 0, 0);
+  const camLook = v3(0, 0, 0);
+  const tgtPos = v3(0, 0, 0);
+  const tgtLook = v3(0, 0, 0);
+  const shot = (w: ReturnType<typeof weights>, pos: V3, look: V3) => {
+    Object.assign(look, SHOTS.base.look);
+    lerp3(look, SHOTS.shock.look, w.shock);
+    lerp3(look, SHOTS.graph.look, w.graph);
+    lerp3(look, SHOTS.settle.look, w.settle);
+    Object.assign(pos, SHOTS.base.pos);
+    lerp3(pos, SHOTS.shock.pos, w.shock);
+    lerp3(pos, SHOTS.graph.pos, w.graph);
+    lerp3(pos, SHOTS.settle.pos, w.settle);
+    pos.x = look.x + (pos.x - look.x) * distanceScale;
+    pos.y = look.y + (pos.y - look.y) * distanceScale;
+    pos.z = look.z + (pos.z - look.z) * distanceScale;
+  };
+
+  // Camera basis, refreshed each frame.
+  let fx = 0, fy = 0, fz = -1, rx = 1, rz = 0, ux = 0, uy = 1, uz = 0;
+  const basis = () => {
+    fx = camLook.x - camPos.x;
+    fy = camLook.y - camPos.y;
+    fz = camLook.z - camPos.z;
+    const fl = Math.hypot(fx, fy, fz) || 1;
+    fx /= fl; fy /= fl; fz /= fl;
+    // right = forward × up(0,1,0)
+    rx = -fz; rz = fx;
+    const rl = Math.hypot(rx, rz) || 1;
+    rx /= rl; rz /= rl;
+    // up = right × forward
+    ux = -rz * fy;
+    uy = rz * fx - rx * fz;
+    uz = rx * fy;
+  };
+  /** Projects a world point; returns depth (≤ 0 when behind the camera). */
+  const out = { x: 0, y: 0 };
+  const project = (x: number, y: number, z: number) => {
+    const dx = x - camPos.x, dy = y - camPos.y, dz = z - camPos.z;
+    const zc = dx * fx + dy * fy + dz * fz;
+    if (zc < 0.3) return 0;
+    out.x = width / 2 + ((dx * rx + dz * rz) / zc) * focal;
+    out.y = height / 2 - ((dx * ux + dy * uy + dz * uz) / zc) * focal;
+    return zc;
+  };
+
   let disposed = false;
   let raf = 0;
   let last = performance.now();
-  let time = 0;
-  let intro = 0;
+  let time = still ? 6 : 0;
+  let intro = still ? 1 : 0;
   let p = control.progress;
   let asleep = false;
   let readySent = false;
+  let parX = 0, parY = 0;
+  let lensX = -1e4, lensY = -1e4, lensK = 0;
 
-  // Start the camera where the page already is (e.g. a reload mid-scroll).
   shot(weights(p), camPos, camLook);
-  camera.position.copy(camPos);
-  camera.lookAt(camLook);
+
+  const draw = (w: ReturnType<typeof weights>) => {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    basis();
+
+    // Crater glow under the shock.
+    const oz = project(ORIGIN.x, -0.6, ORIGIN.z);
+    if (w.shock > 0.01 && oz > 0) {
+      const r = (5 / oz) * focal;
+      const g = ctx.createRadialGradient(out.x, out.y, 0, out.x, out.y, r);
+      g.addColorStop(0, `rgba(255,77,109,${0.32 * w.shock})`);
+      g.addColorStop(1, "rgba(255,77,109,0)");
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = g;
+      ctx.fillRect(out.x - r, out.y - r, r * 2, r * 2);
+    }
+
+    // ── Surface ──
+    const t = time;
+    const r1 = (t * 3.4) % 18;
+    const r2 = (t * 3.4 + 9) % 18;
+    const flatten = 1 - 0.82 * w.graph;
+    const dotWorld = small ? 0.05 : 0.042;
+    const lensR2 = sq(small ? 90 : 130);
+    let lastStyle = "";
+    for (let r = 0; r < rows; r++) {
+      const z = gz[r];
+      const far = smooth(Z_FAR, -7.5, z);
+      const near = 1 - smooth(2.6, Z_NEAR, z);
+      const rowFade = far * near;
+      if (rowFade < 0.01) continue;
+      for (let c = 0; c < cols; c++) {
+        const x = gx[c];
+        let h = terrain(x, z, t);
+        const d = Math.hypot(x - ORIGIN.x, z - ORIGIN.z);
+        const crater = Math.exp((-d * d) / 5);
+        let ring = 0;
+        if (w.shock > 0.01) {
+          ring = Math.exp(-sq((d - r1) * 1.5)) * (1 - r1 / 18) + Math.exp(-sq((d - r2) * 1.5)) * (1 - r2 / 18);
+          const chop = 0.16 * Math.sin(x * 3.7 + z * 2.3 + t * 5) * Math.exp(-d * 0.22);
+          h += w.shock * (-1.9 * crater + 0.5 * ring + chop);
+        }
+        h *= flatten;
+        if (w.settle > 0) h = lerp(h, trend(x) + 0.03 * Math.sin(z * 1.3 + t * 0.4), w.settle);
+
+        // Rise-in after the loader, sweeping left to right.
+        let k = clamp01(intro * 1.8 - (x / W + 0.5) * 0.8);
+        k = k * k * (3 - 2 * k);
+        if (k <= 0.001) continue;
+
+        const zc = project(x, lerp(-2.2, h, k), z);
+        if (zc <= 0) continue;
+        if (out.x < -10 || out.x > width + 10 || out.y < -10 || out.y > height + 10) continue;
+
+        const peak = smooth(-0.6, 0.7, h);
+        const side = 1 - smooth(9, 13, Math.abs(x));
+        let alpha = rowFade * side * k * (0.35 + 0.65 * peak) * (1 - 0.45 * w.graph);
+        let size = ((dotWorld * focal) / zc) * (0.45 + 1.15 * peak);
+        let rose = w.shock * clamp01(crater * 1.2 + ring * 0.8);
+
+        if (lensK > 0.01) {
+          const l = Math.exp(-(sq(out.x - lensX) + sq(out.y - lensY)) / lensR2) * lensK;
+          size *= 1 + 0.9 * l;
+          alpha = Math.min(1, alpha + 0.35 * l);
+          rose *= 1 - l;
+        }
+        if (alpha < 0.03) continue;
+        size = Math.min(size, 9);
+        if (size < 0.7) size = 0.7;
+
+        const style = PALETTE[Math.round(peak * (PEAK_STEPS - 1))][Math.round(rose * (ROSE_STEPS - 1))];
+        if (style !== lastStyle) {
+          ctx.fillStyle = style;
+          lastStyle = style;
+        }
+        ctx.globalAlpha = alpha > 1 ? 1 : alpha;
+        ctx.fillRect(out.x - size / 2, out.y - size / 2, size, size);
+      }
+    }
+
+    // ── Exposure graph ──
+    if (w.graph > 0.01) {
+      const local = (t % CYCLE) * 1.1;
+      const show = Math.min(1, w.graph * 1.5);
+      nodes.forEach((n, i) => {
+        const zc = project(n.x, GRAPH_Y, n.z);
+        nodeScreen[i].x = out.x;
+        nodeScreen[i].y = out.y;
+        nodeScreen[i].z = zc;
+      });
+      ctx.lineCap = "round";
+      for (const e of edges) {
+        const a = nodeScreen[nodes.indexOf(e.a)];
+        const b = nodeScreen[nodes.indexOf(e.b)];
+        if (a.z <= 0 || b.z <= 0) continue;
+        const start = e.kind === 1 ? 1 : e.a.tier;
+        const reveal = clamp01((w.graph * 3.4 - start) * 2.5);
+        if (reveal <= 0) continue;
+        const ex = a.x + (b.x - a.x) * reveal;
+        const ey = a.y + (b.y - a.y) * reveal;
+        ctx.globalAlpha = (e.kind === 1 ? 0.22 : 0.5) * show;
+        ctx.strokeStyle = e.kind === 1 ? "#8EA6FF" : "#5175FF";
+        ctx.lineWidth = e.kind === 1 ? 1 : 1.4;
+        if (e.kind === 1) ctx.setLineDash([3, 5]);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+        if (e.kind === 1) ctx.setLineDash([]);
+        // A lime pulse travels each supply link, tier by tier.
+        if (e.kind === 0 && !still) {
+          const s = local - start;
+          if (s > 0 && s < 1 && reveal >= 1) {
+            const px = a.x + (b.x - a.x) * s;
+            const py = a.y + (b.y - a.y) * s;
+            const fade = Math.sin(Math.PI * s);
+            ctx.globalAlpha = 0.95 * fade * show;
+            ctx.fillStyle = LIME;
+            ctx.shadowColor = LIME;
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+          }
+        }
+      }
+      ctx.font = `600 ${small ? 10 : 11}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      nodes.forEach((n, i) => {
+        const sp = nodeScreen[i];
+        if (sp.z <= 0) return;
+        const a = clamp01((w.graph * 3.4 - n.tier) * 3) * show;
+        if (a <= 0) return;
+        const root = n.tier === 0;
+        const flash = still ? 0 : Math.exp(-sq((local - n.tier) * 3));
+        const rad = (root ? 7 : 4.2) * (1 + 0.35 * flash);
+        ctx.globalAlpha = a;
+        ctx.fillStyle = root ? "#FF4D6D" : flash > 0.4 ? LIME : "#F5F7FB";
+        if (root) {
+          ctx.shadowColor = "#FF4D6D";
+          ctx.shadowBlur = 18;
+        }
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, rad * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.lineWidth = 1.2;
+        ctx.globalAlpha = a * (0.45 + 0.55 * Math.max(flash, root ? 1 : 0));
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, rad + 2.5, 0, Math.PI * 2);
+        ctx.stroke();
+        if (n.label) {
+          ctx.globalAlpha = clamp01((w.graph * 3.4 - n.tier - 0.3) * 4) * show;
+          ctx.fillStyle = root ? "#FF8DA1" : "rgba(245,247,251,0.92)";
+          ctx.fillText(n.label, sp.x, sp.y - rad - 8);
+        }
+      });
+    }
+
+    // ── Conviction line ──
+    if (w.draw > 0.002) {
+      const N = 160;
+      const upto = Math.max(1, Math.floor(N * w.draw));
+      const grad = ctx.createLinearGradient(0, 0, width, 0);
+      grad.addColorStop(0, "rgba(245,247,251,0.55)");
+      grad.addColorStop(1, LIME);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = small ? 2 : 2.4;
+      ctx.lineJoin = "round";
+      ctx.shadowColor = "rgba(215,255,90,0.6)";
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      let hx = 0, hy = 0;
+      for (let k = 0; k <= upto; k++) {
+        const x = LINE_X0 + (LINE_X1 - LINE_X0) * (k / N);
+        if (project(x, lineY(x), LINE_Z) <= 0) continue;
+        if (k === 0) ctx.moveTo(out.x, out.y);
+        else ctx.lineTo(out.x, out.y);
+        hx = out.x;
+        hy = out.y;
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, 22);
+      g.addColorStop(0, "rgba(239,255,190,0.95)");
+      g.addColorStop(0.3, "rgba(215,255,90,0.55)");
+      g.addColorStop(1, "rgba(215,255,90,0)");
+      ctx.fillStyle = g;
+      ctx.globalAlpha = w.draw >= 0.999 ? 0.7 : 1;
+      ctx.fillRect(hx - 22, hy - 22, 44, 44);
+    }
+    ctx.globalAlpha = 1;
+  };
 
   const frame = (now: number) => {
     if (disposed) return;
@@ -649,85 +500,57 @@ export async function createField(opts: {
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
     last = now;
 
-    p += (control.progress - p) * (1 - Math.exp(-dt * 5));
+    p += (control.progress - p) * (still ? 1 : 1 - Math.exp(-dt * 5));
 
     // Past the story the light page covers the canvas: stop drawing.
     if (p > 4.05 && readySent) {
       if (!asleep) {
-        renderer.clear();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
         asleep = true;
       }
       return;
     }
     asleep = false;
 
-    time += dt;
-    if (control.started) intro = Math.min(1, intro + dt / 2.4);
-
+    if (!still) time += dt;
+    if (control.started && !still) intro = Math.min(1, intro + dt / 2.4);
     const w = weights(p);
-    surfaceUniforms.uTime.value = time;
-    surfaceUniforms.uIntro.value = intro;
-    surfaceUniforms.uShock.value = w.shock;
-    surfaceUniforms.uGraph.value = w.graph;
-    surfaceUniforms.uSettle.value = w.settle;
-    lineUniforms.uDraw.value = w.draw;
 
-    // Labels follow their tier's reveal, like the nodes they name.
-    for (const l of labels) {
-      l.mat.opacity = clamp01((w.graph * 3.4 - l.tier - 0.3) * 4) * Math.min(1, w.graph * 1.5);
-    }
-
-    // Head of the conviction line.
-    const hx = X0 + (X1 - X0) * w.draw;
-    glow.sprite.position.set(hx, lineY(hx), LINE_Z);
-    glow.mat.opacity = w.draw <= 0.002 ? 0 : w.draw >= 0.999 ? 0.75 : 1;
-
-    // Pointer: a lens follows the cursor across the surface.
-    let target = 0;
-    if (Math.abs(pointer.x) <= 1.5 && Math.abs(pointer.y) <= 1.5) {
-      ndc.set(pointer.x, pointer.y);
-      raycaster.setFromCamera(ndc, camera);
-      if (raycaster.ray.intersectPlane(plane, hit)) {
-        if (pointerStrength < 0.02) pointerXZ.set(hit.x, hit.z);
-        const f = 1 - Math.exp(-dt * 10);
-        pointerXZ.x += (hit.x - pointerXZ.x) * f;
-        pointerXZ.y += (hit.z - pointerXZ.y) * f;
-        target = 1 - 0.7 * w.settle;
+    // Pointer lens and a little parallax.
+    const inside = Math.abs(pointer.x) <= 1 && Math.abs(pointer.y) <= 1;
+    const sx = ((pointer.x + 1) / 2) * width;
+    const sy = ((1 - pointer.y) / 2) * height;
+    if (inside) {
+      if (lensK < 0.02) {
+        lensX = sx;
+        lensY = sy;
       }
+      const f = 1 - Math.exp(-dt * 10);
+      lensX += (sx - lensX) * f;
+      lensY += (sy - lensY) * f;
     }
-    pointerStrength += (target - pointerStrength) * (1 - Math.exp(-dt * 4));
-    surfaceUniforms.uPointer.value.set(pointerXZ.x, pointerXZ.y, pointerStrength);
+    lensK += ((inside && !still ? 1 - 0.7 * w.settle : 0) - lensK) * (1 - Math.exp(-dt * 4));
 
-    // Camera: blend the shots in story order, then add a little parallax.
-    shot(w, tmpPos, tmpLook);
-    const px = Math.abs(pointer.x) <= 1.5 ? pointer.x : 0;
-    const py = Math.abs(pointer.y) <= 1.5 ? pointer.y : 0;
+    shot(w, tgtPos, tgtLook);
     const pf = 1 - Math.exp(-dt * 2);
-    parallax.x += (px - parallax.x) * pf;
-    parallax.y += (py - parallax.y) * pf;
-    tmpPos.x += parallax.x * 0.45;
-    tmpPos.y += parallax.y * 0.25;
-    const ease = 1 - Math.exp(-dt * 6);
-    camPos.lerp(tmpPos, ease);
-    camLook.lerp(tmpLook, ease);
-    camera.position.copy(camPos);
-    camera.lookAt(camLook);
+    parX += ((inside ? pointer.x : 0) - parX) * pf;
+    parY += ((inside ? pointer.y : 0) - parY) * pf;
+    if (!still) {
+      tgtPos.x += parX * 0.45;
+      tgtPos.y += parY * 0.25;
+    }
+    const ease = still ? 1 : 1 - Math.exp(-dt * 6);
+    lerp3(camPos, tgtPos, ease);
+    lerp3(camLook, tgtLook, ease);
 
-    renderer.render(scene, camera);
+    draw(w);
 
     if (!readySent) {
       readySent = true;
       onReady();
-      const r = renderer.info.render;
-      report(`ready calls=${r.calls} points=${r.points} lines=${r.lines} tris=${r.triangles} size=${canvas.width}x${canvas.height} started=${control.started}`);
     }
   };
-
-  try {
-    renderer.compile(scene, camera);
-  } catch {
-    /* compile is an optimisation; the first render compiles anyway */
-  }
   raf = requestAnimationFrame(frame);
 
   return {
@@ -735,8 +558,6 @@ export async function createField(opts: {
       disposed = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
-      for (const d of disposables) d.dispose();
-      renderer.dispose();
     },
   };
 }

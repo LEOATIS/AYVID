@@ -20,6 +20,7 @@ export function StudioNav() {
   const [scrolled, setScrolled] = useState(false);
   // True while the bar sits over the home page's dark story.
   const [onDark, setOnDark] = useState(false);
+  const [moved, setMoved] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -31,6 +32,7 @@ export function StudioNav() {
       const past = storyEnd ? storyEnd.getBoundingClientRect().top < 96 : window.scrollY > 24;
       setScrolled(past);
       setOnDark(!!storyEnd && !past);
+      setMoved(window.scrollY > 24);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -56,7 +58,7 @@ export function StudioNav() {
 
   return (
     <>
-      <header className={clsx("studio-header", (scrolled || open) && "is-scrolled", onDark && !open && "is-dark")}>
+      <header className={clsx("studio-header", (scrolled || open) && "is-scrolled", onDark && !open && "is-dark", onDark && moved && !open && "is-frost")}>
         <Link href="/" aria-label="AYVID home" className="relative z-50 flex items-center">
           <img src="/brand/wordmark-horizontal-light.svg" alt="AYVID" className="studio-logo-light h-7 w-auto md:h-8" />
           <img src="/brand/wordmark-horizontal-dark.svg" alt="" aria-hidden className="studio-logo-dark h-7 w-auto md:h-8" />

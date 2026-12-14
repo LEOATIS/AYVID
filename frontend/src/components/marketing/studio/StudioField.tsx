@@ -36,7 +36,6 @@ export function StudioField() {
   const [stage, setStage] = useState(0);
   const [loader, setLoader] = useState<"on" | "leaving" | "off">("on");
   const [value, setValue] = useState(0);
-  const [diag, setDiag] = useState("field: boot");
   const readyRef = useRef(false);
 
   // Scroll → progress and background stage.
@@ -125,11 +124,10 @@ export function StudioField() {
     // completes anyway and the page works on the plain gradient.
     timers.push(window.setTimeout(() => (readyRef.current = true), 4500));
 
-    if (!reduced && containerRef.current && canvasRef.current) {
+    if (containerRef.current && canvasRef.current) {
       import("./fieldScene")
-        .then(({ createField, webglAvailable }) => {
-          if (cancelled || !webglAvailable()) {
-            setDiag(`field: ${cancelled ? "cancelled" : "no-webgl"}`);
+        .then(({ createField, canvasAvailable }) => {
+          if (cancelled || !canvasAvailable()) {
             readyRef.current = true;
             return;
           }
@@ -138,15 +136,17 @@ export function StudioField() {
             container: containerRef.current!,
             control: control.current,
             pointer: pointer.current,
-            onReady: () => (readyRef.current = true),
-            onStatus: (st) => setDiag((d) => `${d} | ${st}`),
+            reducedMotion: reduced,
+            onReady: () => {
+              readyRef.current = true;
+              root.dataset.field = "on";
+            },
           }).then((h) => {
             if (cancelled) h.dispose();
             else handle = h;
           });
         })
-        .catch((err: unknown) => {
-          setDiag(`field: error ${String(err).slice(0, 200)}`);
+        .catch(() => {
           readyRef.current = true;
         });
     } else {
@@ -187,6 +187,7 @@ export function StudioField() {
       timers.forEach((t) => window.clearTimeout(t));
       handle?.dispose();
       delete root.dataset.intro;
+      delete root.dataset.field;
     };
   }, []);
 
@@ -199,7 +200,6 @@ export function StudioField() {
         <i className="studio-bg-layer" data-layer="2" />
         <i className="studio-bg-layer" data-layer="3" />
       </div>
-      <p data-field-diag style={{ position: "fixed", left: 8, bottom: 8, zIndex: 200, fontSize: 10, color: "#fff", maxWidth: 900 }}>{diag}</p>
       <div ref={containerRef} className="studio-canvas" aria-hidden>
         <canvas ref={canvasRef} />
       </div>
