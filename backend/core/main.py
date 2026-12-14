@@ -151,16 +151,23 @@ async def lifespan(app: FastAPI):
             kill_switch_writer_loop(interval=0.1),
             name="kill_switch_writer",
         )
-        components["kill_switch"] = True
-        log.info("Kill switch armed: seqlock mmap + C++ watchdog + 10Hz writer loop")
+        # init_kill_switch swallows its own errors, so ask whether the
+        # watchdog process actually exists instead of assuming it does.
+        from backend.services import orchestrator as _orch
+
+        components["kill_switch"] = _orch._watchdog_proc is not None
+        if components["kill_switch"]:
+            log.info("Kill switch armed: seqlock mmap + C++ watchdog + 10Hz writer loop")
+        else:
+            log.error("Kill switch NOT armed: watchdog process failed to start")
     except Exception as exc:
         log.warning(f"Kill switch init skipped: {exc}")
 
-    # Flip readiness to "ready" regardless of component state — /ready
-    # exposes the per-component health so the orchestrator can gate on
-    # it explicitly. An opt-in `AYVID_STRICT_READINESS=true` would
-    # short-circuit to 503 when any component is down; keeping this
-    # permissive by default matches how operators use the dashboard.
+    # Flip the stage to "ready"; /ready still returns 503 while any
+    # registered live check fails (observability.register_readiness_check).
+    # The kill-switch check fails whenever orders can be placed
+    # (EXECUTION_MODE != shadow or AUTO_EXECUTE) and the watchdog is
+    # not running. Shadow / research-only deploys are unaffected.
     mark_ready(components=components)
 
     yield

@@ -200,6 +200,32 @@ def mark_shutting_down(reason: str | None = None) -> None:
     readiness.reason = reason or "lifespan teardown"
 
 
+# Live checks evaluated on every /ready call, after the stage check.
+# Each returns (ok, reason). A failing check turns a "ready" stage
+# into a 503 so the load balancer stops routing to this instance.
+ReadinessCheck = Callable[[], "tuple[bool, str | None]"]
+_readiness_checks: dict[str, ReadinessCheck] = {}
+
+
+def register_readiness_check(name: str, check: ReadinessCheck) -> None:
+    _readiness_checks[name] = check
+
+
+def unregister_readiness_check(name: str) -> None:
+    _readiness_checks.pop(name, None)
+
+
+def evaluate_readiness_checks() -> dict[str, dict[str, object]]:
+    results: dict[str, dict[str, object]] = {}
+    for name, check in list(_readiness_checks.items()):
+        try:
+            ok, reason = check()
+        except Exception as exc:  # a crashing check must fail closed
+            ok, reason = False, f"check raised {type(exc).__name__}"
+        results[name] = {"ok": bool(ok), "reason": reason}
+    return results
+
+
 def _readiness_router() -> APIRouter:
     """Router that exposes ``/ready`` only. `/health` stays in main.py
     as the liveness probe."""
@@ -207,16 +233,24 @@ def _readiness_router() -> APIRouter:
 
     @router.get("/ready")
     async def ready() -> JSONResponse:
+        checks = evaluate_readiness_checks()
+        failed = [name for name, res in checks.items() if not res["ok"]]
+        reason = readiness.reason
+        if readiness.stage == "ready" and failed:
+            reason = "; ".join(str(checks[name]["reason"] or name) for name in failed)
         body: dict[str, object] = {
             "stage": readiness.stage,
             "components": readiness.components or {},
-            "reason": readiness.reason,
+            "checks": checks,
+            "reason": reason,
         }
-        # 200 only in the "ready" stage; 503 otherwise so orchestrator
-        # health checks correctly hold traffic back during startup /
-        # shutdown. Liveness probe (/health) stays 200 throughout so
-        # the pod is not killed during a clean shutdown.
-        status = 200 if readiness.stage == "ready" else 503
+        # 200 only in the "ready" stage with every live check passing;
+        # 503 otherwise so orchestrator health checks hold traffic back
+        # during startup / shutdown, or when a required safety component
+        # (e.g. the kill-switch watchdog) is down. Liveness probe
+        # (/health) stays 200 throughout so the pod is not killed
+        # during a clean shutdown.
+        status = 200 if readiness.stage == "ready" and not failed else 503
         return JSONResponse(body, status_code=status)
 
     return router
@@ -274,6 +308,10 @@ def install_observability(app: FastAPI) -> None:
     app.include_router(_readiness_router())
     install_exception_handlers(app)
 
+    from backend.core.readiness_checks import kill_switch_readiness
+
+    register_readiness_check("kill_switch", kill_switch_readiness)
+
 
 __all__ = [
     "REQUEST_ID_HEADER",
@@ -282,6 +320,9 @@ __all__ = [
     "readiness",
     "mark_ready",
     "mark_shutting_down",
+    "register_readiness_check",
+    "unregister_readiness_check",
+    "evaluate_readiness_checks",
     "get_request_id",
     "install_observability",
     "configure_structured_logging_if_enabled",
