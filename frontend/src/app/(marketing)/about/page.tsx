@@ -5,14 +5,6 @@ export const metadata = {
   description: "Why AYVID exists, who builds it, and what the product does and doesn't do.",
 };
 
-const FOUNDER_FACTS = [
-  { k: "Builds AYVID", v: "SEC filing ingestion, the calculation engine, the supply-chain graph, the FastAPI backend, the Next.js workspace and the backtester." },
-  { k: "Mercedes-Benz R&D India", v: "Software Engineer Apprentice since 2026." },
-  { k: "EXO Drones", v: "C++ and ROS 2 middleware for GPS-denied navigation in under 5 ms, a hardware-in-the-loop test suite that caught more than 40 regressions, and TensorRT INT8 YOLOv8 running at over 30 FPS on edge hardware." },
-  { k: "IEEE DataPort", v: "PySpark pipelines over more than 2 PB of research data at 99.9% uptime." },
-  { k: "Education", v: "B.E. Computer Science, BMS College of Engineering, Bengaluru (9.38 / 10)." },
-];
-
 export default function AboutPage() {
   return (
     <>
@@ -68,23 +60,9 @@ export default function AboutPage() {
             <h2 className="font-display display-2 mt-3 text-fg">Likhith Manjunatha</h2>
             <p className="mt-3 text-[14px] text-muted">Founder &amp; CTO · Bengaluru</p>
           </div>
-          <div className="md:col-span-7 md:col-start-6">
-            <p className="prose-body max-w-prose">
-              I build systems where a wrong number costs something real. Working on autonomous drones taught me to
-              isolate faults and never trust a single component under stress. That&apos;s why AYVID keeps the AI away
-              from the numbers and writes its risk watchdog as a separate C++ process.
-            </p>
-            <dl className="mt-8 divide-y divide-[hsl(var(--border))] border-y border-app">
-              {FOUNDER_FACTS.map((f) => (
-                <div key={f.k} className="grid gap-1 py-4 sm:grid-cols-[180px_1fr] sm:gap-6">
-                  <dt className="text-[14px] font-medium text-fg">{f.k}</dt>
-                  <dd className="text-[14px] leading-relaxed text-muted">{f.v}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-6 text-[14px] text-muted">
-              Hiring: a quantitative or ML research co-founder to own validation and filing extraction.{" "}
-              <a href="mailto:people@ayvid.ai" className="text-fg underline">people@ayvid.ai</a>
+          <div className="md:col-span-7 md:col-start-6 md:self-end">
+            <p className="font-display text-[22px] leading-snug tracking-[-0.01em] text-fg md:text-[26px]">
+              I&apos;m building AYVID so every number in financial research can be traced back to where it came from.
             </p>
           </div>
         </div>
