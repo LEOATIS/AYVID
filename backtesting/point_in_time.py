@@ -26,7 +26,11 @@ Everything else is derived by fixed rules declared here, before any run:
 * **Magnitude rule**: an exposed ticker's shock magnitude on day d is
   ``direction * |move of the center(s) from the last close before the
   shock date to the close of d|`` (computed in the engine from bars up
-  to d only). The center uses its own 5-day move, as before.
+  to d only). The center uses its own 5-day move, as before. Under the
+  default rules (``PIT_RULES_V2``) only the part of the center's move in
+  the shock's own direction counts, floored at zero, and graph exposures
+  stop opening trades ``entry_window_days`` after the shock; see
+  ``PitRules`` for every simulation rule and the V1 behaviour.
 * **Window rule**: the trading window is the shock date plus
   ``PIT_HORIZON_DAYS`` calendar days for every scenario, not the
   hand-picked end dates of the legacy catalogue.
@@ -42,7 +46,7 @@ hand-written lists or whose lists do not follow from the exposures.
 from __future__ import annotations
 
 import datetime as dt
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 PIT_HORIZON_DAYS = 91
@@ -56,6 +60,81 @@ RELATION_SIGN: dict[str, int] = {
     "customer": +1,  # buys from the center: a hurt center ships less
     "competitor": -1,  # rival: a hurt center loses share to it
 }
+
+
+@dataclass(frozen=True)
+class PitRules:
+    """Trading and simulation rules for a point-in-time run.
+
+    ``V1`` is the rule set behind the December 14 rerun. ``V2`` was written
+    down and committed before any V2 run (see the git history of this
+    file) and is the default. Each field can be switched alone, so
+    ``pit_rerun --ablation`` shows what every change does on its own.
+
+    * ``confirmed_center_move``: the magnitude an exposed ticker sees is
+      the center's move *in the shock's direction* since the last
+      pre-shock close, floored at zero. V1 used ``|move|``, so a center
+      that had recovered past its pre-shock price (the shock reversed)
+      still drove full-size "beneficiary" and "victim" signals.
+    * ``fill_at_next_open``: an equity order decided on day T's close is
+      filled at T+1's open, and a stop or target seen on T's close exits
+      at T+1's open. V1 filled at the same close it decided on, which is
+      not tradable.
+    * ``risk_budget``: equity size is capped so a stop-out loses at most
+      the orchestrator's ``max_risk_pct`` of Track 2 capital. V1 ignored
+      ``max_risk_pct`` and sized on conviction alone, so a 3-ATR stop on a
+      volatile name could lose several times the intended budget.
+    * ``entry_window_days``: shock-driven entries are allowed only this
+      many calendar days after the shock date (30 days, about the
+      one-month horizon over which customer-supplier news is found to
+      spread in Cohen and Frazzini, "Economic Links and Predictable
+      Returns", 2008). V1 kept entering on the shock up to 91 days later.
+    * ``short_victims``: the graph's victims can be shorted, mirroring the
+      beneficiary long. V1 was long-only, so for the 16 negative shocks
+      the graph's main call (exposed suppliers and customers fall) was
+      never traded in its own direction.
+    """
+
+    name: str
+    confirmed_center_move: bool = True
+    fill_at_next_open: bool = True
+    risk_budget: bool = True
+    entry_window_days: int | None = 30
+    short_victims: bool = True
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "confirmed_center_move": self.confirmed_center_move,
+            "fill_at_next_open": self.fill_at_next_open,
+            "risk_budget": self.risk_budget,
+            "entry_window_days": self.entry_window_days,
+            "short_victims": self.short_victims,
+        }
+
+
+PIT_RULES_V1 = PitRules(
+    name="v1",
+    confirmed_center_move=False,
+    fill_at_next_open=False,
+    risk_budget=False,
+    entry_window_days=None,
+    short_victims=False,
+)
+PIT_RULES_V2 = PitRules(name="v2")
+
+# One change at a time, from V1 to V2, in a fixed order.
+PIT_ABLATION: tuple[PitRules, ...] = (
+    PIT_RULES_V1,
+    replace(PIT_RULES_V1, name="v1+confirmed_move", confirmed_center_move=True),
+    replace(PIT_RULES_V1, name="v1+next_open_fills", fill_at_next_open=True),
+    replace(PIT_RULES_V1, name="v1+risk_budget", risk_budget=True),
+    replace(PIT_RULES_V1, name="v1+entry_window", entry_window_days=30),
+    replace(PIT_RULES_V1, name="v1+short_victims", short_victims=True),
+    replace(PIT_RULES_V2, name="v2_long_only", short_victims=False),
+    PIT_RULES_V2,
+)
+
 
 # Keys a PIT shock context may hold, and nothing else.
 _ALLOWED_KEYS = frozenset(
@@ -326,6 +405,7 @@ async def run_pit_scenario(
     edges: list[Any] | None = None,
     context: dict[str, Any] | None = None,
     initial_equity: float = 1_000_000.0,
+    rules: PitRules | None = None,
     **kwargs: Any,
 ) -> tuple[Any, dict[str, Any]]:
     """Run one scenario in point-in-time mode on the given prices.
@@ -354,21 +434,31 @@ async def run_pit_scenario(
         price_data=price_data,
         index_symbols=list(PIT_INDEX_SYMBOLS),
         point_in_time=True,
+        pit_rules=rules or PIT_RULES_V2,
         **kwargs,
     )
     result.metadata = result.metadata or {}
     result.metadata.update(
-        {"scenario": scenario_id, "mode": "point_in_time", "pit_note": spec.note}
+        {
+            "scenario": scenario_id,
+            "mode": "point_in_time",
+            "pit_note": spec.note,
+            "pit_rules": (rules or PIT_RULES_V2).to_dict(),
+        }
     )
     return result, ctx
 
 
 __all__ = [
+    "PIT_ABLATION",
     "PIT_HORIZON_DAYS",
     "PIT_INDEX_SYMBOLS",
+    "PIT_RULES_V1",
+    "PIT_RULES_V2",
     "PIT_SCENARIOS",
     "PIT_WARMUP_DAYS",
     "RELATION_SIGN",
+    "PitRules",
     "PitScenario",
     "PointInTimeGraphMissing",
     "PointInTimeViolation",

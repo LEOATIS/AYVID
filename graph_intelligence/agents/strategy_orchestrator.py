@@ -404,6 +404,10 @@ class MarketContext:
     shock_bias: str = ""  # BULLISH, BEARISH, NEUTRAL, or "" (no bias)
     is_beneficiary: bool = False
     is_victim: bool = False
+    # Whether the shock overlay lets the equity orchestrator short a graph
+    # victim (``supply_chain_victim_short``). Off unless the caller's shock
+    # context sets ``short_victims``; the live path never does.
+    allow_equity_short: bool = False
     sector: str | None = None
     country: str = "US"
     asset_class: str = "EQUITY"  # EQUITY, ETF, INDEX, FUTURE, FX, CRYPTO

@@ -25,7 +25,13 @@ exposures with the filing behind each edge, missing prices) and summary
 statistics with and without the best two scenarios. Scenario windows can
 overlap, so returns are not compounded across all of them; the
 ``non_overlapping`` block compounds only a chronological set of windows
-that do not overlap.
+that do not overlap. Each summary also carries a bootstrap 95% interval
+for the mean scenario return (fixed seed, scenarios resampled whole) and a
+per-strategy breakdown.
+
+Rules: ``--rules v2`` (default) or ``--rules v1`` (the December 14 run).
+``--ablation`` runs every ``PIT_ABLATION`` variant on the same prices and
+writes one comparison report (default ``document/backtests/pit_ablation.json``).
 """
 
 from __future__ import annotations
@@ -35,6 +41,7 @@ import asyncio
 import datetime as dt
 import json
 import math
+import random
 import statistics
 import tempfile
 from collections.abc import Callable
@@ -42,11 +49,15 @@ from pathlib import Path
 from typing import Any
 
 from backtesting.point_in_time import (
+    PIT_ABLATION,
     PIT_HORIZON_DAYS,
     PIT_INDEX_SYMBOLS,
+    PIT_RULES_V1,
+    PIT_RULES_V2,
     PIT_SCENARIOS,
     PIT_WARMUP_DAYS,
     RELATION_SIGN,
+    PitRules,
     PitScenario,
     build_pit_shock_context,
     exposures_for,
@@ -59,6 +70,10 @@ from shared.types import OHLCVBar
 log = get_logger("pit_rerun")
 
 DEFAULT_OUT = Path("document/backtests/pit_rerun.json")
+DEFAULT_ABLATION_OUT = Path("document/backtests/pit_ablation.json")
+RULE_SETS: dict[str, PitRules] = {"v1": PIT_RULES_V1, "v2": PIT_RULES_V2}
+BOOTSTRAP_RESAMPLES = 10_000
+BOOTSTRAP_SEED = 20261218
 PRICE_SOURCE = "yfinance auto_adjust=True (fallback: OpenBB yfinance splits_and_dividends)"
 
 PriceLoader = Callable[[str, dt.date, dt.date], list[OHLCVBar]]
@@ -274,6 +289,38 @@ def _scenario_row(
 # ── Summary ───────────────────────────────────────────────────────
 
 
+def bootstrap_mean_ci(
+    values: list[float],
+    *,
+    resamples: int = BOOTSTRAP_RESAMPLES,
+    seed: int = BOOTSTRAP_SEED,
+    level: float = 0.95,
+) -> list[float] | None:
+    """Percentile bootstrap interval for the mean (None below 3 values)."""
+    if len(values) < 3:
+        return None
+    rng = random.Random(seed)
+    n = len(values)
+    means = sorted(sum(rng.choice(values) for _ in range(n)) / n for _ in range(resamples))
+    lo = means[int((1 - level) / 2 * resamples)]
+    hi = means[min(int((1 + level) / 2 * resamples), resamples - 1)]
+    return [round(lo, 4), round(hi, 4)]
+
+
+def _by_strategy(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
+    for r in rows:
+        for t in r.get("trades", []):
+            s = out.setdefault(t["strategy"] or "unknown", {"n_trades": 0, "pnl_usd": 0.0, "wins": 0})
+            s["n_trades"] += 1
+            s["pnl_usd"] += t["pnl_usd"]
+            s["wins"] += 1 if t["won"] else 0
+    for s in out.values():
+        s["pnl_usd"] = round(s["pnl_usd"], 2)
+        s["win_rate_pct"] = round(s.pop("wins") / s["n_trades"] * 100, 1)
+    return dict(sorted(out.items()))
+
+
 def _stats(rows: list[dict[str, Any]]) -> dict[str, Any]:
     rets = [r["return_pct"] for r in rows]
     n_trades = sum(r["n_trades"] for r in rows)
@@ -292,6 +339,10 @@ def _stats(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "total_costs_usd": round(sum(r["costs_usd"] for r in rows), 2),
         "n_trades": n_trades,
         "trade_win_rate_pct": round(winners / n_trades * 100, 1) if n_trades else 0.0,
+        # Scenarios are resampled whole, so trades inside one scenario stay
+        # together. An interval that spans zero is no evidence of an edge.
+        "mean_return_ci95_pct": bootstrap_mean_ci(rets),
+        "by_strategy": _by_strategy(rows),
     }
 
 
@@ -346,6 +397,7 @@ async def run_pit_rerun(
     initial_equity: float = 1_000_000.0,
     scenario_ids: list[str] | None = None,
     priors_path: Path | None = None,
+    rules: PitRules = PIT_RULES_V2,
 ) -> dict[str, Any]:
     from graph_intelligence.agents.strategy_orchestrator import priors_override
 
@@ -370,6 +422,7 @@ async def run_pit_rerun(
                         price_data=prices,
                         context=ctx,
                         initial_equity=initial_equity,
+                        rules=rules,
                     )
                 except Exception as exc:
                     log.warning(f"{sid} failed: {exc}")
@@ -391,7 +444,13 @@ async def run_pit_rerun(
             "warmup_days": PIT_WARMUP_DAYS,
             "index_symbols": list(PIT_INDEX_SYMBOLS),
             "direction": "sign * relation_sign[relation]; center gets sign",
-            "magnitude": "direction * |center move since last pre-shock close|, as of each day",
+            "magnitude": (
+                "direction * max(0, sign * center move since last pre-shock close)"
+                if rules.confirmed_center_move
+                else "direction * |center move since last pre-shock close|"
+            )
+            + ", as of each day",
+            "pit_rules": rules.to_dict(),
             "simulated_tracks": "off",
             "priors": str(priors_path) if priors_path else "none",
         },
@@ -402,6 +461,72 @@ async def run_pit_rerun(
     }
 
 
+def caching_loader(loader: PriceLoader) -> PriceLoader:
+    """Fetch each (symbol, start, end) once, so every variant sees the same bars."""
+    cache: dict[tuple[str, dt.date, dt.date], list[OHLCVBar]] = {}
+
+    def load(symbol: str, start: dt.date, end: dt.date) -> list[OHLCVBar]:
+        key = (symbol, start, end)
+        if key not in cache:
+            cache[key] = loader(symbol, start, end)
+        return cache[key]
+
+    return load
+
+
+async def run_ablation(
+    *,
+    edges: list[Any] | None = None,
+    price_loader: PriceLoader = fetch_adjusted_bars,
+    initial_equity: float = 1_000_000.0,
+    scenario_ids: list[str] | None = None,
+    priors_path: Path | None = None,
+    variants: tuple[PitRules, ...] = PIT_ABLATION,
+) -> dict[str, Any]:
+    """Run every rule variant on the same prices and compare summaries."""
+    if edges is None:
+        edges = load_pit_edges()
+    loader = caching_loader(price_loader)
+    out: list[dict[str, Any]] = []
+    reports: dict[str, dict[str, Any]] = {}
+    for rules in variants:
+        rep = await run_pit_rerun(
+            edges=edges,
+            price_loader=loader,
+            initial_equity=initial_equity,
+            scenario_ids=scenario_ids,
+            priors_path=priors_path,
+            rules=rules,
+        )
+        reports[rules.name] = rep
+        s = rep["summary"]
+        out.append(
+            {
+                "variant": rules.name,
+                "rules": rules.to_dict(),
+                "n_ok": s["n_ok"],
+                "all": s["all"],
+                "without_best_two": {
+                    k: s["without_best_two"][k]
+                    for k in ("mean_return_pct", "total_pnl_usd", "mean_return_ci95_pct")
+                },
+            }
+        )
+    return {
+        "generated_at": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "mode": "point_in_time_ablation",
+        "note": (
+            "Same prices, graph and scenarios for every variant. v1 is the "
+            "December 14 rule set; v2 is the default, committed before any "
+            "v2 run. Each v1+X row switches on one V2 rule alone."
+        ),
+        "price_source": PRICE_SOURCE,
+        "initial_equity": initial_equity,
+        "variants": out,
+        "reports": reports,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
@@ -409,12 +534,38 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--only", action="append", default=None, help="scenario id (repeatable)")
     ap.add_argument("--initial-equity", type=float, default=1_000_000.0)
     ap.add_argument("--priors", type=Path, default=None, help="priors.json fitted on earlier data")
+    ap.add_argument("--rules", choices=sorted(RULE_SETS), default="v2", help="rule set (default v2)")
+    ap.add_argument(
+        "--ablation", action="store_true", help="run every PIT_ABLATION variant and compare"
+    )
     args = ap.parse_args(argv)
 
     unknown = [s for s in (args.only or []) if s not in PIT_SCENARIOS]
     if unknown:
         ap.error(f"unknown scenario id(s): {', '.join(unknown)}")
     edges = load_pit_edges(args.edges) if args.edges else load_pit_edges()
+    if args.ablation:
+        out = args.out if args.out != DEFAULT_OUT else DEFAULT_ABLATION_OUT
+        abl = asyncio.run(
+            run_ablation(
+                edges=edges,
+                price_loader=fetch_adjusted_bars,
+                initial_equity=args.initial_equity,
+                scenario_ids=args.only,
+                priors_path=args.priors,
+            )
+        )
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(abl, indent=2, default=str) + "\n")
+        for v in abl["variants"]:
+            a = v["all"]
+            print(
+                f"{v['variant']:<26} trades {a['n_trades']:>4}  "
+                f"mean {a['mean_return_pct']:+.3f}%  CI95 {a['mean_return_ci95_pct']}  "
+                f"P&L ${a['total_pnl_usd']:,.0f}"
+            )
+        print(f"Written to {out}")
+        return 0
     report = asyncio.run(
         run_pit_rerun(
             edges=edges,
@@ -422,6 +573,7 @@ def main(argv: list[str] | None = None) -> int:
             initial_equity=args.initial_equity,
             scenario_ids=args.only,
             priors_path=args.priors,
+            rules=RULE_SETS[args.rules],
         )
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)

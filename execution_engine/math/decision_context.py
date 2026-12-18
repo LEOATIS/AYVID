@@ -167,6 +167,7 @@ def build_decision_context(
     shock_bias = ""
     is_beneficiary = False
     is_victim = False
+    allow_equity_short = False
     point_in_time = bool(shock_context and shock_context.get("point_in_time"))
     if point_in_time and shock_context.get("index_bias"):
         raise ValueError(
@@ -181,6 +182,7 @@ def build_decision_context(
         victim_tickers = set(shock_context.get("victim_tickers", []))
         is_beneficiary = ticker in beneficiary_tickers
         is_victim = ticker in victim_tickers
+        allow_equity_short = bool(shock_context.get("short_victims", False))
         is_shock_ticker = ticker in shocked_tickers
         ticker_magnitudes = shock_context.get("ticker_magnitudes") or {}
         if is_shock_ticker and len(closes) >= 6:
@@ -246,6 +248,7 @@ def build_decision_context(
         shock_bias=shock_bias,
         is_beneficiary=is_beneficiary,
         is_victim=is_victim,
+        allow_equity_short=allow_equity_short,
         sector=sector,
         country=spec.get("country", country),
         asset_class=asset_class,
