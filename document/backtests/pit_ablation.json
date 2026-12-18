@@ -1,0 +1,795 @@
+{
+  "generated_at": "2026-12-18T04:38:55Z",
+  "mode": "point_in_time_ablation",
+  "note": "Same prices, graph and scenarios for every variant. v1 is the December 14 rule set; v2 is the default, committed before any v2 run. Each v1+X row switches on one V2 rule alone. Full per-trade reports: pit_rerun_v2.json (v2); the v1 rerun is pit_rerun.json (December 14).",
+  "price_source": "yfinance auto_adjust=True (fallback: OpenBB yfinance splits_and_dividends)",
+  "initial_equity": 1000000.0,
+  "variants": [
+    {
+      "variant": "v1",
+      "rules": {
+        "name": "v1",
+        "confirmed_center_move": false,
+        "fill_at_next_open": false,
+        "risk_budget": false,
+        "entry_window_days": null,
+        "short_victims": false
+      },
+      "n_ok": 20,
+      "all": {
+        "n_scenarios": 20,
+        "scenario_ids": [
+          "us_china_tariff_2018",
+          "powell_pivot_q4_2018",
+          "boeing_737max_2019",
+          "covid_crash_2020",
+          "covid_recovery_2020",
+          "suez_canal_2021",
+          "ark_meltdown_2021",
+          "china_tech_crackdown_2021",
+          "fed_hike_cycle_2022",
+          "russia_ukraine_2022",
+          "semiconductor_2022",
+          "uk_mini_budget_2022",
+          "chatgpt_ai_rally_2023",
+          "svb_collapse_2023",
+          "hamas_israel_2023",
+          "red_sea_2023",
+          "nvidia_blowout_2024",
+          "yen_carry_unwind_2024",
+          "trump_election_rally_2024",
+          "deepseek_jan_2025"
+        ],
+        "mean_return_pct": -0.0189,
+        "median_return_pct": 0.0,
+        "pct_positive": 30.0,
+        "worst_return_pct": -0.5681,
+        "best_return_pct": 0.7209,
+        "total_pnl_usd": -3781.25,
+        "total_costs_usd": 2533.62,
+        "n_trades": 100,
+        "trade_win_rate_pct": 51.0,
+        "mean_return_ci95_pct": [
+          -0.1215,
+          0.0878
+        ],
+        "by_strategy": {
+          "supply_chain_beneficiary": {
+            "n_trades": 63,
+            "pnl_usd": -6613.69,
+            "win_rate_pct": 46.0
+          },
+          "supply_chain_oversold_dip": {
+            "n_trades": 37,
+            "pnl_usd": 2832.45,
+            "win_rate_pct": 59.5
+          }
+        },
+        "non_overlapping": {
+          "included": [
+            "us_china_tariff_2018",
+            "powell_pivot_q4_2018",
+            "boeing_737max_2019",
+            "covid_crash_2020",
+            "ark_meltdown_2021",
+            "china_tech_crackdown_2021",
+            "fed_hike_cycle_2022",
+            "semiconductor_2022",
+            "chatgpt_ai_rally_2023",
+            "hamas_israel_2023",
+            "nvidia_blowout_2024",
+            "yen_carry_unwind_2024",
+            "trump_election_rally_2024"
+          ],
+          "skipped_overlapping": [
+            "covid_recovery_2020",
+            "suez_canal_2021",
+            "russia_ukraine_2022",
+            "uk_mini_budget_2022",
+            "svb_collapse_2023",
+            "red_sea_2023",
+            "deepseek_jan_2025"
+          ],
+          "compounded_return_pct": 0.1019
+        }
+      },
+      "without_best_two": {
+        "mean_return_pct": -0.0695,
+        "total_pnl_usd": -12513.81,
+        "mean_return_ci95_pct": [
+          -0.1521,
+          -0.0057
+        ]
+      }
+    },
+    {
+      "variant": "v1+confirmed_move",
+      "rules": {
+        "name": "v1+confirmed_move",
+        "confirmed_center_move": true,
+        "fill_at_next_open": false,
+        "risk_budget": false,
+        "entry_window_days": null,
+        "short_victims": false
+      },
+      "n_ok": 20,
+      "all": {
+        "n_scenarios": 20,
+        "scenario_ids": [
+          "us_china_tariff_2018",
+          "powell_pivot_q4_2018",
+          "boeing_737max_2019",
+          "covid_crash_2020",
+          "covid_recovery_2020",
+          "suez_canal_2021",
+          "ark_meltdown_2021",
+          "china_tech_crackdown_2021",
+          "fed_hike_cycle_2022",
+          "russia_ukraine_2022",
+          "semiconductor_2022",
+          "uk_mini_budget_2022",
+          "chatgpt_ai_rally_2023",
+          "svb_collapse_2023",
+          "hamas_israel_2023",
+          "red_sea_2023",
+          "nvidia_blowout_2024",
+          "yen_carry_unwind_2024",
+          "trump_election_rally_2024",
+          "deepseek_jan_2025"
+        ],
+        "mean_return_pct": -0.0481,
+        "median_return_pct": 0.0,
+        "pct_positive": 25.0,
+        "worst_return_pct": -0.5681,
+        "best_return_pct": 0.7209,
+        "total_pnl_usd": -9621.44,
+        "total_costs_usd": 2180.57,
+        "n_trades": 89,
+        "trade_win_rate_pct": 47.2,
+        "mean_return_ci95_pct": [
+          -0.1603,
+          0.0653
+        ],
+        "by_strategy": {
+          "supply_chain_beneficiary": {
+            "n_trades": 55,
+            "pnl_usd": -12571.32,
+            "win_rate_pct": 40.0
+          },
+          "supply_chain_oversold_dip": {
+            "n_trades": 34,
+            "pnl_usd": 2949.88,
+            "win_rate_pct": 58.8
+          }
+        },
+        "non_overlapping": {
+          "included": [
+            "us_china_tariff_2018",
+            "powell_pivot_q4_2018",
+            "boeing_737max_2019",
+            "covid_crash_2020",
+            "ark_meltdown_2021",
+            "china_tech_crackdown_2021",
+            "fed_hike_cycle_2022",
+            "semiconductor_2022",
+            "chatgpt_ai_rally_2023",
+            "hamas_israel_2023",
+            "nvidia_blowout_2024",
+            "yen_carry_unwind_2024",
+            "trump_election_rally_2024"
+          ],
+          "skipped_overlapping": [
+            "covid_recovery_2020",
+            "suez_canal_2021",
+            "russia_ukraine_2022",
+            "uk_mini_budget_2022",
+            "svb_collapse_2023",
+            "red_sea_2023",
+            "deepseek_jan_2025"
+          ],
+          "compounded_return_pct": -0.3306
+        }
+      },
+      "without_best_two": {
+        "mean_return_pct": -0.098,
+        "total_pnl_usd": -17631.07,
+        "mean_return_ci95_pct": [
+          -0.193,
+          -0.0198
+        ]
+      }
+    },
+    {
+      "variant": "v1+next_open_fills",
+      "rules": {
+        "name": "v1+next_open_fills",
+        "confirmed_center_move": false,
+        "fill_at_next_open": true,
+        "risk_budget": false,
+        "entry_window_days": null,
+        "short_victims": false
+      },
+      "n_ok": 20,
+      "all": {
+        "n_scenarios": 20,
+        "scenario_ids": [
+          "us_china_tariff_2018",
+          "powell_pivot_q4_2018",
+          "boeing_737max_2019",
+          "covid_crash_2020",
+          "covid_recovery_2020",
+          "suez_canal_2021",
+          "ark_meltdown_2021",
+          "china_tech_crackdown_2021",
+          "fed_hike_cycle_2022",
+          "russia_ukraine_2022",
+          "semiconductor_2022",
+          "uk_mini_budget_2022",
+          "chatgpt_ai_rally_2023",
+          "svb_collapse_2023",
+          "hamas_israel_2023",
+          "red_sea_2023",
+          "nvidia_blowout_2024",
+          "yen_carry_unwind_2024",
+          "trump_election_rally_2024",
+          "deepseek_jan_2025"
+        ],
+        "mean_return_pct": -0.0686,
+        "median_return_pct": 0.0,
+        "pct_positive": 35.0,
+        "worst_return_pct": -1.1553,
+        "best_return_pct": 0.3886,
+        "total_pnl_usd": -13725.93,
+        "total_costs_usd": 2540.21,
+        "n_trades": 99,
+        "trade_win_rate_pct": 48.5,
+        "mean_return_ci95_pct": [
+          -0.214,
+          0.037
+        ],
+        "by_strategy": {
+          "supply_chain_beneficiary": {
+            "n_trades": 62,
+            "pnl_usd": -10207.88,
+            "win_rate_pct": 46.8
+          },
+          "supply_chain_oversold_dip": {
+            "n_trades": 37,
+            "pnl_usd": -3518.04,
+            "win_rate_pct": 51.4
+          }
+        },
+        "non_overlapping": {
+          "included": [
+            "us_china_tariff_2018",
+            "powell_pivot_q4_2018",
+            "boeing_737max_2019",
+            "covid_crash_2020",
+            "ark_meltdown_2021",
+            "china_tech_crackdown_2021",
+            "fed_hike_cycle_2022",
+            "semiconductor_2022",
+            "chatgpt_ai_rally_2023",
+            "hamas_israel_2023",
+            "nvidia_blowout_2024",
+            "yen_carry_unwind_2024",
+            "trump_election_rally_2024"
+          ],
+          "skipped_overlapping": [
+            "covid_recovery_2020",
+            "suez_canal_2021",
+            "russia_ukraine_2022",
+            "uk_mini_budget_2022",
+            "svb_collapse_2023",
+            "red_sea_2023",
+            "deepseek_jan_2025"
+          ],
+          "compounded_return_pct": -0.1538
+        }
+      },
+      "without_best_two": {
+        "mean_return_pct": -0.1069,
+        "total_pnl_usd": -19237.22,
+        "mean_return_ci95_pct": [
+          -0.2554,
+          -0.0104
+        ]
+      }
+    },
+    {
+      "variant": "v1+risk_budget",
+      "rules": {
+        "name": "v1+risk_budget",
+        "confirmed_center_move": false,
+        "fill_at_next_open": false,
+        "risk_budget": true,
+        "entry_window_days": null,
+        "short_victims": false
+      },
+      "n_ok": 20,
+      "all": {
+        "n_scenarios": 20,
+        "scenario_ids": [
+          "us_china_tariff_2018",
+          "powell_pivot_q4_2018",
+          "boeing_737max_2019",
+          "covid_crash_2020",
+          "covid_recovery_2020",
+          "suez_canal_2021",
+          "ark_meltdown_2021",
+          "china_tech_crackdown_2021",
+          "fed_hike_cycle_2022",
+          "russia_ukraine_2022",
+          "semiconductor_2022",
+          "uk_mini_budget_2022",
+          "chatgpt_ai_rally_2023",
+          "svb_collapse_2023",
+          "hamas_israel_2023",
+          "red_sea_2023",
+          "nvidia_blowout_2024",
+          "yen_carry_unwind_2024",
+          "trump_election_rally_2024",
+          "deepseek_jan_2025"
+        ],
+        "mean_return_pct": -0.0189,
+        "median_return_pct": 0.0,
+        "pct_positive": 30.0,
+        "worst_return_pct": -0.5681,
+        "best_return_pct": 0.7209,
+        "total_pnl_usd": -3781.25,
+        "total_costs_usd": 2533.62,
+        "n_trades": 100,
+        "trade_win_rate_pct": 51.0,
+        "mean_return_ci95_pct": [
+          -0.1215,
+          0.0878
+        ],
+        "by_strategy": {
+          "supply_chain_beneficiary": {
+            "n_trades": 63,
+            "pnl_usd": -6613.69,
+            "win_rate_pct": 46.0
+          },
+          "supply_chain_oversold_dip": {
+            "n_trades": 37,
+            "pnl_usd": 2832.45,
+            "win_rate_pct": 59.5
+          }
+        },
+        "non_overlapping": {
+          "included": [
+            "us_china_tariff_2018",
+            "powell_pivot_q4_2018",
+            "boeing_737max_2019",
+            "covid_crash_2020",
+            "ark_meltdown_2021",
+            "china_tech_crackdown_2021",
+            "fed_hike_cycle_2022",
+            "semiconductor_2022",
+            "chatgpt_ai_rally_2023",
+            "hamas_israel_2023",
+            "nvidia_blowout_2024",
+            "yen_carry_unwind_2024",
+            "trump_election_rally_2024"
+          ],
+          "skipped_overlapping": [
+            "covid_recovery_2020",
+            "suez_canal_2021",
+            "russia_ukraine_2022",
+            "uk_mini_budget_2022",
+            "svb_collapse_2023",
+            "red_sea_2023",
+            "deepseek_jan_2025"
+          ],
+          "compounded_return_pct": 0.1019
+        }
+      },
+      "without_best_two": {
+        "mean_return_pct": -0.0695,
+        "total_pnl_usd": -12513.81,
+        "mean_return_ci95_pct": [
+          -0.1521,
+          -0.0057
+        ]
+      }
+    },
+    {
+      "variant": "v1+entry_window",
+      "rules": {
+        "name": "v1+entry_window",
+        "confirmed_center_move": false,
+        "fill_at_next_open": false,
+        "risk_budget": false,
+        "entry_window_days": 30,
+        "short_victims": false
+      },
+      "n_ok": 20,
+      "all": {
+        "n_scenarios": 20,
+        "scenario_ids": [
+          "us_china_tariff_2018",
+          "powell_pivot_q4_2018",
+          "boeing_737max_2019",
+          "covid_crash_2020",
+          "covid_recovery_2020",
+          "suez_canal_2021",
+          "ark_meltdown_2021",
+          "china_tech_crackdown_2021",
+          "fed_hike_cycle_2022",
+          "russia_ukraine_2022",
+          "semiconductor_2022",
+          "uk_mini_budget_2022",
+          "chatgpt_ai_rally_2023",
+          "svb_collapse_2023",
+          "hamas_israel_2023",
+          "red_sea_2023",
+          "nvidia_blowout_2024",
+          "yen_carry_unwind_2024",
+          "trump_election_rally_2024",
+          "deepseek_jan_2025"
+        ],
+        "mean_return_pct": -0.0188,
+        "median_return_pct": 0.0,
+        "pct_positive": 20.0,
+        "worst_return_pct": -0.301,
+        "best_return_pct": 0.1813,
+        "total_pnl_usd": -3760.47,
+        "total_costs_usd": 856.17,
+        "n_trades": 30,
+        "trade_win_rate_pct": 50.0,
+        "mean_return_ci95_pct": [
+          -0.0667,
+          0.0257
+        ],
+        "by_strategy": {
+          "supply_chain_beneficiary": {
+            "n_trades": 19,
+            "pnl_usd": -5144.29,
+            "win_rate_pct": 42.1
+          },
+          "supply_chain_oversold_dip": {
+            "n_trades": 11,
+            "pnl_usd": 1383.83,
+            "win_rate_pct": 63.6
+          }
+        },
+        "non_overlapping": {
+          "included": [
+            "us_china_tariff_2018",
+            "powell_pivot_q4_2018",
+            "boeing_737max_2019",
+            "covid_crash_2020",
+            "ark_meltdown_2021",
+            "china_tech_crackdown_2021",
+            "fed_hike_cycle_2022",
+            "semiconductor_2022",
+            "chatgpt_ai_rally_2023",
+            "hamas_israel_2023",
+            "nvidia_blowout_2024",
+            "yen_carry_unwind_2024",
+            "trump_election_rally_2024"
+          ],
+          "skipped_overlapping": [
+            "covid_recovery_2020",
+            "suez_canal_2021",
+            "russia_ukraine_2022",
+            "uk_mini_budget_2022",
+            "svb_collapse_2023",
+            "red_sea_2023",
+            "deepseek_jan_2025"
+          ],
+          "compounded_return_pct": -0.3075
+        }
+      },
+      "without_best_two": {
+        "mean_return_pct": -0.0394,
+        "total_pnl_usd": -7096.77,
+        "mean_return_ci95_pct": [
+          -0.0833,
+          -0.0021
+        ]
+      }
+    },
+    {
+      "variant": "v1+short_victims",
+      "rules": {
+        "name": "v1+short_victims",
+        "confirmed_center_move": false,
+        "fill_at_next_open": false,
+        "risk_budget": false,
+        "entry_window_days": null,
+        "short_victims": true
+      },
+      "n_ok": 20,
+      "all": {
+        "n_scenarios": 20,
+        "scenario_ids": [
+          "us_china_tariff_2018",
+          "powell_pivot_q4_2018",
+          "boeing_737max_2019",
+          "covid_crash_2020",
+          "covid_recovery_2020",
+          "suez_canal_2021",
+          "ark_meltdown_2021",
+          "china_tech_crackdown_2021",
+          "fed_hike_cycle_2022",
+          "russia_ukraine_2022",
+          "semiconductor_2022",
+          "uk_mini_budget_2022",
+          "chatgpt_ai_rally_2023",
+          "svb_collapse_2023",
+          "hamas_israel_2023",
+          "red_sea_2023",
+          "nvidia_blowout_2024",
+          "yen_carry_unwind_2024",
+          "trump_election_rally_2024",
+          "deepseek_jan_2025"
+        ],
+        "mean_return_pct": -0.0246,
+        "median_return_pct": 0.0,
+        "pct_positive": 25.0,
+        "worst_return_pct": -0.3878,
+        "best_return_pct": 0.6548,
+        "total_pnl_usd": -4915.06,
+        "total_costs_usd": 4479.0,
+        "n_trades": 164,
+        "trade_win_rate_pct": 50.0,
+        "mean_return_ci95_pct": [
+          -0.1183,
+          0.0828
+        ],
+        "by_strategy": {
+          "supply_chain_beneficiary": {
+            "n_trades": 63,
+            "pnl_usd": -6716.95,
+            "win_rate_pct": 46.0
+          },
+          "supply_chain_oversold_dip": {
+            "n_trades": 24,
+            "pnl_usd": -4736.01,
+            "win_rate_pct": 50.0
+          },
+          "supply_chain_victim_short": {
+            "n_trades": 77,
+            "pnl_usd": 6537.86,
+            "win_rate_pct": 53.2
+          }
+        },
+        "non_overlapping": {
+          "included": [
+            "us_china_tariff_2018",
+            "powell_pivot_q4_2018",
+            "boeing_737max_2019",
+            "covid_crash_2020",
+            "ark_meltdown_2021",
+            "china_tech_crackdown_2021",
+            "fed_hike_cycle_2022",
+            "semiconductor_2022",
+            "chatgpt_ai_rally_2023",
+            "hamas_israel_2023",
+            "nvidia_blowout_2024",
+            "yen_carry_unwind_2024",
+            "trump_election_rally_2024"
+          ],
+          "skipped_overlapping": [
+            "covid_recovery_2020",
+            "suez_canal_2021",
+            "russia_ukraine_2022",
+            "uk_mini_budget_2022",
+            "svb_collapse_2023",
+            "red_sea_2023",
+            "deepseek_jan_2025"
+          ],
+          "compounded_return_pct": -1.0246
+        }
+      },
+      "without_best_two": {
+        "mean_return_pct": -0.0775,
+        "total_pnl_usd": -13948.52,
+        "mean_return_ci95_pct": [
+          -0.1485,
+          -0.0064
+        ]
+      }
+    },
+    {
+      "variant": "v2_long_only",
+      "rules": {
+        "name": "v2_long_only",
+        "confirmed_center_move": true,
+        "fill_at_next_open": true,
+        "risk_budget": true,
+        "entry_window_days": 30,
+        "short_victims": false
+      },
+      "n_ok": 20,
+      "all": {
+        "n_scenarios": 20,
+        "scenario_ids": [
+          "us_china_tariff_2018",
+          "powell_pivot_q4_2018",
+          "boeing_737max_2019",
+          "covid_crash_2020",
+          "covid_recovery_2020",
+          "suez_canal_2021",
+          "ark_meltdown_2021",
+          "china_tech_crackdown_2021",
+          "fed_hike_cycle_2022",
+          "russia_ukraine_2022",
+          "semiconductor_2022",
+          "uk_mini_budget_2022",
+          "chatgpt_ai_rally_2023",
+          "svb_collapse_2023",
+          "hamas_israel_2023",
+          "red_sea_2023",
+          "nvidia_blowout_2024",
+          "yen_carry_unwind_2024",
+          "trump_election_rally_2024",
+          "deepseek_jan_2025"
+        ],
+        "mean_return_pct": -0.0321,
+        "median_return_pct": 0.0,
+        "pct_positive": 20.0,
+        "worst_return_pct": -0.6738,
+        "best_return_pct": 0.2552,
+        "total_pnl_usd": -6411.64,
+        "total_costs_usd": 758.36,
+        "n_trades": 28,
+        "trade_win_rate_pct": 42.9,
+        "mean_return_ci95_pct": [
+          -0.1173,
+          0.0307
+        ],
+        "by_strategy": {
+          "supply_chain_beneficiary": {
+            "n_trades": 17,
+            "pnl_usd": -5330.78,
+            "win_rate_pct": 35.3
+          },
+          "supply_chain_oversold_dip": {
+            "n_trades": 11,
+            "pnl_usd": -1080.84,
+            "win_rate_pct": 54.5
+          }
+        },
+        "non_overlapping": {
+          "included": [
+            "us_china_tariff_2018",
+            "powell_pivot_q4_2018",
+            "boeing_737max_2019",
+            "covid_crash_2020",
+            "ark_meltdown_2021",
+            "china_tech_crackdown_2021",
+            "fed_hike_cycle_2022",
+            "semiconductor_2022",
+            "chatgpt_ai_rally_2023",
+            "hamas_israel_2023",
+            "nvidia_blowout_2024",
+            "yen_carry_unwind_2024",
+            "trump_election_rally_2024"
+          ],
+          "skipped_overlapping": [
+            "covid_recovery_2020",
+            "suez_canal_2021",
+            "russia_ukraine_2022",
+            "uk_mini_budget_2022",
+            "svb_collapse_2023",
+            "red_sea_2023",
+            "deepseek_jan_2025"
+          ],
+          "compounded_return_pct": 0.0045
+        }
+      },
+      "without_best_two": {
+        "mean_return_pct": -0.0571,
+        "total_pnl_usd": -10281.7,
+        "mean_return_ci95_pct": [
+          -0.1412,
+          -0.0017
+        ]
+      }
+    },
+    {
+      "variant": "v2",
+      "rules": {
+        "name": "v2",
+        "confirmed_center_move": true,
+        "fill_at_next_open": true,
+        "risk_budget": true,
+        "entry_window_days": 30,
+        "short_victims": true
+      },
+      "n_ok": 20,
+      "all": {
+        "n_scenarios": 20,
+        "scenario_ids": [
+          "us_china_tariff_2018",
+          "powell_pivot_q4_2018",
+          "boeing_737max_2019",
+          "covid_crash_2020",
+          "covid_recovery_2020",
+          "suez_canal_2021",
+          "ark_meltdown_2021",
+          "china_tech_crackdown_2021",
+          "fed_hike_cycle_2022",
+          "russia_ukraine_2022",
+          "semiconductor_2022",
+          "uk_mini_budget_2022",
+          "chatgpt_ai_rally_2023",
+          "svb_collapse_2023",
+          "hamas_israel_2023",
+          "red_sea_2023",
+          "nvidia_blowout_2024",
+          "yen_carry_unwind_2024",
+          "trump_election_rally_2024",
+          "deepseek_jan_2025"
+        ],
+        "mean_return_pct": 0.0278,
+        "median_return_pct": 0.0,
+        "pct_positive": 35.0,
+        "worst_return_pct": -0.182,
+        "best_return_pct": 0.2552,
+        "total_pnl_usd": 5557.44,
+        "total_costs_usd": 1486.63,
+        "n_trades": 53,
+        "trade_win_rate_pct": 50.9,
+        "mean_return_ci95_pct": [
+          -0.0215,
+          0.0789
+        ],
+        "by_strategy": {
+          "supply_chain_beneficiary": {
+            "n_trades": 17,
+            "pnl_usd": -3596.99,
+            "win_rate_pct": 35.3
+          },
+          "supply_chain_oversold_dip": {
+            "n_trades": 7,
+            "pnl_usd": -2203.88,
+            "win_rate_pct": 42.9
+          },
+          "supply_chain_victim_short": {
+            "n_trades": 29,
+            "pnl_usd": 11358.29,
+            "win_rate_pct": 62.1
+          }
+        },
+        "non_overlapping": {
+          "included": [
+            "us_china_tariff_2018",
+            "powell_pivot_q4_2018",
+            "boeing_737max_2019",
+            "covid_crash_2020",
+            "ark_meltdown_2021",
+            "china_tech_crackdown_2021",
+            "fed_hike_cycle_2022",
+            "semiconductor_2022",
+            "chatgpt_ai_rally_2023",
+            "hamas_israel_2023",
+            "nvidia_blowout_2024",
+            "yen_carry_unwind_2024",
+            "trump_election_rally_2024"
+          ],
+          "skipped_overlapping": [
+            "covid_recovery_2020",
+            "suez_canal_2021",
+            "russia_ukraine_2022",
+            "uk_mini_budget_2022",
+            "svb_collapse_2023",
+            "red_sea_2023",
+            "deepseek_jan_2025"
+          ],
+          "compounded_return_pct": 0.8804
+        }
+      },
+      "without_best_two": {
+        "mean_return_pct": 0.0045,
+        "total_pnl_usd": 806.73,
+        "mean_return_ci95_pct": [
+          -0.0382,
+          0.0471
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,2089 @@
+{
+  "generated_at": "2026-12-18T04:39:20Z",
+  "benchmark": "^GSPC",
+  "horizons_sessions": [
+    0,
+    5,
+    21,
+    63
+  ],
+  "price_source": "yfinance auto_adjust=True (fallback: OpenBB yfinance splits_and_dividends)",
+  "method": "Signed abnormal return vs the benchmark: direction * (name return - benchmark return). reaction runs from the last pre-shock close, drift from the day-0 close. Bootstrap resamples scenarios; sign-flip p uses 10000 flips. Seed 20261218.",
+  "scenarios_without_graph_exposures": [
+    "us_china_tariff_2018",
+    "powell_pivot_q4_2018",
+    "covid_crash_2020",
+    "covid_recovery_2020",
+    "suez_canal_2021",
+    "ark_meltdown_2021",
+    "china_tech_crackdown_2021",
+    "fed_hike_cycle_2022",
+    "russia_ukraine_2022",
+    "uk_mini_budget_2022",
+    "svb_collapse_2023",
+    "hamas_israel_2023",
+    "yen_carry_unwind_2024",
+    "trump_election_rally_2024"
+  ],
+  "missing_prices": {
+    "boeing_737max_2019": [
+      "ERJ"
+    ],
+    "china_tech_crackdown_2021": [
+      "DIDI"
+    ],
+    "russia_ukraine_2022": [
+      "RSX"
+    ],
+    "svb_collapse_2023": [
+      "SIVB"
+    ]
+  },
+  "stats": {
+    "graph": {
+      "reaction": {
+        "0": {
+          "n_names": 92,
+          "n_scenarios": 6,
+          "mean_signed_abnormal_pct": 0.898,
+          "median_signed_abnormal_pct": 0.266,
+          "hit_rate_pct": 51.1,
+          "t_stat": 1.42,
+          "cluster_bootstrap_ci95_pct": [
+            -0.149,
+            2.059
+          ],
+          "sign_flip_p_one_sided": 0.0795
+        },
+        "5": {
+          "n_names": 92,
+          "n_scenarios": 6,
+          "mean_signed_abnormal_pct": 1.099,
+          "median_signed_abnormal_pct": 0.629,
+          "hit_rate_pct": 54.3,
+          "t_stat": 1.5,
+          "cluster_bootstrap_ci95_pct": [
+            0.085,
+            3.151
+          ],
+          "sign_flip_p_one_sided": 0.0717
+        },
+        "21": {
+          "n_names": 92,
+          "n_scenarios": 6,
+          "mean_signed_abnormal_pct": 2.026,
+          "median_signed_abnormal_pct": 1.624,
+          "hit_rate_pct": 57.6,
+          "t_stat": 1.4,
+          "cluster_bootstrap_ci95_pct": [
+            -0.991,
+            6.307
+          ],
+          "sign_flip_p_one_sided": 0.0865
+        },
+        "63": {
+          "n_names": 90,
+          "n_scenarios": 6,
+          "mean_signed_abnormal_pct": 3.015,
+          "median_signed_abnormal_pct": 2.106,
+          "hit_rate_pct": 60.0,
+          "t_stat": 1.4,
+          "cluster_bootstrap_ci95_pct": [
+            0.641,
+            6.033
+          ],
+          "sign_flip_p_one_sided": 0.0866
+        }
+      },
+      "drift": {
+        "5": {
+          "n_names": 92,
+          "n_scenarios": 6,
+          "mean_signed_abnormal_pct": 0.24,
+          "median_signed_abnormal_pct": -0.259,
+          "hit_rate_pct": 46.7,
+          "t_stat": 0.53,
+          "cluster_bootstrap_ci95_pct": [
+            -0.241,
+            1.307
+          ],
+          "sign_flip_p_one_sided": 0.3095
+        },
+        "21": {
+          "n_names": 92,
+          "n_scenarios": 6,
+          "mean_signed_abnormal_pct": 0.856,
+          "median_signed_abnormal_pct": 1.254,
+          "hit_rate_pct": 58.7,
+          "t_stat": 0.62,
+          "cluster_bootstrap_ci95_pct": [
+            -2.558,
+            4.448
+          ],
+          "sign_flip_p_one_sided": 0.2778
+        },
+        "63": {
+          "n_names": 90,
+          "n_scenarios": 6,
+          "mean_signed_abnormal_pct": 2.169,
+          "median_signed_abnormal_pct": 1.602,
+          "hit_rate_pct": 55.6,
+          "t_stat": 1.07,
+          "cluster_bootstrap_ci95_pct": [
+            -0.497,
+            4.951
+          ],
+          "sign_flip_p_one_sided": 0.151
+        }
+      }
+    },
+    "center": {
+      "reaction": {
+        "0": {
+          "n_names": 17,
+          "n_scenarios": 17,
+          "mean_signed_abnormal_pct": 3.393,
+          "median_signed_abnormal_pct": 3.264,
+          "hit_rate_pct": 76.5,
+          "t_stat": 2.47,
+          "cluster_bootstrap_ci95_pct": [
+            0.891,
+            6.039
+          ],
+          "sign_flip_p_one_sided": 0.0109
+        },
+        "5": {
+          "n_names": 17,
+          "n_scenarios": 17,
+          "mean_signed_abnormal_pct": 3.8,
+          "median_signed_abnormal_pct": 1.348,
+          "hit_rate_pct": 70.6,
+          "t_stat": 1.94,
+          "cluster_bootstrap_ci95_pct": [
+            0.026,
+            7.428
+          ],
+          "sign_flip_p_one_sided": 0.0333
+        },
+        "21": {
+          "n_names": 17,
+          "n_scenarios": 17,
+          "mean_signed_abnormal_pct": 1.032,
+          "median_signed_abnormal_pct": 2.777,
+          "hit_rate_pct": 64.7,
+          "t_stat": 0.21,
+          "cluster_bootstrap_ci95_pct": [
+            -9.097,
+            9.254
+          ],
+          "sign_flip_p_one_sided": 0.4288
+        },
+        "63": {
+          "n_names": 17,
+          "n_scenarios": 17,
+          "mean_signed_abnormal_pct": -5.058,
+          "median_signed_abnormal_pct": 4.272,
+          "hit_rate_pct": 70.6,
+          "t_stat": -0.34,
+          "cluster_bootstrap_ci95_pct": [
+            -37.055,
+            13.977
+          ],
+          "sign_flip_p_one_sided": 0.5063
+        }
+      },
+      "drift": {
+        "5": {
+          "n_names": 17,
+          "n_scenarios": 17,
+          "mean_signed_abnormal_pct": 0.48,
+          "median_signed_abnormal_pct": -0.039,
+          "hit_rate_pct": 47.1,
+          "t_stat": 0.47,
+          "cluster_bootstrap_ci95_pct": [
+            -1.482,
+            2.407
+          ],
+          "sign_flip_p_one_sided": 0.3251
+        },
+        "21": {
+          "n_names": 17,
+          "n_scenarios": 17,
+          "mean_signed_abnormal_pct": -2.878,
+          "median_signed_abnormal_pct": 0.071,
+          "hit_rate_pct": 58.8,
+          "t_stat": -0.6,
+          "cluster_bootstrap_ci95_pct": [
+            -13.293,
+            4.506
+          ],
+          "sign_flip_p_one_sided": 0.629
+        },
+        "63": {
+          "n_names": 17,
+          "n_scenarios": 17,
+          "mean_signed_abnormal_pct": -9.759,
+          "median_signed_abnormal_pct": 0.584,
+          "hit_rate_pct": 64.7,
+          "t_stat": -0.6,
+          "cluster_bootstrap_ci95_pct": [
+            -43.91,
+            10.357
+          ],
+          "sign_flip_p_one_sided": 0.5172
+        }
+      }
+    }
+  },
+  "names": [
+    {
+      "scenario_id": "us_china_tariff_2018",
+      "ticker": "FXI",
+      "role": "center",
+      "direction": -1,
+      "reaction": {
+        "0": 0.451,
+        "5": 3.86,
+        "21": 9.829,
+        "63": 15.648
+      },
+      "drift": {
+        "5": 3.433,
+        "21": 9.426,
+        "63": 15.262
+      }
+    },
+    {
+      "scenario_id": "powell_pivot_q4_2018",
+      "ticker": "SPY",
+      "role": "center",
+      "direction": -1,
+      "reaction": {
+        "0": 0.016,
+        "5": -0.164,
+        "21": -0.071,
+        "63": -0.462
+      },
+      "drift": {
+        "5": -0.179,
+        "21": -0.086,
+        "63": -0.476
+      }
+    },
+    {
+      "scenario_id": "boeing_737max_2019",
+      "ticker": "AAL",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 1.028,
+        "5": 4.937,
+        "21": 0.539,
+        "63": 8.563
+      },
+      "drift": {
+        "5": 3.874,
+        "21": -0.522,
+        "63": 7.464
+      }
+    },
+    {
+      "scenario_id": "boeing_737max_2019",
+      "ticker": "AIR.PA",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -0.175,
+        "5": 2.534,
+        "21": 1.333,
+        "63": 7.014
+      },
+      "drift": {
+        "5": 2.678,
+        "21": 1.495,
+        "63": 7.104
+      }
+    },
+    {
+      "scenario_id": "boeing_737max_2019",
+      "ticker": "BA",
+      "role": "center",
+      "direction": -1,
+      "reaction": {
+        "0": 6.799,
+        "5": 15.171,
+        "21": 17.588,
+        "63": 21.024
+      },
+      "drift": {
+        "5": 8.716,
+        "21": 11.152,
+        "63": 14.76
+      }
+    },
+    {
+      "scenario_id": "boeing_737max_2019",
+      "ticker": "GD",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": 0.562,
+        "5": 0.052,
+        "21": -3.102,
+        "63": -0.241
+      },
+      "drift": {
+        "5": -0.509,
+        "21": -3.61,
+        "63": -0.807
+      }
+    },
+    {
+      "scenario_id": "boeing_737max_2019",
+      "ticker": "LMT",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -0.32,
+        "5": -4.376,
+        "21": -4.351,
+        "63": 12.349
+      },
+      "drift": {
+        "5": -4.004,
+        "21": -3.975,
+        "63": 12.538
+      }
+    },
+    {
+      "scenario_id": "boeing_737max_2019",
+      "ticker": "LUV",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 1.776,
+        "5": 4.609,
+        "21": 4.694,
+        "63": 7.709
+      },
+      "drift": {
+        "5": 2.81,
+        "21": 2.867,
+        "63": 5.886
+      }
+    },
+    {
+      "scenario_id": "boeing_737max_2019",
+      "ticker": "NOC",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -0.285,
+        "5": -3.664,
+        "21": -5.829,
+        "63": 8.055
+      },
+      "drift": {
+        "5": -3.334,
+        "21": -5.469,
+        "63": 8.254
+      }
+    },
+    {
+      "scenario_id": "boeing_737max_2019",
+      "ticker": "RTX",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": -0.138,
+        "5": 0.954,
+        "21": -1.71,
+        "63": 1.451
+      },
+      "drift": {
+        "5": 1.077,
+        "21": -1.542,
+        "63": 1.569
+      }
+    },
+    {
+      "scenario_id": "covid_crash_2020",
+      "ticker": "SPY",
+      "role": "center",
+      "direction": -1,
+      "reaction": {
+        "0": -0.035,
+        "5": -0.102,
+        "21": -0.019,
+        "63": -0.568
+      },
+      "drift": {
+        "5": -0.071,
+        "21": 0.008,
+        "63": -0.554
+      }
+    },
+    {
+      "scenario_id": "covid_recovery_2020",
+      "ticker": "SPY",
+      "role": "center",
+      "direction": 1,
+      "reaction": {
+        "0": 0.373,
+        "5": 0.399,
+        "21": 0.535,
+        "63": 1.088
+      },
+      "drift": {
+        "5": -0.039,
+        "21": 0.071,
+        "63": 0.584
+      }
+    },
+    {
+      "scenario_id": "suez_canal_2021",
+      "ticker": "2603.TW",
+      "role": "center",
+      "direction": -1,
+      "reaction": {
+        "0": 5.998,
+        "5": 4.927,
+        "21": -61.234,
+        "63": -240.333
+      },
+      "drift": {
+        "5": -1.228,
+        "21": -72.563,
+        "63": -264.803
+      }
+    },
+    {
+      "scenario_id": "ark_meltdown_2021",
+      "ticker": "ARKK",
+      "role": "center",
+      "direction": -1,
+      "reaction": {
+        "0": 3.921,
+        "5": 10.381,
+        "21": 18.855,
+        "63": 26.333
+      },
+      "drift": {
+        "5": 6.966,
+        "21": 15.791,
+        "63": 23.535
+      }
+    },
+    {
+      "scenario_id": "fed_hike_cycle_2022",
+      "ticker": "QQQ",
+      "role": "center",
+      "direction": -1,
+      "reaction": {
+        "0": 1.133,
+        "5": 0.899,
+        "21": 3.588,
+        "63": 4.272
+      },
+      "drift": {
+        "5": -0.248,
+        "21": 2.583,
+        "63": 3.293
+      }
+    },
+    {
+      "scenario_id": "semiconductor_2022",
+      "ticker": "000660.KS",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -4.902,
+        "5": 1.164,
+        "21": -2.1,
+        "63": -5.07
+      },
+      "drift": {
+        "5": 6.407,
+        "21": 3.304,
+        "63": -0.221
+      }
+    },
+    {
+      "scenario_id": "semiconductor_2022",
+      "ticker": "005930.KS",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -2.459,
+        "5": -0.029,
+        "21": -1.26,
+        "63": -2.639
+      },
+      "drift": {
+        "5": 2.513,
+        "21": 1.407,
+        "63": -0.205
+      }
+    },
+    {
+      "scenario_id": "semiconductor_2022",
+      "ticker": "2317.TW",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -3.808,
+        "5": -4.606,
+        "21": -3.645,
+        "63": 1.751
+      },
+      "drift": {
+        "5": -0.745,
+        "21": 0.468,
+        "63": 5.527
+      }
+    },
+    {
+      "scenario_id": "semiconductor_2022",
+      "ticker": "2382.TW",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -1.682,
+        "5": -7.523,
+        "21": -2.245,
+        "63": 10.115
+      },
+      "drift": {
+        "5": -5.845,
+        "21": -0.437,
+        "63": 11.79
+      }
+    },
+    {
+      "scenario_id": "semiconductor_2022",
+      "ticker": "3231.TW",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -2.366,
+        "5": -4.697,
+        "21": -1.291,
+        "63": 15.633
+      },
+      "drift": {
+        "5": -2.315,
+        "21": 1.274,
+        "63": 18.123
+      }
+    },
+    {
+      "scenario_id": "semiconductor_2022",
+      "ticker": "6857.T",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -3.81,
+        "5": -2.736,
+        "21": 2.941,
+        "63": -0.739
+      },
+      "drift": {
+        "5": 1.18,
+        "21": 7.214,
+        "63": 3.123
+      }
+    },
+    {
+      "scenario_id": "semiconductor_2022",
+      "ticker": "DELL",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 8.565,
+        "5": 9.896,
+        "21": 11.556,
+        "63": 20.205
+      },
+      "drift": {
+        "5": 1.369,
+        "21": 2.591,
+        "63": 13.165
+      }
+    },
+    {
+      "scenario_id": "semiconductor_2022",
+      "ticker": "FLEX",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -2.576,
+        "5": -2.723,
+        "21": 6.572,
+        "63": 20.412
+      },
+      "drift": {
+        "5": -0.129,
+        "21": 9.471,
+        "63": 23.179
+      }
+    },
+    {
+      "scenario_id": "semiconductor_2022",
+      "ticker": "HPQ",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 3.831,
+        "5": 6.034,
+        "21": 8.201,
+        "63": 18.028
+      },
+      "drift": {
+        "5": 2.235,
+        "21": 4.22,
+        "63": 14.849
+      }
+    },
+    {
+      "scenario_id": "semiconductor_2022",
+      "ticker": "INTC",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 3.916,
+        "5": 2.385,
+        "21": 11.821,
+        "63": 25.142
+      },
+      "drift": {
+        "5": -1.606,
+        "21": 7.858,
+        "63": 22.104
+      }
+    },
+    {
+      "scenario_id": "semiconductor_2022",
+      "ticker": "JBL",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -1.29,
+        "5": -0.848,
+        "21": 7.25,
+        "63": 18.116
+      },
+      "drift": {
+        "5": 0.453,
+        "21": 8.65,
+        "63": 19.37
+      }
+    },
+    {
+      "scenario_id": "semiconductor_2022",
+      "ticker": "MU",
+      "role": "center",
+      "direction": -1,
+      "reaction": {
+        "0": 4.004,
+        "5": -2.957,
+        "21": -5.149,
+        "63": 3.916
+      },
+      "drift": {
+        "5": -7.204,
+        "21": -9.718,
+        "63": 0.168
+      }
+    },
+    {
+      "scenario_id": "semiconductor_2022",
+      "ticker": "NVDA",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 5.251,
+        "5": 1.87,
+        "21": -14.132,
+        "63": 14.621
+      },
+      "drift": {
+        "5": -3.57,
+        "21": -20.613,
+        "63": 10.124
+      }
+    },
+    {
+      "scenario_id": "semiconductor_2022",
+      "ticker": "SMCI",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 4.079,
+        "5": 1.799,
+        "21": -31.103,
+        "63": -41.758
+      },
+      "drift": {
+        "5": -2.383,
+        "21": -36.572,
+        "63": -47.002
+      }
+    },
+    {
+      "scenario_id": "semiconductor_2022",
+      "ticker": "TSM",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -6.866,
+        "5": -5.053,
+        "21": -2.819,
+        "63": -10.383
+      },
+      "drift": {
+        "5": 1.98,
+        "21": 4.803,
+        "63": -4.191
+      }
+    },
+    {
+      "scenario_id": "semiconductor_2022",
+      "ticker": "WDC",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -4.201,
+        "5": -1.846,
+        "21": 0.041,
+        "63": -22.115
+      },
+      "drift": {
+        "5": 2.464,
+        "21": 4.681,
+        "63": -18.768
+      }
+    },
+    {
+      "scenario_id": "uk_mini_budget_2022",
+      "ticker": "EWU",
+      "role": "center",
+      "direction": -1,
+      "reaction": {
+        "0": 3.648,
+        "5": 0.929,
+        "21": 2.777,
+        "63": -10.339
+      },
+      "drift": {
+        "5": -2.761,
+        "21": -1.029,
+        "63": -14.916
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "0700.HK",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": -1.618,
+        "5": 7.46,
+        "21": 10.757,
+        "63": 17.054
+      },
+      "drift": {
+        "5": 8.789,
+        "21": 11.884,
+        "63": 18.025
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "7974.T",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 0.734,
+        "5": -0.46,
+        "21": 2.401,
+        "63": 0.201
+      },
+      "drift": {
+        "5": -1.189,
+        "21": 1.663,
+        "63": -0.553
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "AAPL",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": -1.162,
+        "5": -2.584,
+        "21": -7.708,
+        "63": -15.961
+      },
+      "drift": {
+        "5": -1.39,
+        "21": -6.404,
+        "63": -14.426
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "ADBE",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": -1.225,
+        "5": -0.839,
+        "21": 2.614,
+        "63": -1.742
+      },
+      "drift": {
+        "5": 0.377,
+        "21": 3.74,
+        "63": -0.47
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "AMD",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": 8.031,
+        "5": 2.26,
+        "21": 8.869,
+        "63": 20.836
+      },
+      "drift": {
+        "5": -5.28,
+        "21": 0.82,
+        "63": 11.509
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "AMZN",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 0.911,
+        "5": -2.257,
+        "21": 1.965,
+        "63": -5.074
+      },
+      "drift": {
+        "5": -3.158,
+        "21": 1.059,
+        "63": -5.995
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "AVGO",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": -0.713,
+        "5": -0.733,
+        "21": -0.48,
+        "63": -7.832
+      },
+      "drift": {
+        "5": -0.02,
+        "21": 0.223,
+        "63": -6.966
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "CRM",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": -1.866,
+        "5": -7.789,
+        "21": -7.542,
+        "63": -24.734
+      },
+      "drift": {
+        "5": -5.748,
+        "21": -5.521,
+        "63": -22.137
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "GFS",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": -2.727,
+        "5": -0.741,
+        "21": -11.529,
+        "63": -3.886
+      },
+      "drift": {
+        "5": 1.91,
+        "21": -8.489,
+        "63": -1.039
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "GOOGL",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": -0.618,
+        "5": 2.239,
+        "21": 6.963,
+        "63": -3.972
+      },
+      "drift": {
+        "5": 2.805,
+        "21": 7.442,
+        "63": -3.277
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "HPE",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": -0.191,
+        "5": 0.761,
+        "21": 1.718,
+        "63": 13.451
+      },
+      "drift": {
+        "5": 0.939,
+        "21": 1.882,
+        "63": 13.462
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "HPQ",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": 1.284,
+        "5": 2.124,
+        "21": 3.728,
+        "63": 2.431
+      },
+      "drift": {
+        "5": 0.82,
+        "21": 2.394,
+        "63": 1.083
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "IBM",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 0.721,
+        "5": 5.315,
+        "21": 6.57,
+        "63": 14.238
+      },
+      "drift": {
+        "5": 4.574,
+        "21": 5.827,
+        "63": 13.433
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "INTC",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": -2.405,
+        "5": 5.483,
+        "21": 12.236,
+        "63": 1.396
+      },
+      "drift": {
+        "5": 7.614,
+        "21": 14.117,
+        "63": 3.738
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "META",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": -1.61,
+        "5": -4.381,
+        "21": -22.317,
+        "63": -48.541
+      },
+      "drift": {
+        "5": -2.696,
+        "21": -20.154,
+        "63": -45.607
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "MSFT",
+      "role": "center",
+      "direction": 1,
+      "reaction": {
+        "0": -0.206,
+        "5": -0.1,
+        "21": 4.498,
+        "63": 13.451
+      },
+      "drift": {
+        "5": 0.104,
+        "21": 4.656,
+        "63": 13.53
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "NFLX",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": -3.168,
+        "5": -1.961,
+        "21": 2.689,
+        "63": 8.075
+      },
+      "drift": {
+        "5": 1.155,
+        "21": 5.591,
+        "63": 10.862
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "ORCL",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": -0.783,
+        "5": 1.022,
+        "21": 1.53,
+        "63": -5.706
+      },
+      "drift": {
+        "5": 1.77,
+        "21": 2.263,
+        "63": -4.805
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "SAP",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 1.538,
+        "5": 2.016,
+        "21": 2.052,
+        "63": -9.027
+      },
+      "drift": {
+        "5": 0.48,
+        "21": 0.527,
+        "63": -10.647
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "SMCI",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": 1.271,
+        "5": -0.928,
+        "21": 20.0,
+        "63": 32.83
+      },
+      "drift": {
+        "5": -2.146,
+        "21": 18.288,
+        "63": 30.765
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "SNOW",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": -2.596,
+        "5": -4.456,
+        "21": -3.568,
+        "63": 5.734
+      },
+      "drift": {
+        "5": -1.794,
+        "21": -0.955,
+        "63": 8.099
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "SONY",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 1.614,
+        "5": 1.092,
+        "21": 8.091,
+        "63": 1.262
+      },
+      "drift": {
+        "5": -0.523,
+        "21": 6.517,
+        "63": -0.4
+      }
+    },
+    {
+      "scenario_id": "chatgpt_ai_rally_2023",
+      "ticker": "TSM",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": -3.898,
+        "5": -1.17,
+        "21": 5.078,
+        "63": 10.675
+      },
+      "drift": {
+        "5": 2.594,
+        "21": 8.515,
+        "63": 13.976
+      }
+    },
+    {
+      "scenario_id": "hamas_israel_2023",
+      "ticker": "EIS",
+      "role": "center",
+      "direction": -1,
+      "reaction": {
+        "0": 7.738,
+        "5": 11.942,
+        "21": 7.954,
+        "63": 3.568
+      },
+      "drift": {
+        "5": 4.453,
+        "21": 0.151,
+        "63": -5.297
+      }
+    },
+    {
+      "scenario_id": "red_sea_2023",
+      "ticker": "MAERSK-B.CO",
+      "role": "center",
+      "direction": -1,
+      "reaction": {
+        "0": -7.854,
+        "5": -15.908,
+        "21": -22.194,
+        "63": 23.064
+      },
+      "drift": {
+        "5": -7.413,
+        "21": -13.201,
+        "63": 29.333
+      }
+    },
+    {
+      "scenario_id": "red_sea_2023",
+      "ticker": "ZIM",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": 18.0,
+        "5": 40.995,
+        "21": 66.631,
+        "63": 3.494
+      },
+      "drift": {
+        "5": 19.374,
+        "21": 41.015,
+        "63": -13.779
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "000660.KS",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": 2.921,
+        "5": 2.534,
+        "21": 8.946,
+        "63": 29.623
+      },
+      "drift": {
+        "5": -0.373,
+        "21": 5.664,
+        "63": 25.302
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "005930.KS",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -1.975,
+        "5": -1.75,
+        "21": 2.378,
+        "63": 0.276
+      },
+      "drift": {
+        "5": 0.229,
+        "21": 4.398,
+        "63": 2.333
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "2317.TW",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -1.627,
+        "5": -4.088,
+        "21": 36.517,
+        "63": 73.13
+      },
+      "drift": {
+        "5": -2.433,
+        "21": 38.001,
+        "63": 74.465
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "3231.TW",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -1.69,
+        "5": -3.539,
+        "21": -1.791,
+        "63": -8.17
+      },
+      "drift": {
+        "5": -1.824,
+        "21": -0.057,
+        "63": -6.38
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "6857.T",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": 5.379,
+        "5": 4.845,
+        "21": -2.025,
+        "63": -21.099
+      },
+      "drift": {
+        "5": -0.547,
+        "21": -7.003,
+        "63": -24.848
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "AAPL",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 0.988,
+        "5": 3.159,
+        "21": 10.573,
+        "63": 1.68
+      },
+      "drift": {
+        "5": 2.145,
+        "21": 9.45,
+        "63": 0.642
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "AMD",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": -8.582,
+        "5": -14.891,
+        "21": -4.283,
+        "63": 5.779
+      },
+      "drift": {
+        "5": -5.686,
+        "21": 4.108,
+        "63": 13.309
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "AMKR",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": 0.311,
+        "5": 0.69,
+        "21": 0.252,
+        "63": 4.014
+      },
+      "drift": {
+        "5": 0.369,
+        "21": -0.067,
+        "63": 3.602
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "AVGO",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": -4.198,
+        "5": -3.653,
+        "21": -5.67,
+        "63": -7.38
+      },
+      "drift": {
+        "5": 0.52,
+        "21": -1.271,
+        "63": -2.823
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "CRUS",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 0.585,
+        "5": 0.693,
+        "21": 4.513,
+        "63": -20.306
+      },
+      "drift": {
+        "5": 0.105,
+        "21": 3.852,
+        "63": -20.602
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "DELL",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": 5.751,
+        "5": 14.006,
+        "21": 32.838,
+        "63": 75.748
+      },
+      "drift": {
+        "5": 7.644,
+        "21": 24.958,
+        "63": 64.664
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "ENTG",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -1.487,
+        "5": -2.283,
+        "21": -0.287,
+        "63": -8.935
+      },
+      "drift": {
+        "5": -0.788,
+        "21": 1.235,
+        "63": -7.338
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "FLEX",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": 0.528,
+        "5": 0.929,
+        "21": 0.288,
+        "63": 8.507
+      },
+      "drift": {
+        "5": 0.39,
+        "21": -0.249,
+        "63": 7.751
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "INTC",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 3.239,
+        "5": 3.264,
+        "21": 7.136,
+        "63": 33.955
+      },
+      "drift": {
+        "5": 0.019,
+        "21": 3.847,
+        "63": 30.924
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "JBL",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": 0.222,
+        "5": 2.816,
+        "21": -9.363,
+        "63": -20.257
+      },
+      "drift": {
+        "5": 2.534,
+        "21": -9.373,
+        "63": -20.021
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "JNJ",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 0.997,
+        "5": 0.596,
+        "21": 7.24,
+        "63": 9.01
+      },
+      "drift": {
+        "5": -0.398,
+        "21": 6.146,
+        "63": 7.883
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "MRVL",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": -4.527,
+        "5": -7.073,
+        "21": 3.509,
+        "63": -6.021
+      },
+      "drift": {
+        "5": -2.38,
+        "21": 7.659,
+        "63": -1.217
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "MU",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": 3.312,
+        "5": 8.894,
+        "21": 30.178,
+        "63": 48.585
+      },
+      "drift": {
+        "5": 5.289,
+        "21": 25.393,
+        "63": 42.809
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "NVDA",
+      "role": "center",
+      "direction": 1,
+      "reaction": {
+        "0": 14.289,
+        "5": 14.954,
+        "21": 34.686,
+        "63": 34.204
+      },
+      "drift": {
+        "5": 0.549,
+        "21": 17.168,
+        "63": 16.578
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "NXPI",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 0.336,
+        "5": -3.826,
+        "21": 0.79,
+        "63": -12.472
+      },
+      "drift": {
+        "5": -4.09,
+        "21": 0.436,
+        "63": -12.599
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "QCOM",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 0.31,
+        "5": -2.032,
+        "21": -7.403,
+        "63": -27.648
+      },
+      "drift": {
+        "5": -2.301,
+        "21": -7.585,
+        "63": -27.476
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "SMCI",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": 30.762,
+        "5": 15.675,
+        "21": 27.429,
+        "63": 12.419
+      },
+      "drift": {
+        "5": -11.396,
+        "21": -3.178,
+        "63": -14.806
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "TER",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": -0.8,
+        "5": -1.729,
+        "21": -6.151,
+        "63": -37.058
+      },
+      "drift": {
+        "5": -0.901,
+        "21": -5.177,
+        "63": -35.198
+      }
+    },
+    {
+      "scenario_id": "nvidia_blowout_2024",
+      "ticker": "TSM",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": 0.864,
+        "5": 0.359,
+        "21": 7.516,
+        "63": 18.559
+      },
+      "drift": {
+        "5": -0.492,
+        "21": 6.436,
+        "63": 17.148
+      }
+    },
+    {
+      "scenario_id": "yen_carry_unwind_2024",
+      "ticker": "EWJ",
+      "role": "center",
+      "direction": -1,
+      "reaction": {
+        "0": -1.365,
+        "5": 2.561,
+        "21": -0.911,
+        "63": 8.134
+      },
+      "drift": {
+        "5": 3.736,
+        "21": 0.458,
+        "63": 9.302
+      }
+    },
+    {
+      "scenario_id": "trump_election_rally_2024",
+      "ticker": "IWM",
+      "role": "center",
+      "direction": 1,
+      "reaction": {
+        "0": 3.264,
+        "5": 1.348,
+        "21": 1.238,
+        "63": -3.361
+      },
+      "drift": {
+        "5": -1.84,
+        "21": -1.998,
+        "63": -6.333
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "000660.KS",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 8.869,
+        "5": 6.911,
+        "21": 9.952,
+        "63": 8.498
+      },
+      "drift": {
+        "5": -2.148,
+        "21": 1.629,
+        "63": 0.165
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "005930.KS",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 1.426,
+        "5": -1.233,
+        "21": -6.785,
+        "63": -8.513
+      },
+      "drift": {
+        "5": -2.722,
+        "21": -8.351,
+        "63": -10.1
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "2317.TW",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 6.547,
+        "5": 3.006,
+        "21": -0.394
+      },
+      "drift": {
+        "5": -3.937,
+        "21": -7.368
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "3231.TW",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 7.583,
+        "5": 5.127,
+        "21": -4.459
+      },
+      "drift": {
+        "5": -2.801,
+        "21": -13.035
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "6857.T",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 7.149,
+        "5": 15.665,
+        "21": 7.544,
+        "63": 32.777
+      },
+      "drift": {
+        "5": 9.341,
+        "21": 0.629,
+        "63": 28.618
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "AAPL",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": 4.636,
+        "5": 4.096,
+        "21": 10.389,
+        "63": 3.813
+      },
+      "drift": {
+        "5": -0.51,
+        "21": 5.618,
+        "63": -0.436
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "AMD",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -4.916,
+        "5": -5.228,
+        "21": -12.355,
+        "63": -12.149
+      },
+      "drift": {
+        "5": -0.349,
+        "21": -7.995,
+        "63": -8.148
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "AMKR",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 6.21,
+        "5": 4.908,
+        "21": 11.439,
+        "63": 22.283
+      },
+      "drift": {
+        "5": -1.391,
+        "21": 5.726,
+        "63": 17.948
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "AVGO",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -15.939,
+        "5": -9.273,
+        "21": -10.6,
+        "63": -11.723
+      },
+      "drift": {
+        "5": 8.012,
+        "21": 6.283,
+        "63": 3.551
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "CRUS",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -0.504,
+        "5": -0.332,
+        "21": 10.682,
+        "63": 1.751
+      },
+      "drift": {
+        "5": 0.174,
+        "21": 11.406,
+        "63": 2.259
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "ENTG",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 3.984,
+        "5": 2.693,
+        "21": -1.839,
+        "63": 13.899
+      },
+      "drift": {
+        "5": -1.352,
+        "21": -6.118,
+        "63": 10.825
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "FLEX",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 10.785,
+        "5": 6.768,
+        "21": 7.808,
+        "63": 11.353
+      },
+      "drift": {
+        "5": -4.542,
+        "21": -3.277,
+        "63": 1.636
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "GOOGL",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -2.738,
+        "5": 2.258,
+        "21": -11.346,
+        "63": -10.304
+      },
+      "drift": {
+        "5": 5.206,
+        "21": -9.012,
+        "63": -8.127
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "HPQ",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": -3.291,
+        "5": 0.482,
+        "21": -5.74,
+        "63": 12.251
+      },
+      "drift": {
+        "5": 3.696,
+        "21": -2.435,
+        "63": 15.003
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "INTC",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -1.134,
+        "5": -5.213,
+        "21": 15.294,
+        "63": 7.847
+      },
+      "drift": {
+        "5": -4.19,
+        "21": 16.854,
+        "63": 9.127
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "JBL",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 6.504,
+        "5": 6.242,
+        "21": 5.989,
+        "63": 6.131
+      },
+      "drift": {
+        "5": -0.263,
+        "21": -0.493,
+        "63": 0.164
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "MRVL",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -17.644,
+        "5": -6.686,
+        "21": -21.101,
+        "63": -43.232
+      },
+      "drift": {
+        "5": 13.481,
+        "21": -4.477,
+        "63": -33.384
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "MSFT",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -0.681,
+        "5": -5.715,
+        "21": -7.423,
+        "63": -2.353
+      },
+      "drift": {
+        "5": -5.145,
+        "21": -6.895,
+        "63": -1.764
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "MU",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 10.248,
+        "5": 11.111,
+        "21": 2.931,
+        "63": 14.386
+      },
+      "drift": {
+        "5": 1.012,
+        "21": -8.179,
+        "63": 5.62
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "NVDA",
+      "role": "center",
+      "direction": -1,
+      "reaction": {
+        "0": 15.51,
+        "5": 16.454,
+        "21": 5.572,
+        "63": 14.372
+      },
+      "drift": {
+        "5": 1.192,
+        "21": -11.795,
+        "63": 0.132
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "NXPI",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": 2.231,
+        "5": -2.328,
+        "21": 9.853,
+        "63": 1.781
+      },
+      "drift": {
+        "5": -4.518,
+        "21": 7.584,
+        "63": -0.268
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "QCOM",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": 0.918,
+        "5": 0.662,
+        "21": -3.437,
+        "63": -4.384
+      },
+      "drift": {
+        "5": -0.255,
+        "21": -4.369,
+        "63": -5.256
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "SMCI",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 11.166,
+        "5": 17.548,
+        "21": -56.001,
+        "63": -21.406
+      },
+      "drift": {
+        "5": 7.342,
+        "21": -76.752,
+        "63": -36.25
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "TER",
+      "role": "graph",
+      "direction": 1,
+      "reaction": {
+        "0": -5.97,
+        "5": -12.745,
+        "21": -9.157,
+        "63": -31.417
+      },
+      "drift": {
+        "5": -7.338,
+        "21": -3.503,
+        "63": -28.008
+      }
+    },
+    {
+      "scenario_id": "deepseek_jan_2025",
+      "ticker": "TSM",
+      "role": "graph",
+      "direction": -1,
+      "reaction": {
+        "0": 11.869,
+        "5": 8.203,
+        "21": 9.906,
+        "63": 16.686
+      },
+      "drift": {
+        "5": -4.189,
+        "21": -2.136,
+        "63": 6.66
+      }
+    }
+  ]
+}
