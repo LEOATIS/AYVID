@@ -68,6 +68,17 @@ jobs:
           for id in $ONLY; do args+=(--only "$id"); done
           python -m backtesting.graph_skill --out document/backtests/graph_skill.json "${args[@]}"
 
+      - name: Copy results into the log
+        # The same files as the artifact, for readers who can't download
+        # artifacts: gzip + base64 between two marker lines.
+        if: always()
+        run: |
+          cd document/backtests
+          echo "----- BEGIN SHOCK LAB RESULTS -----"
+          tar czf - pit_ablation.json pit_rerun.json pit_rerun_v1.json graph_skill.json 2>/dev/null | base64 -w 0
+          echo
+          echo "----- END SHOCK LAB RESULTS -----"
+
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
