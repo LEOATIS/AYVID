@@ -57,7 +57,7 @@ export default function AboutPage() {
         <div className="container-page section-y grid grid-cols-1 gap-12 md:grid-cols-12">
           <div className="md:col-span-4">
             <p className="eyebrow">Founder</p>
-            <h2 className="font-display display-2 mt-3 text-fg">Likhith Manjunatha</h2>
+            <h2 className="font-display display-2 mt-3 text-fg">Likhith Manjunath</h2>
             <p className="mt-3 text-[14px] text-muted">Founder &amp; CTO · Bengaluru</p>
           </div>
           <div className="md:col-span-7 md:col-start-6 md:self-end">
