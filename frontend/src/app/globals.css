@@ -2320,59 +2320,9 @@ html.dark .wordmark-on-dark,
     backdrop-filter: blur(16px) saturate(1.3);
   }
   @media (min-width: 1024px) and (min-height: 820px) { .studio-hero-card { display: block; } }
-  .studio-hero-index {
-    position: absolute;
-    left: 3rem;
-    top: max(6.5rem, 13vh);
-    width: 300px;
-    display: none;
-  }
-  @media (min-width: 1024px) and (min-height: 820px) { .studio-hero-index { display: block; } }
-  .studio-hero-index-k {
-    font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: 10.5px;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    color: #a9bcff;
-  }
-  .studio-hero-index ol { margin-top: 1.1rem; border-left: 1px solid rgb(255 255 255 / 0.14); }
-  .studio-hero-index-row {
-    position: relative;
-    display: grid;
-    grid-template-columns: 4.75rem 1fr;
-    align-items: baseline;
-    gap: 0.75rem;
-    padding: 0.7rem 0 0.7rem 1.1rem;
-  }
-  .studio-hero-index-row::before {
-    content: "";
-    position: absolute;
-    left: -3px;
-    top: 50%;
-    width: 5px;
-    height: 5px;
-    margin-top: -2.5px;
-    border-radius: 9999px;
-    background: #5175ff;
-    box-shadow: 0 0 10px #5175ff;
-  }
-  .studio-hero-index-v {
-    font-size: 30px;
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.04em;
-    color: #fff;
-    font-variant-numeric: tabular-nums;
-  }
-  .studio-hero-index-d { font-size: 12.5px; line-height: 1.35; color: rgb(245 247 251 / 0.62); }
-  .studio-hero-index-foot {
-    margin-top: 0.9rem;
-    padding-left: 1.1rem;
-    font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: 9.5px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: rgb(245 247 251 / 0.42);
+  /* On large screens the hero headline is set big enough to own the left side. */
+  @media (min-width: 1280px) and (min-height: 820px) {
+    .studio-h1-hero { font-size: clamp(104px, 9.4vw, 168px); line-height: 0.9; letter-spacing: -0.055em; }
   }
   .studio-hero-card-k {
     display: inline-flex;

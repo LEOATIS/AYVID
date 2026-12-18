@@ -91,12 +91,6 @@ function Card({ children, className = "" }: { children: ReactNode; className?: s
   );
 }
 
-const HERO_INDEX = [
-  { v: "2,325", d: "Supplier and customer links, each from a 10-K or 20-F filing" },
-  { v: "20", d: "Past market shocks replayed in our backtest" },
-  { v: "0", d: "Orders placed. AYVID is research only" },
-];
-
 export const revalidate = 300;
 
 export default async function HomePage() {
@@ -167,24 +161,6 @@ export default async function HomePage() {
               </div>
             </aside>
 
-            {/* What sits behind the answers, so the hero's left side carries weight. */}
-            <aside
-              className="intro studio-hero-index"
-              style={{ ["--d" as string]: "0.5s", ["--y" as string]: "16px" }}
-              aria-label="What AYVID works from"
-            >
-              <p className="studio-hero-index-k">[ Inside the desk ]</p>
-              <ol>
-                {HERO_INDEX.map((r) => (
-                  <li key={r.v} className="studio-hero-index-row">
-                    <span className="studio-hero-index-v">{r.v}</span>
-                    <span className="studio-hero-index-d">{r.d}</span>
-                  </li>
-                ))}
-              </ol>
-              <p className="studio-hero-index-foot">Backtest figures, not live trading</p>
-            </aside>
-
             <div className="flex w-full flex-col justify-between gap-8 md:flex-row md:items-end">
               <div className="flex flex-col items-start gap-3.5">
                 <p className="intro studio-tape" style={{ ["--d" as string]: "0.1s" }}>
@@ -197,7 +173,7 @@ export default async function HomePage() {
                 >
                   [ Evidence-first research ]
                 </p>
-                <h1 className="intro studio-h1" style={{ ["--d" as string]: "0.28s", ["--y" as string]: "22px" }}>
+                <h1 className="intro studio-h1 studio-h1-hero" style={{ ["--d" as string]: "0.28s", ["--y" as string]: "22px" }}>
                   Less noise.
                   <br />
                   More evidence.
