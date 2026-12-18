@@ -76,6 +76,49 @@ stuck on normal), and a strategy blocklist that had been tuned on the same
 2018 to 2025 years and is now only applied after them. Before those fixes
 the same rerun showed +$7,444.
 
+#### Rules V2 (December 18)
+
+A second review found four problems in how the rerun trades, not in the
+graph: the equity strategy only ever bought, so for the 16 shocks that were
+bad news it never traded the graph's main call (short the victims); orders
+were decided and filled at the same close; a shock that had already
+reversed still drove full-size signals; and new trades could open up to 91
+days after the shock. Rule set V2 fixes all four
+([`backtesting/point_in_time.py`](backtesting/point_in_time.py), `PitRules`)
+and was committed before it was ever run. Shorts pay a 1% a year borrow fee.
+
+| | All 20 shocks | Without the best two |
+|---|---|---|
+| Paper trades | 53 | 50 |
+| Total P&L on $1M per shock | +$5,557 | +$807 |
+| Mean / median per shock | +0.03% / 0.00% | +0.00% / 0.00% |
+| Shocks that ended up | 7 of 20 | 5 of 18 |
+| Costs paid | $1,487 | $1,388 |
+| 95% interval for the mean (bootstrap) | −0.02% to +0.08% | −0.04% to +0.05% |
+
+The 29 victim shorts made +$11,358 (62% won); the 24 longs lost $5,801. The
+interval for the mean still includes zero, so this is not evidence of an
+edge yet, and the dollar figures are small because the strategy puts little
+of the $1M to work. [`pit_rerun_v2.json`](document/backtests/pit_rerun_v2.json)
+has every trade. [`pit_ablation.json`](document/backtests/pit_ablation.json)
+runs V1, each V2 rule alone and V2 on the same prices: no single rule turns
+the result positive, and same-day fills were flattering V1 (next-open fills
+alone take V1 from −$3,781 to −$13,726 in that run). Yahoo's prices moved
+slightly between fetches, so V1 came to −$3,781 there against −$5,609 on
+December 14.
+
+**Does the graph call the direction?** [`graph_skill.json`](document/backtests/graph_skill.json)
+answers this with no trading rules: each exposed company's return against
+the S&P 500, signed by the direction the graph gave it. Across 92 companies
+in the six shocks with filing links, the graph's call was right on average:
++1.1% after five sessions and +3.0% after 63, when 60% of the companies had
+moved the way the graph said. The scenario-level bootstrap interval is above
+zero at 5 and 63 sessions, but the sign-flip p value is about 0.07 to 0.09. Much of the early move
+happens on day 0. From the day-0 close onward, which is what a trader can
+still capture, the drift is positive but not significant (+0.9% at 21
+sessions, p = 0.28). Six shocks is a small sample; more shocks with filing
+links are what would settle it.
+
 The outputs of the first, withdrawn Shock Lab run stay in
 [`document/backtests/`](document/backtests/) for reference only.
 

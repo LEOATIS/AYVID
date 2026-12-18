@@ -2,7 +2,9 @@ name: Shock Lab point-in-time rerun
 
 # Manual only. Reruns the 20 historical shocks in point-in-time mode on
 # real, split/dividend-adjusted prices and uploads the JSON. It commits
-# nothing and needs no secrets.
+# nothing and needs no secrets. One price fetch feeds every rule variant
+# (v1, each V2 rule alone, v2); a separate event study scores the graph's
+# direction calls with no trading rules.
 on:
   workflow_dispatch:
     inputs:
@@ -17,7 +19,7 @@ permissions:
 jobs:
   rerun:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -38,7 +40,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
-      - name: Run point-in-time rerun
+      - name: Run point-in-time rerun (every rule variant)
         env:
           PAPER_TRADING: "true"
           LOG_LEVEL: INFO
@@ -47,12 +49,44 @@ jobs:
         run: |
           args=()
           for id in $ONLY; do args+=(--only "$id"); done
-          python -m backtesting.pit_rerun --out document/backtests/pit_rerun.json "${args[@]}"
+          python -m backtesting.pit_rerun --ablation --out document/backtests/pit_ablation.json "${args[@]}"
+          python - <<'PY'
+          import json, pathlib
+          d = pathlib.Path("document/backtests")
+          abl = json.loads((d / "pit_ablation.json").read_text())
+          (d / "pit_rerun.json").write_text(json.dumps(abl["reports"]["v2"], indent=2) + "\n")
+          (d / "pit_rerun_v1.json").write_text(json.dumps(abl["reports"]["v1"], indent=2) + "\n")
+          PY
+
+      - name: Score the graph's direction calls
+        env:
+          PAPER_TRADING: "true"
+          LOG_LEVEL: INFO
+          ONLY: ${{ github.event.inputs.only }}
+        run: |
+          args=()
+          for id in $ONLY; do args+=(--only "$id"); done
+          python -m backtesting.graph_skill --out document/backtests/graph_skill.json "${args[@]}"
+
+      - name: Copy results into the log
+        # The same files as the artifact, for readers who can't download
+        # artifacts: gzip + base64 between two marker lines.
+        if: always()
+        run: |
+          cd document/backtests
+          echo "----- BEGIN SHOCK LAB RESULTS -----"
+          tar czf - pit_ablation.json pit_rerun.json pit_rerun_v1.json graph_skill.json 2>/dev/null | base64 -w 0
+          echo
+          echo "----- END SHOCK LAB RESULTS -----"
 
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: shock-lab-rerun
-          path: document/backtests/pit_rerun.json
-          if-no-files-found: error
+          path: |
+            document/backtests/pit_ablation.json
+            document/backtests/pit_rerun.json
+            document/backtests/pit_rerun_v1.json
+            document/backtests/graph_skill.json
+          if-no-files-found: warn

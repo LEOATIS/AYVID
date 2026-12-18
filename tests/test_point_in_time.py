@@ -336,7 +336,13 @@ def test_run_pit_scenario_trades_only_graph_exposures(fake_graph, spy):
     assert after and all(c.is_victim and c.shock_magnitude < 0 for c in after)
     amd = [c for c in spy["AMD"] if c.shock_magnitude != 0.0]
     assert amd and all(c.is_beneficiary and c.shock_magnitude > 0 for c in amd)
-    assert all(c.is_victim for c in spy["NVDA"])
+    # V2 entry window: the graph tags stand until 30 calendar days after
+    # the shock, then the scenario stops opening new graph trades.
+    window = dt.timedelta(days=30)
+    in_window = [c for c in spy["NVDA"] if c.as_of <= shock + window]
+    late = [c for c in spy["NVDA"] if c.as_of > shock + window]
+    assert in_window and all(c.is_victim for c in in_window)
+    assert late and not any(c.is_victim or c.is_beneficiary for c in late)
     # No index bias: the legacy catalogue said ^IXIC BEARISH.
     assert {c.shock_bias for c in spy["^IXIC"]} == {""}
     assert result.metadata["mode"] == "point_in_time"

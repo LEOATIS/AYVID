@@ -1354,6 +1354,12 @@ def _discover_pairs_from_data(
     return [(a, b) for a, b, _ in pairs[:max_pairs]]
 
 
+# Stock-borrow fee charged on short equity positions, per year of holding.
+# 1%/yr is a conservative general-collateral rate for liquid large caps;
+# hard-to-borrow names cost more and are not modelled.
+SHORT_BORROW_RATE_ANNUAL = 0.01
+
+
 def _close_position(pos: BacktestTrade, price: float, date: dt.date) -> None:
     pos.exit_price = price
     pos.exit_date = dt.datetime.combine(date, dt.time())
@@ -1368,10 +1374,14 @@ def _close_position(pos: BacktestTrade, price: float, date: dt.date) -> None:
         shares=pos.shares,
         as_of=pos.entry_date.date(),
     )
-    pos.costs_usd = costs.total
+    borrow = 0.0
+    if pos.signal.action != TradeAction.LONG:
+        days_held = max((date - pos.entry_date.date()).days, 1)
+        borrow = pos.entry_price * pos.shares * SHORT_BORROW_RATE_ANNUAL * days_held / 365.0
+    pos.costs_usd = costs.total + borrow
     pos.commission_usd = costs.commission
     pos.slippage_usd = costs.slippage_entry + costs.slippage_exit
-    pos.pnl = gross - costs.total
+    pos.pnl = gross - pos.costs_usd
     notional = pos.entry_price * max(pos.shares, 1)
     pos.pnl_pct = (pos.pnl / notional) * 100 if notional > 0 else 0.0
     pos.hold_days = (date - pos.entry_date.date()).days
@@ -1399,6 +1409,7 @@ async def run_backtest(
     price_data: dict[str, list[OHLCVBar]] | None = None,
     index_symbols: list[str] | None = None,
     point_in_time: bool = False,
+    pit_rules: Any | None = None,
 ) -> BacktestResult:
     """Multi-asset institutional backtest engine (6 asset classes).
 
@@ -1449,6 +1460,13 @@ async def run_backtest(
     hand-written beneficiary/victim list, ``index_bias``,
     ``expected_direction`` or ``causal_intel``. It also refuses
     ``news_feed`` and never runs the simulated (fixed-move) tracks.
+
+    **pit_rules** — a ``backtesting.point_in_time.PitRules``; only read in
+    point-in-time mode, where it defaults to ``PIT_RULES_V2``. It decides
+    how the center's move becomes a magnitude, whether equity orders fill
+    at the next open, whether ``max_risk_pct`` caps equity size, how long
+    after the shock entries are allowed and whether victims are shorted.
+    Outside point-in-time mode the legacy behaviour is unchanged.
     """
     from execution_engine.math.decision_context import build_decision_context
     from execution_engine.math.kelly import (
@@ -1479,6 +1497,10 @@ async def run_backtest(
                 "would replace the point-in-time shock context"
             )
         assert_point_in_time_context(shock_context)
+        if pit_rules is None:
+            from backtesting.point_in_time import PIT_RULES_V2
+
+            pit_rules = PIT_RULES_V2
 
     # Local alias for the regime-key composer used downstream. Imported
     # inside `run_backtest` so the module's import graph stays shallow
@@ -1833,9 +1855,43 @@ async def run_backtest(
     _pit_directions: dict[str, int] = {}
     _pit_shock_date: dt.date | None = None
     _pit_center_cache: dict[dt.date, float] = {}
+    _pit_sign = 0
     if point_in_time and shock_context:
         _pit_directions = {str(k): int(v) for k, v in shock_context["directions"].items()}
         _pit_shock_date = dt.date.fromisoformat(str(shock_context["shock_date"]))
+        _pit_sign = int(shock_context.get("sign") or 0)
+
+    # Rule switches. All False / None reproduces the legacy engine.
+    _rules_on = bool(point_in_time and pit_rules is not None)
+    _confirmed_move = _rules_on and bool(getattr(pit_rules, "confirmed_center_move", False))
+    _fill_next_open = _rules_on and bool(getattr(pit_rules, "fill_at_next_open", False))
+    _risk_budget = _rules_on and bool(getattr(pit_rules, "risk_budget", False))
+    _entry_window = getattr(pit_rules, "entry_window_days", None) if _rules_on else None
+    _short_victims = _rules_on and bool(getattr(pit_rules, "short_victims", False))
+
+    def _pit_magnitude(as_of: dt.date) -> float:
+        """Unsigned shock size seen by exposed tickers on ``as_of``.
+
+        V1: ``|center move|``. Confirmed: the move in the shock's own
+        direction, floored at zero, so a shock the market has fully
+        reversed no longer drives trades. Outside the entry window the
+        size is zero.
+        """
+        if (
+            _entry_window is not None
+            and _pit_shock_date is not None
+            and (as_of - _pit_shock_date).days > int(_entry_window)
+        ):
+            return 0.0
+        raw = _pit_center_move(as_of)
+        if _confirmed_move:
+            return max(0.0, _pit_sign * raw)
+        return abs(raw)
+
+    def _in_entry_window(as_of: dt.date) -> bool:
+        if _entry_window is None or _pit_shock_date is None:
+            return True
+        return (as_of - _pit_shock_date).days <= int(_entry_window)
 
     def _pit_center_move(as_of: dt.date) -> float:
         if _pit_shock_date is None or as_of < _pit_shock_date:
@@ -1869,17 +1925,22 @@ async def run_backtest(
             return None
         shock_ctx: dict[str, Any] | None = None
         if _shock_active and point_in_time:
-            center_move = abs(_pit_center_move(bars_list[-1].timestamp.date()))
+            as_of = bars_list[-1].timestamp.date()
+            center_move = _pit_magnitude(as_of)
+            open_window = _in_entry_window(as_of)
             shock_ctx = {
                 "point_in_time": True,
                 "source": _shock_source,
                 "magnitude": 0.0,
                 "shocked_tickers": list(_shock_tickers),
-                "beneficiary_tickers": list(_beneficiary_tickers),
-                "victim_tickers": list(_victim_tickers),
+                # Past the entry window nobody is a beneficiary or victim
+                # any more, so no shock-driven entry can fire.
+                "beneficiary_tickers": list(_beneficiary_tickers) if open_window else [],
+                "victim_tickers": list(_victim_tickers) if open_window else [],
                 "ticker_magnitudes": {
                     t: d * center_move for t, d in _pit_directions.items()
                 },
+                "short_victims": _short_victims,
             }
         elif _shock_active:
             shock_ctx = {
@@ -1949,8 +2010,17 @@ async def run_backtest(
     _max_dd_halt = getattr(settings, "MAX_DRAWDOWN_PCT", 3.0)
     _drawdown_halted = False
 
-    for date in sorted_dates:
-        day_idx = sorted_dates.index(date)
+    # Next-open fills: orders decided on a close wait here until the next
+    # session's open for that ticker.
+    _bar_on: dict[str, dict[dt.date, OHLCVBar]] = (
+        {t: {b.timestamp.date(): b for b in bars} for t, bars in equity_data.items()}
+        if _fill_next_open
+        else {}
+    )
+    _pending_entries: list[dict[str, Any]] = []
+    _pending_exit_ids: set[int] = set()
+
+    for day_idx, date in enumerate(sorted_dates):
         open_new = day_idx < len(sorted_dates) - 5
 
         # ── Portfolio drawdown circuit breaker ──
@@ -1969,6 +2039,55 @@ async def run_backtest(
                 open_new = False
             elif current_dd < _max_dd_halt:
                 _drawdown_halted = False
+
+        # ── Next-open fills (exits first, then entries) ──
+        if _fill_next_open:
+            filled_exits: list[int] = []
+            for i, pos in enumerate(equity_positions):
+                if id(pos) not in _pending_exit_ids:
+                    continue
+                bar = _bar_on.get(pos.signal.ticker, {}).get(date)
+                if bar is None:
+                    continue  # no session for this ticker today; try tomorrow
+                _close_position(pos, bar.open, date)
+                _pending_exit_ids.discard(id(pos))
+                filled_exits.append(i)
+            for i in sorted(filled_exits, reverse=True):
+                closed_equity.append(equity_positions.pop(i))
+                cash_track2 += _equity_close_cash(closed_equity[-1])
+
+            orders, _pending_entries = _pending_entries, []
+            for order in orders:
+                bar = _bar_on.get(order["ticker"], {}).get(date)
+                if bar is None or bar.open <= 0:
+                    continue  # order lapses: no next session to fill it in
+                fill = bar.open
+                dist = order["stop_dist"]
+                if order["action"] == TradeAction.LONG:
+                    sl_fill, tp_fill = fill - dist, fill + dist * 1.5
+                else:
+                    sl_fill, tp_fill = fill + dist, fill - dist * 1.5
+                n = int(order["alloc_usd"] / fill)
+                if order["risk_usd"] is not None and dist > 0:
+                    n = min(n, int(order["risk_usd"] / dist))
+                if n <= 0 or fill * n >= cash_track2 * 0.80:
+                    continue
+                cash_track2 -= _equity_open_cash(n, fill)
+                equity_positions.append(
+                    BacktestTrade(
+                        signal=order["signal"],
+                        entry_price=fill,
+                        entry_date=dt.datetime.combine(date, dt.time()),
+                        shares=n,
+                        stop_loss_price=sl_fill,
+                        take_profit_price=tp_fill,
+                        regime_key=order["regime_key"],
+                        strategy_name=order["strategy_name"],
+                        conviction=order["conviction"],
+                        expected_r=order["expected_r"],
+                        initial_risk_per_share=dist,
+                    )
+                )
 
         # ── Manage existing equity positions ──
         date_eq_prices: dict[str, float] = {}
@@ -2112,9 +2231,21 @@ async def run_backtest(
             pos.stop_loss_price = min(pos.stop_loss_price, new_sl)
 
         to_close: list[int] = []
+
+        def _exit(i: int, pos: BacktestTrade, price: float, reason: str) -> None:
+            """Close now (close-filled) or queue for the next open."""
+            pos.exit_reason = reason
+            if _fill_next_open:
+                _pending_exit_ids.add(id(pos))
+            else:
+                _close_position(pos, price, date)
+                to_close.append(i)
+
         for i, pos in enumerate(equity_positions):
             if pos.signal.ticker not in date_eq_prices:
                 continue
+            if id(pos) in _pending_exit_ids:
+                continue  # already leaving at the next open
             current_price = date_eq_prices[pos.signal.ticker]
             hold = (date - pos.entry_date.date()).days
             min_hold, max_hold = _hold_bounds(pos)
@@ -2122,9 +2253,7 @@ async def run_backtest(
             # Thesis invalidation takes precedence over TP/SL — a
             # contradicted thesis means the trade has no upside.
             if _thesis_invalidated(pos):
-                pos.exit_reason = "thesis_invalidated"
-                _close_position(pos, current_price, date)
-                to_close.append(i)
+                _exit(i, pos, current_price, "thesis_invalidated")
                 continue
 
             # ── Partial profit & breakeven stop (Part 6 win-rate optimization) ──
@@ -2144,35 +2273,36 @@ async def run_backtest(
                     else:
                         pos.stop_loss_price = min(pos.stop_loss_price, pos.entry_price)
 
+            exiting = False
             if pos.signal.action == TradeAction.LONG:
                 _pyramid_trail_long(pos, current_price)
                 if current_price <= pos.stop_loss_price:
-                    pos.exit_reason = (
-                        "trail_stop" if pos.stop_loss_price >= pos.entry_price else "stop_loss"
+                    _exit(
+                        i,
+                        pos,
+                        current_price,
+                        "trail_stop" if pos.stop_loss_price >= pos.entry_price else "stop_loss",
                     )
-                    _close_position(pos, current_price, date)
-                    to_close.append(i)
+                    exiting = True
                 elif current_price >= pos.take_profit_price and hold >= min_hold:
-                    pos.exit_reason = "take_profit"
-                    _close_position(pos, current_price, date)
-                    to_close.append(i)
+                    _exit(i, pos, current_price, "take_profit")
+                    exiting = True
             else:
                 _pyramid_trail_short(pos, current_price)
                 if current_price >= pos.stop_loss_price:
-                    pos.exit_reason = (
-                        "trail_stop" if pos.stop_loss_price <= pos.entry_price else "stop_loss"
+                    _exit(
+                        i,
+                        pos,
+                        current_price,
+                        "trail_stop" if pos.stop_loss_price <= pos.entry_price else "stop_loss",
                     )
-                    _close_position(pos, current_price, date)
-                    to_close.append(i)
+                    exiting = True
                 elif current_price <= pos.take_profit_price and hold >= min_hold:
-                    pos.exit_reason = "take_profit"
-                    _close_position(pos, current_price, date)
-                    to_close.append(i)
+                    _exit(i, pos, current_price, "take_profit")
+                    exiting = True
 
-            if hold > max_hold and i not in to_close:
-                pos.exit_reason = "max_hold_reached"
-                _close_position(pos, current_price, date)
-                to_close.append(i)
+            if hold > max_hold and not exiting:
+                _exit(i, pos, current_price, "max_hold_reached")
 
         for i in sorted(set(to_close), reverse=True):
             closed_equity.append(equity_positions.pop(i))
@@ -2915,7 +3045,9 @@ async def run_backtest(
             r_distribution["accepted"].append(decision.expected_r)
             signals_generated += 1
 
-            if any(p.signal.ticker == ticker for p in equity_positions):
+            if any(p.signal.ticker == ticker for p in equity_positions) or any(
+                o["ticker"] == ticker for o in _pending_entries
+            ):
                 continue
 
             price = ctx.current_price
@@ -2937,8 +3069,18 @@ async def run_backtest(
             # Equity opens come out of Track 2 — the F&O budget is
             # reserved and cannot be touched here.
             shares = compute_position_size(cash_track2, frac, price)
+            stop_dist = abs(price - sl_price)
+            risk_usd: float | None = None
+            if _risk_budget:
+                # A stop-out may lose at most the orchestrator's risk
+                # budget (max_risk_pct already carries the VIX, drawdown
+                # and risk-multiplier scaling).
+                risk_usd = cash_track2 * max(float(decision.max_risk_pct), 0.0) / 100.0
+                if stop_dist > 0:
+                    shares = min(shares, int(risk_usd / stop_dist))
             if shares > 0 and price * shares < cash_track2 * 0.80:
-                cash_track2 -= _equity_open_cash(shares, price)
+                if not _fill_next_open:
+                    cash_track2 -= _equity_open_cash(shares, price)
                 # NB: the legacy kwargs `signal_id` / `action` / `confidence`
                 # are now read-only properties on TradeIntent. Constructing
                 # with them raises ValidationError (the bug that broke the
@@ -2969,6 +3111,23 @@ async def run_backtest(
                 # the trade outcomes logger can group by (strategy,
                 # regime) for priors recalibration.
                 entry_regime = _compose_regime_key_local(ctx)
+                if _fill_next_open:
+                    # Decided on today's close; filled at the next open.
+                    _pending_entries.append(
+                        {
+                            "ticker": ticker,
+                            "signal": signal,
+                            "action": action,
+                            "alloc_usd": price * shares,
+                            "risk_usd": risk_usd,
+                            "stop_dist": stop_dist,
+                            "regime_key": entry_regime,
+                            "strategy_name": decision.strategy_name,
+                            "conviction": float(decision.conviction),
+                            "expected_r": float(getattr(decision, "expected_r", 0.0) or 0.0),
+                        }
+                    )
+                    continue
                 equity_positions.append(
                     BacktestTrade(
                         signal=signal,

@@ -101,6 +101,34 @@ def orchestrate(ctx: MarketContext) -> TradeDecision:
                 min_r=1.5,
                 graph_intel=True,
             )
+        # Mirror of the beneficiary long: the graph says this ticker loses
+        # from the shock, so short it. Only when the caller allows equity
+        # shorts (point-in-time rules V2); capitulation dips above win.
+        if (
+            ctx.allow_equity_short
+            and ctx.is_victim
+            and ctx.shock_magnitude < -0.008
+            and ctx.volume_ratio >= 1.1
+        ):
+            exp_r = max(abs(ctx.shock_magnitude) / 0.02 * 2.0, 1.8)
+            return TradeDecision(
+                action="EXECUTE",
+                instrument_type="EQUITY",
+                direction="SHORT",
+                ticker=ctx.ticker,
+                strategy_name="supply_chain_victim_short",
+                analysis_timeframe="D1",
+                entry_timeframe="D1",
+                conviction=min(0.85, _dynamic_conviction(ctx, factor_score) + 0.10),
+                sizing_method="KELLY_EQUITY",
+                max_risk_pct=2.0,
+                stop_loss_method="ATR",
+                take_profit_method="ATR",
+                rationale=f"Supply chain victim of {ctx.shock_source} ({ctx.shock_magnitude:+.1%}), vol_r={ctx.volume_ratio:.1f}",
+                expected_r=exp_r,
+                min_r=1.5,
+                graph_intel=True,
+            )
 
     # ── Dynamic thresholds: resolved per-branch so the empirical prior
     # (calibration/priors.json) is looked up against the correct

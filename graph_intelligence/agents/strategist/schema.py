@@ -46,6 +46,7 @@ CANONICAL_STRATEGIES: tuple[str, ...] = (
     "deep_value_investment",
     "supply_chain_beneficiary",
     "supply_chain_oversold_dip",
+    "supply_chain_victim_short",
     "trend_investment",
     "mr_equity_bounce",
     # Non-crisis / bull-market strategies
