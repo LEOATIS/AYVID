@@ -101,7 +101,9 @@ def main():
     box = f"{bx} {by} {bw} {bh}"
 
     # symbol on its own (tight box, transparent)
-    sym = lambda uid, mono=None: svg(bw, bh, mark(uid, mono), vb=box)
+    def sym(uid, mono=None):
+        return svg(bw, bh, mark(uid, mono), vb=box)
+
     write("ayvid-symbol.svg", sym("s"))
     write("mark-light.svg", sym("ml"))
     write("mark-dark.svg", sym("md"))
